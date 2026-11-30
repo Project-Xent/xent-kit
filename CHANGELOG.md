@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.4.1
+
+- added the `Frame` control (`xtk_frame`, `XtkFrameDesc`) for page navigation
+  and `xtk_nav_recommended_transition`, which picks the transition WinUI uses
+  for a NavigationView selection change;
+- added motion APIs: `xtk_motion` (implicit transitions and enter / exit),
+  `xtk_style` (opacity, translation, scale, rotation and fill or border
+  overrides) and `xtk_connected` / `xtk_connected_coord` (connected
+  animations between elements, matched by key);
+- added `FontIcon` (`xtk_fonticon`, `XtkFontIconProps`) and the
+  `font_family` property;
+- reconciliation is incremental: collection properties carry a version so an
+  unchanged item model is not encoded again, property diffs run over sorted
+  property ids, and bindings can write batches straight to the channel
+  (`xtk_channel.h`). `xtk_memo_region`, `xtk_static_region` and
+  `xtk_sub_region` skip building and diffing a subtree whose revision did not
+  change;
+- added the hot reload module contract (`xtk_hot.h`): a module exports
+  `xtk_hot_module()` with its model size, version, `update` and `view`, or a
+  page `build` / `adopt` / `release`. `xtk_rt_swap` replaces `update` and
+  `view` while keeping the model, `xtk_rt_remount` recreates the nodes of a
+  component type, and components can be replaced or unregistered;
+- binding generator: the main content of a control is a positional argument,
+  `row` and `column` replace the container orientation property, and `p` /
+  `px` / `py` / `m` / `mx` / `my` set padding and margin. Properties that
+  clash with language keywords are renamed (`alignself`, `wrap`, `textalign`,
+  `toggleswitch`) and the 25 `a*` automation properties become one `a11y`
+  argument. Window title bar height takes `NavTitleBar` (none, compact,
+  tall) and no longer accepts a boolean. Menu buttons take a `menu`, radio
+  groups `header` and `items`, lists and grid views `groups`, and trees an
+  item model. Added `iconbutton`, `icontoggle`, `iconappbarbutton` and
+  `iconappbartoggle` (no text argument) and `menusep` for a menu separator.
+  `row`, `column` and `card` default to `fill = false` and `scroll` to
+  fill with stretch, as the declarative C builders do. BreadcrumbBar's
+  select event is `on_click`;
+- NumberBox without a range is unbounded and starts empty, as in WinUI, and a
+  Slider's default maximum is 100. FlipView and PipsPager orientation uses
+  the same direction values as the other controls.
+
 ## 0.4.0
 
 - the generated Cython stubs (`_controls.pyi`) list the `focus` argument that
