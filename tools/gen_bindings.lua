@@ -271,6 +271,7 @@ local rust_payload = {
   index_bool = {"i32, bool", "{ let (a, b) = payload::index_bool(p); f(a, b) }"},
   range = {"f32, f32", "{ let (a, b) = payload::range(p); f(a, b) }"},
   scroll = {"ScrollPos", "f(payload::scroll(p))"},
+  move = {"i32, i32", "{ let (a, b) = payload::move_(p); f(a, b) }"},
 }
 
 local function event_method(def)
@@ -535,7 +536,7 @@ local zig_type = {
 
 local zig_pay = {
   none = "none", bool = "bool", i32 = "i32", f32 = "f32", f64 = "f64", string = "str", query = "query",
-  rating = "rating", index_bool = "index_bool", range = "range", scroll = "scroll",
+  rating = "rating", index_bool = "index_bool", range = "range", scroll = "scroll", move = "move",
 }
 
 local zig_models = {
@@ -723,6 +724,7 @@ local py_payload = {
   index_bool = {"P_INDEX_BOOL", "Msg | Callable[[int, bool], Msg]"},
   range = {"P_RANGE", "Msg | Callable[[float, float], Msg]"},
   scroll = {"P_SCROLL", "Msg | Callable[[ScrollPos], Msg]"},
+  move = {"P_MOVE", "Msg | Callable[[int, int], Msg]"},
 }
 
 local function py_event_name(def) return py_ident((def.token:gsub("^on", "on_"))) end
@@ -1069,6 +1071,7 @@ local hs_payload = {
   index_bool = {"IndexBoolEvent", "HIndexBool"},
   range = {"RangeEvent", "HRange"},
   scroll = {"ScrollPos", "HScroll"},
+  move = {"MoveEvent", "HMove"},
 }
 
 local function hs_value(prop)

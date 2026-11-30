@@ -81,6 +81,7 @@ static XtkBindingSpec const binding_specs [] = {
   BIND(XTK_CTRL_TABS, XtkTabViewDesc, select, XTK_EVENT_SELECT),
   BIND(XTK_CTRL_TABS, XtkTabViewDesc, close, XTK_EVENT_CLOSE),
   BIND(XTK_CTRL_TABS, XtkTabViewDesc, add, XTK_EVENT_INVOKE),
+  BIND(XTK_CTRL_TABS, XtkTabViewDesc, move, XTK_EVENT_MOVE),
   BIND(XTK_CTRL_DIALOG, XtkDialogDesc, result, XTK_EVENT_CLOSE),
   BIND(XTK_CTRL_NAV, XtkNavDesc, select, XTK_EVENT_SELECT),
   BIND(XTK_CTRL_NAV, XtkNavDesc, back_requested, XTK_EVENT_BACK_REQUESTED),
@@ -163,6 +164,10 @@ static XtkMsg msg_from_pair(XtkMsg msg, XtkEvent const *event) {
 	case XTK_EVENT_PAYLOAD_RANGE :
 		msg.f = event->payload.u.range.start;
 		msg.d = event->payload.u.range.end;
+		break;
+	case XTK_EVENT_PAYLOAD_MOVE :
+		msg.i = event->payload.u.move.from;
+		msg.d = event->payload.u.move.to;
 		break;
 	case XTK_EVENT_PAYLOAD_SCROLL :
 		msg.f = event->payload.u.scroll.y;

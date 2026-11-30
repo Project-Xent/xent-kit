@@ -458,6 +458,7 @@ static XtkEventDesc const events [XTK_EVENT_STANDARD_COUNT] = {
   = {XTK_EVENT_IMAGE_OPENED,   "image-opened",   XTK_EVENT_ROUTE_CAPTURE_BUBBLE, XTK_EVENT_PAYLOAD_NONE      },
   [XTK_EVENT_IMAGE_FAILED]
   = {XTK_EVENT_IMAGE_FAILED,   "image-failed",   XTK_EVENT_ROUTE_CAPTURE_BUBBLE, XTK_EVENT_PAYLOAD_NONE      },
+  [XTK_EVENT_MOVE] = {XTK_EVENT_MOVE,           "move",           XTK_EVENT_ROUTE_CAPTURE_BUBBLE, XTK_EVENT_PAYLOAD_MOVE      },
 };
 
 static XtkPropertyId const mirrors [XTK_EVENT_STANDARD_COUNT][XTK_MIRROR_CANDIDATES] = {
@@ -2962,6 +2963,7 @@ static XtkEventId const tabs_events [] = {
   XTK_EVENT_SELECT,
   XTK_EVENT_CLOSE,
   XTK_EVENT_INVOKE,
+  XTK_EVENT_MOVE,
 };
 static XtkPropertyId const tabitem_props [] = {
   XTK_PROP_WIDTH,

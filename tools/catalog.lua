@@ -2463,6 +2463,7 @@ event_defs = {
   {key = "back_requested", id = "XTK_EVENT_BACK_REQUESTED", name = "back-requested", token = "onbackrequested", routing = "target", payload = "none", mirrors = {}},
   {key = "image_opened", id = "XTK_EVENT_IMAGE_OPENED", name = "image-opened", token = "onopened", routing = "capture_bubble", payload = "none", mirrors = {}},
   {key = "image_failed", id = "XTK_EVENT_IMAGE_FAILED", name = "image-failed", token = "onfailed", routing = "capture_bubble", payload = "none", mirrors = {}},
+  {key = "move", id = "XTK_EVENT_MOVE", name = "move", token = "onmove", routing = "capture_bubble", payload = "move", mirrors = {}},
 }
 
 controls = {
@@ -2505,7 +2506,7 @@ controls = {
   {api = "menu_bar_item", token = "menuitem", name = "menu-flyout-item", group = "item", events = {"invoke"}, access = {"button", true, true}},
   {api = "nav_view", token = "nav", name = "nav-view", group = "nav", events = {"select", "invoke", "back_requested"}, extra = {"XTK_PROP_NAV_MODEL"}, model = "nav", access = {"group", true, true}},
   {api = "nav_view_item", token = "navitem", name = "nav-view-item", group = "item", events = {"invoke"}, access = {"list_item", true, true}},
-  {api = "tab_view", token = "tabs", name = "tab-view", group = "selection", events = {"select", "close", "invoke"}, extra = {"XTK_PROP_ITEMS", "XTK_PROP_ADD_VISIBLE"}, model = "tabs", access = {"group", true, true}},
+  {api = "tab_view", token = "tabs", name = "tab-view", group = "selection", events = {"select", "close", "invoke", "move"}, extra = {"XTK_PROP_ITEMS", "XTK_PROP_ADD_VISIBLE"}, model = "tabs", access = {"group", true, true}},
   {api = "tab_view_item", token = "tabitem", name = "tab-view-item", group = "item", events = {"invoke"}, access = {"list_item", true, true}},
   {api = "list_item", token = "listitem", name = "list-item", group = "item", events = {"invoke"}, access = {"list_item", true, true}},
   {api = "list_box", token = "listbox", name = "list-box", group = "list", events = {"select", "invoke", "realize"}, extra = {"XTK_PROP_ITEMS"}, model = "names", access = {"list", true, true}},

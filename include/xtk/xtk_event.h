@@ -102,6 +102,11 @@ typedef struct XtkEventPayload {
 			float max_x;
 			float max_y;
 		} scroll;
+
+		struct {
+			int32_t from;
+			int32_t to;
+		} move;
 	} u;
 } XtkEventPayload;
 

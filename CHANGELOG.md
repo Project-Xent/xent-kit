@@ -35,6 +35,9 @@
   `row`, `column` and `card` default to `fill = false` and `scroll` to
   fill with stretch, as the declarative C builders do. BreadcrumbBar's
   select event is `on_click`;
+- added `XTK_EVENT_MOVE` with the `XTK_EVENT_PAYLOAD_MOVE` payload
+  (`from`, `to`), `XtkTabViewDesc.move` and `on_move` in the bindings, so an
+  app can reorder its tab list after a drag;
 - NumberBox without a range is unbounded and starts empty, as in WinUI, and a
   Slider's default maximum is 100. FlipView and PipsPager orientation uses
   the same direction values as the other controls.

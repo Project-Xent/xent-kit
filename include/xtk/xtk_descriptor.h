@@ -86,6 +86,7 @@ typedef enum XtkEventPayloadKind
 	XTK_EVENT_PAYLOAD_RANGE,
 	XTK_EVENT_PAYLOAD_WINDOW,
 	XTK_EVENT_PAYLOAD_SCROLL,
+	XTK_EVENT_PAYLOAD_MOVE,
 } XtkEventPayloadKind;
 
 typedef struct XtkEventDesc {

@@ -314,6 +314,7 @@ typedef struct XtkTabViewDesc {
 	XtkMsg            select;
 	XtkMsg            close;
 	XtkMsg            add;
+	XtkMsg            move;
 	XtkModelVer       version;
 } XtkTabViewDesc;
 
