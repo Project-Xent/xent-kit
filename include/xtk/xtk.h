@@ -150,6 +150,7 @@ typedef struct XtkStackDesc {
 	XentFlexJustify justify;
 	bool            fill;
 	XentFlexWrap    wrap;
+	XentDirection   flow;
 } XtkStackDesc;
 
 typedef struct XtkScrollDesc {

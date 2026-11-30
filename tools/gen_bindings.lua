@@ -12,6 +12,225 @@ local function camel(token)
   return (token:gsub("^%l", string.upper):gsub("_(%l)", string.upper))
 end
 
+local bindings = catalog.bindings
+
+local function is_a11y(prop) return prop[2]:find("^" .. bindings.a11y_prefix) ~= nil end
+
+local function bind_name(prop)
+  if is_a11y(prop) then return (prop[1]:gsub("^a", "")) end
+  return bindings.names[prop[2]] or prop[1]
+end
+
+local function control_name(control)
+  if control.alias then return control.alias end
+  if control.stack then return control.stack.name end
+  return bindings.controls[control.token] or control.token
+end
+
+local parent_set = {}
+for _, token in ipairs(bindings.parents) do parent_set[token] = true end
+
+local function is_parent(control) return parent_set[control.token] == true end
+
+local modeled_extra = { XTK_PROP_ITEMS = true, XTK_PROP_GROUPS = true, XTK_PROP_NAV_MODEL = true }
+
+local group_names = {}
+for name in pairs(catalog.props) do group_names[#group_names + 1] = name end
+table.sort(group_names)
+
+local function find_prop(id)
+  for _, name in ipairs(group_names) do
+    for _, prop in ipairs(catalog.props[name]) do
+      if prop[2] == id and not prop[4] then return prop end
+    end
+  end
+  return nil
+end
+
+local function all_props(control)
+  local out, seen = {}, {}
+  if control.group then
+    for _, prop in ipairs(catalog.props[control.group]) do
+      if supports_prop(control, prop) then
+        out[#out + 1] = prop
+        seen[prop[2]] = true
+      end
+    end
+  end
+  local override = bindings.extra_props[control.token] or {}
+  for _, id in ipairs(control.extra or {}) do
+    local prop = nil
+    for _, spec in ipairs(override) do
+      if spec[2] == id then prop = spec end
+    end
+    prop = prop or (not modeled_extra[id] and not seen[id] and find_prop(id))
+    if prop then out[#out + 1] = prop end
+  end
+  local names = {}
+  for _, prop in ipairs(out) do names[prop[1]] = true end
+  for _, spec in ipairs(override) do
+    if not names[spec[1]] then out[#out + 1] = spec end
+  end
+  return out
+end
+
+local function plain_props(control)
+  local out = {}
+  local primary = bindings.primary[control.token]
+  for _, prop in ipairs(all_props(control)) do
+    if not is_a11y(prop) and prop[2] ~= primary then out[#out + 1] = prop end
+  end
+  return out
+end
+
+local function primary_prop(control)
+  if control.no_primary then return nil end
+  local id = bindings.primary[control.token]
+  if not id then return nil end
+  for _, prop in ipairs(all_props(control)) do
+    if prop[2] == id then return prop end
+  end
+  error(control.token .. ": primary property " .. id .. " not supported")
+end
+
+local function has_a11y(control)
+  for _, prop in ipairs(all_props(control)) do
+    if is_a11y(prop) then return true end
+  end
+  return false
+end
+
+local function a11y_props()
+  local out = {}
+  for _, prop in ipairs(catalog.props.layout) do
+    if is_a11y(prop) then out[#out + 1] = prop end
+  end
+  return out
+end
+
+local function prop_by_id(control, id)
+  for _, prop in ipairs(all_props(control)) do
+    if prop[2] == id then return prop end
+  end
+  return nil
+end
+
+local function covers(control, ids)
+  for _, id in ipairs(ids) do
+    if not prop_by_id(control, id) then return false end
+  end
+  return true
+end
+
+local function shorthands(control)
+  local out = {}
+  for _, s in ipairs(bindings.shorthands) do
+    if covers(control, s.props) then out[#out + 1] = s end
+  end
+  return out
+end
+
+local function quads(control)
+  local out = {}
+  for _, q in ipairs(bindings.quads) do
+    if covers(control, q.props) then out[#out + 1] = q end
+  end
+  return out
+end
+
+local function find_control(token)
+  for _, control in ipairs(catalog.public) do
+    if control.token == token then return control end
+  end
+  error("unknown control " .. token)
+end
+
+local function stack_controls()
+  local out = {}
+  for _, s in ipairs(bindings.stacks) do
+    local base = find_control(s.base)
+    local copy = {}
+    for k, v in pairs(base) do copy[k] = v end
+    copy.stack = s
+    copy.base_token = base.token
+    out[#out + 1] = copy
+  end
+  return out
+end
+
+local function presets(control)
+  local out = {}
+  for _, p in ipairs(bindings.presets[control_name(control)] or {}) do
+    out[#out + 1] = {name = p[1], id = p[2], kind = p[3], value = p[4]}
+  end
+  return out
+end
+
+local function icon_controls()
+  local out = {}
+  for _, token in ipairs(bindings.icon_variants) do
+    local copy = {}
+    for k, v in pairs(find_control(token)) do copy[k] = v end
+    copy.alias = "icon" .. token
+    copy.base_token = token
+    copy.no_primary = true
+    out[#out + 1] = copy
+  end
+  return out
+end
+
+local function hidden_by_stack(control, prop)
+  return control.stack ~= nil and prop[2] == control.stack.prop
+end
+
+local invoke_i32 = { list = true, listbox = true, gridview = true, itemsview = true, tree = true }
+
+local function control_events(control)
+  local out = {}
+  for _, key in ipairs(control.events) do
+    local def = catalog.events[key]
+    if def.payload ~= "window" then
+      if key == "invoke" and invoke_i32[control.token] then
+        local copy = {}
+        for k, v in pairs(def) do copy[k] = v end
+        copy.payload = "i32"
+        def = copy
+      end
+      if key == "select" and control.token == "breadcrumb" then
+        local copy = {}
+        for k, v in pairs(def) do copy[k] = v end
+        copy.token = "onclick"
+        def = copy
+      end
+      out[#out + 1] = def
+    end
+  end
+  return out
+end
+
+local function virtualized(control)
+  for _, key in ipairs(control.events) do
+    if key == "realize" then return true end
+  end
+  return false
+end
+
+local function binding_controls()
+  local out = {}
+  for _, control in ipairs(catalog.public) do out[#out + 1] = control end
+  for _, control in ipairs(stack_controls()) do out[#out + 1] = control end
+  for _, control in ipairs(icon_controls()) do out[#out + 1] = control end
+  return out
+end
+
+local function visible_props(control)
+  local out = {}
+  for _, prop in ipairs(plain_props(control)) do
+    if not hidden_by_stack(control, prop) then out[#out + 1] = prop end
+  end
+  return out
+end
+
 local rust_keywords = {
   ["self"] = true, ["type"] = true, ["loop"] = true, ["move"] = true, ["ref"] = true, ["match"] = true,
   ["mod"] = true, ["use"] = true, ["fn"] = true, ["impl"] = true, ["box"] = true, ["final"] = true,
@@ -22,28 +241,36 @@ local function rust_ident(name)
 end
 
 local rust_value = {
+  bool = {"bool", "self.0.prop(sys::%s, Val::Bool(v));"},
+  i32 = {"i32", "self.0.prop(sys::%s, Val::I32(v));"},
+  f32 = {"impl Num", "self.0.prop(sys::%s, Val::F32(v.f32()));"},
+  f64 = {"impl Num", "self.0.prop(sys::%s, Val::F64(v.f64()));"},
+  color = {"u32", "self.0.prop(sys::%s, Val::Color(v));"},
+  string = {"impl AsRef<str>", "self.0.text(sys::%s, v.as_ref());"},
+  resource = {"u64", "self.0.prop(sys::%s, Val::Resource(v));"},
+}
+
+local rust_owned = {
   bool = {"bool", "Value::Bool(v)"},
   i32 = {"i32", "Value::I32(v)"},
-  f32 = {"f32", "Value::F32(v)"},
-  f64 = {"f64", "Value::F64(v)"},
-  enum = {"u32", "Value::Enum(v)"},
+  f32 = {"impl Num", "Value::F32(v.f32())"},
+  f64 = {"impl Num", "Value::F64(v.f64())"},
   color = {"u32", "Value::Color(v)"},
-  string = {"&str", "Value::Str(v.into())"},
+  string = {"impl AsRef<str>", "Value::Str(v.as_ref().to_owned())"},
   resource = {"u64", "Value::Resource(v)"},
 }
 
 local rust_payload = {
-  none = nil,
-  bool = {"bool", "Bool"},
-  i32 = {"i32", "I32"},
-  f32 = {"f32", "F32"},
-  f64 = {"f64", "F64"},
-  string = {"String", "Str"},
-  query = {"String, i32", "Query"},
-  rating = {"f64, i32", "Rating"},
-  index_bool = {"i32, bool", "IndexBool"},
-  range = {"f32, f32", "Range"},
-  scroll = {"ScrollPos", "Scroll"},
+  bool = {"bool", "f(payload::bool_(p))"},
+  i32 = {"i32", "f(payload::i32_(p))"},
+  f32 = {"f32", "f(payload::f32_(p))"},
+  f64 = {"f64", "f(payload::f64_(p))"},
+  string = {"String", "f(payload::str_(p))"},
+  query = {"String, i32", "{ let (a, b) = payload::query(p); f(a, b) }"},
+  rating = {"f64, i32", "{ let (a, b) = payload::rating(p); f(a, b) }"},
+  index_bool = {"i32, bool", "{ let (a, b) = payload::index_bool(p); f(a, b) }"},
+  range = {"f32, f32", "{ let (a, b) = payload::range(p); f(a, b) }"},
+  scroll = {"ScrollPos", "f(payload::scroll(p))"},
 }
 
 local function event_method(def)
@@ -79,82 +306,171 @@ local function rust_enum(c_name)
   return join(lines)
 end
 
+local function rust_method(lines, name, params, body, where)
+  add(lines, "    pub fn " .. name .. "(self" .. (params ~= "" and (", " .. params) or "") .. ") -> Self" .. (where or "") .. " {",
+    "        " .. body, "        self", "    }")
+end
+
 local function rust_prop(lines, prop)
+  local name = rust_ident(bind_name(prop))
   if prop.values then
-    add(lines,
-      "    pub fn " .. rust_ident(prop[1]) .. "(self, v: " .. enum_name(prop.values) .. ") -> Self {",
-      "        self.0.prop(sys::" .. prop[2] .. ", Value::Enum(v as u32));",
-      "        self",
-      "    }")
+    rust_method(lines, name, "v: " .. enum_name(prop.values), "self.0.prop(sys::" .. prop[2] .. ", Val::Enum(v as u32));")
     return
   end
   local spec = assert(rust_value[prop[3]], prop[3])
-  add(lines,
-    "    pub fn " .. rust_ident(prop[1]) .. "(self, v: " .. spec[1] .. ") -> Self {",
-    "        self.0.prop(sys::" .. prop[2] .. ", " .. spec[2] .. ");",
-    "        self",
-    "    }")
+  rust_method(lines, name, "v: " .. spec[1], string.format(spec[2], prop[2]))
 end
 
 local function rust_event(lines, def)
   if def.payload == "window" then return end
   local payload = rust_payload[def.payload]
   if not payload then
-    add(lines,
-      "    pub fn " .. event_method(def) .. "(self, msg: A::Msg) -> Self {",
-      "        self.0.on(sys::" .. def.id .. ", Handler::Value(msg));",
-      "        self",
-      "    }")
+    rust_method(lines, event_method(def), "msg: M", "self.0.on_value(sys::" .. def.id .. ", msg);", " where M: Clone")
     return
   end
-  add(lines,
-    "    pub fn " .. event_method(def) .. "(self, f: fn(" .. payload[1] .. ") -> A::Msg) -> Self {",
-    "        self.0.on(sys::" .. def.id .. ", Handler::" .. payload[2] .. "(f));",
-    "        self",
-    "    }")
+  rust_method(lines, event_method(def), "f: impl Fn(" .. payload[1] .. ") -> M + 'static",
+    "self.0.on(sys::" .. def.id .. ", move |p| " .. payload[2] .. ");")
+end
+
+local rust_models = {
+  strings = {{"items<S: AsRef<str>>", "items: impl IntoIterator<Item = S>",
+    "self.0.model(|_| Model::Strings(items.into_iter().map(|s| s.as_ref().to_owned()).collect()));"}},
+  names = {{"names<S: AsRef<str>>", "names: impl IntoIterator<Item = S>",
+    "self.0.model(|_| Model::Strings(names.into_iter().map(|s| s.as_ref().to_owned()).collect()));"}},
+  tabs = {{"items", "items: &[(Option<&str>, &str)]",
+    "self.0.model(|_| Model::Tabs(items.iter().map(|(i, l)| (i.map(str::to_owned), (*l).to_owned())).collect()));"}},
+  tree = {{"items", "items: &[TreeNode]", "self.0.model(|_| Model::Tree(items.to_vec()));"}},
+  selector = {{"items", "items: &[(Option<&str>, &str, bool)]",
+    "self.0.model(|_| Model::Selector(items.iter().map(|(i, t, d)| (i.map(str::to_owned), (*t).to_owned(), *d)).collect()));"}},
+  nav = {
+    {"items", "items: &[(NavKind, Option<&str>, Option<&str>)]",
+      "self.0.model(|m| { let (_, b, t) = nav_parts(m); Model::Nav(items.iter().map(|(k, i, l)| (*k as u32, i.map(str::to_owned), l.map(str::to_owned))).collect(), b, t) });"},
+    {"window_titlebar", "v: NavTitleBar", "self.0.model(|m| { let (xs, _, t) = nav_parts(m); Model::Nav(xs, v as u8, t) });"},
+    {"app_title", "v: impl AsRef<str>", "self.0.model(|m| { let (xs, b, _) = nav_parts(m); Model::Nav(xs, b, Some(v.as_ref().to_owned())) });"},
+  },
+}
+
+local rust_menu = {"menu<K: Kids<'ui, M>>", "items: K",
+  "let fly = self.0.fresh(sys::XTK_CTRL_MENUFLY, &raw const sys::flux_ctrl_menufly);\n        items.attach(&fly);\n        self.0.kid(fly.id);"}
+
+local rust_extras = {
+  radiogroup = {
+    {"header", "text: impl AsRef<str>",
+      "let t = self.0.fresh(sys::XTK_CTRL_TEXT, &raw const sys::flux_ctrl_text);\n        t.text(sys::XTK_PROP_TEXT, text.as_ref());\n        self.0.kid(t.id);"},
+    {"items<S: AsRef<str>>", "items: impl IntoIterator<Item = S>",
+      "for label in items {\n            let r = self.0.fresh(sys::XTK_CTRL_RADIO, &raw const sys::flux_ctrl_radio);\n            r.text(sys::XTK_PROP_TEXT, label.as_ref());\n            self.0.kid(r.id);\n        }"},
+  },
+  dropdown = {rust_menu},
+  split = {rust_menu},
+  togglesplit = {rust_menu},
+}
+
+local function rust_primary(control)
+  local primary = primary_prop(control)
+  if not primary then return "", "" end
+  return "text: impl AsRef<str>", "        c.0.text(sys::" .. primary[2] .. ", text.as_ref());"
+end
+
+local function rust_ctor(control, name)
+  local params, set = rust_primary(control)
+  local token = control.base_token or control.token
+  local lines = {
+    "impl<'ui, M: 'static> Ui<'ui, M> {",
+    "    pub fn " .. rust_ident(control_name(control)) .. "(&self" .. (params ~= "" and (", " .. params) or "") .. ") -> "
+      .. name .. "<'ui, M> {",
+    "        let c = " .. name .. "(self.el(sys::XTK_CTRL_" .. token:upper() .. ", &raw const sys::flux_ctrl_" .. token .. "));",
+  }
+  if set ~= "" then add(lines, set) end
+  if control.stack then add(lines, "        c.0.prop(sys::" .. control.stack.prop .. ", Val::Enum(sys::" .. control.stack.value .. " as u32));") end
+  for _, p in ipairs(presets(control)) do
+    local v = p.kind == "bool" and ("Val::Bool(" .. p.value .. ")") or ("Val::Enum(sys::" .. p.value .. " as u32)")
+    add(lines, "        c.0.prop(sys::" .. p.id .. ", " .. v .. ");")
+  end
+  add(lines, "        c", "    }", "}")
+  return join(lines)
 end
 
 local function rust_control(control)
   local name = camel(control.token)
   local lines = {
-    "pub struct " .. name .. "<'ui, A: App>(pub(crate) El<'ui, A>);",
+    "pub struct " .. name .. "<'ui, M: 'static>(pub(crate) El<'ui, M>);",
     "",
-    "impl<'ui, A: App> Ui<'ui, A> {",
-    "    pub fn " .. rust_ident(control.token) .. "(&'ui self) -> " .. name .. "<'ui, A> {",
-    "        " .. name .. "(self.el(sys::XTK_CTRL_" .. control.token:upper() .. ", &raw const sys::flux_ctrl_" .. control.token .. "))",
-    "    }",
-    "}",
+    rust_ctor(control, name),
     "",
-    "impl<'ui, A: App> " .. name .. "<'ui, A> {",
-    "    pub fn key(self, key: u64) -> Self {",
-    "        self.0.key(key);",
-    "        self",
-    "    }",
-    "    pub fn child(self, child: impl Into<El<'ui, A>>) -> Self {",
-    "        self.0.child(child.into());",
-    "        self",
-    "    }",
-    "    pub fn children<I: IntoIterator<Item = El<'ui, A>>>(self, kids: I) -> Self {",
+    "impl<'ui, M: 'static> " .. name .. "<'ui, M> {",
+  }
+  rust_method(lines, "key", "key: impl Hash", "self.0.key(crate::ui::hash(key));")
+  rust_method(lines, "focus", "token: impl Hash", "self.0.focus(crate::ui::hash(token));")
+  rust_method(lines, "child", "kids: impl Kids<'ui, M>", "kids.attach(&self.0);")
+  rust_method(lines, "children", "kids: impl Kids<'ui, M>", "kids.attach(&self.0);")
+  add(lines,
+    "    pub fn extend<K: Kids<'ui, M>>(self, kids: impl IntoIterator<Item = K>) -> Self {",
     "        for kid in kids {",
-    "            self.0.child(kid);",
+    "            kid.attach(&self.0);",
     "        }",
     "        self",
-    "    }",
-  }
-  if control.group then
-    for _, prop in ipairs(catalog.props[control.group]) do
-      if supports_prop(control, prop) then rust_prop(lines, prop) end
-    end
+    "    }")
+  for _, prop in ipairs(plain_props(control)) do rust_prop(lines, prop) end
+  for _, s in ipairs(shorthands(control)) do
+    local sets = {}
+    for _, id in ipairs(s.props) do sets[#sets + 1] = "self.0.prop(sys::" .. id .. ", Val::F32(v.f32()));" end
+    rust_method(lines, s.name, "v: impl Num", table.concat(sets, "\n        "))
   end
-  for _, key in ipairs(control.events) do rust_event(lines, catalog.events[key]) end
+  for _, q in ipairs(quads(control)) do
+    local sets = {}
+    for i, id in ipairs(q.props) do sets[#sets + 1] = "self.0.prop(sys::" .. id .. ", Val::F32(" .. ({"l", "t", "r", "b"})[i] .. ".f32()));" end
+    rust_method(lines, q.name, "l: impl Num, t: impl Num, r: impl Num, b: impl Num", table.concat(sets, "\n        "))
+  end
+  if has_a11y(control) then rust_method(lines, "a11y", "a11y: A11y", "self.0.a11y(a11y);") end
+  for _, def in ipairs(control_events(control)) do rust_event(lines, def) end
+  if virtualized(control) then
+    add(lines,
+      "    pub fn items<E: Into<El<'ui, M>>>(self, count: usize, item: impl Fn(&Ui<'ui, M>, usize) -> E + 'ui) -> Self {",
+      "        self.0.items(count, move |ui, i| item(ui, i).into());",
+      "        self",
+      "    }",
+      "    pub fn groups<E: Into<El<'ui, M>>>(self, counts: &[i32], header: impl Fn(&Ui<'ui, M>, usize) -> E + 'ui) -> Self {",
+      "        self.0.groups(counts, move |ui, g| header(ui, g).into());",
+      "        self",
+      "    }")
+  end
+  for _, m in ipairs(rust_models[control.model] or {}) do
+    add(lines, "    pub fn " .. m[1] .. "(self, " .. m[2] .. ") -> Self {", "        " .. m[3], "        self", "    }")
+  end
+  for _, m in ipairs(rust_extras[control.token] or {}) do
+    add(lines, "    pub fn " .. m[1] .. "(self, " .. m[2] .. ") -> Self {", "        " .. m[3], "        self", "    }")
+  end
   add(lines,
     "}",
     "",
-    "impl<'ui, A: App> From<" .. name .. "<'ui, A>> for El<'ui, A> {",
-    "    fn from(b: " .. name .. "<'ui, A>) -> Self {",
-    "        b.0",
+    "impl<'ui, M: 'static> From<" .. name .. "<'ui, M>> for El<'ui, M> {",
+    "    fn from(c: " .. name .. "<'ui, M>) -> Self {",
+    "        c.0",
+    "    }",
+    "}",
+    "",
+    "impl<'ui, M: 'static> Kids<'ui, M> for " .. name .. "<'ui, M> {",
+    "    fn attach(self, parent: &El<'ui, M>) {",
+    "        parent.kid(self.0.id);",
     "    }",
     "}")
+  return join(lines)
+end
+
+local function rust_a11y()
+  local lines = {"impl A11y {"}
+  for _, prop in ipairs(a11y_props()) do
+    local name = rust_ident(bind_name(prop))
+    if prop.values then
+      add(lines, "    pub fn " .. name .. "(self, v: " .. enum_name(prop.values) .. ") -> Self {",
+        "        self.with(sys::" .. prop[2] .. ", Value::Enum(v as u32))", "    }")
+    else
+      local spec = rust_owned[prop[3]]
+      add(lines, "    pub fn " .. name .. "(self, v: " .. spec[1] .. ") -> Self {",
+        "        self.with(sys::" .. prop[2] .. ", " .. spec[2] .. ")", "    }")
+    end
+  end
+  add(lines, "}")
   return join(lines)
 end
 
@@ -162,11 +478,28 @@ local function rust()
   local chunks = {
     "#![allow(clippy::unnecessary_cast)]",
     "",
-    "use crate::{App, El, Handler, ScrollPos, Ui, Value};",
+    "use crate::ui::{Model, Val, payload};",
+    "use crate::{A11y, El, Kids, Num, ScrollPos, TreeNode, Ui, Value};",
+    "use core::hash::Hash;",
     "use oxent_sys as sys;",
+    "",
+    "fn nav_parts(m: Option<Box<Model>>) -> (Vec<(u32, Option<String>, Option<String>)>, u8, Option<String>) {",
+    "    match m.map(|b| *b) {",
+    "        Some(Model::Nav(xs, b, t)) => (xs, b, t),",
+    "        _ => (Vec::new(), 0, None),",
+    "    }",
+    "}",
   }
   for _, name in ipairs(sorted_enums()) do add(chunks, "", rust_enum(name)) end
+  add(chunks, "", rust_a11y())
   for _, control in ipairs(catalog.public) do add(chunks, "", rust_control(control)) end
+  for _, control in ipairs(stack_controls()) do add(chunks, "", rust_ctor(control, camel(control.base_token))) end
+  for _, control in ipairs(icon_controls()) do add(chunks, "", rust_ctor(control, camel(control.base_token))) end
+  add(chunks, "", "impl<'ui, M: 'static> Ui<'ui, M> {",
+    "    pub fn menusep(&self) -> Menuitem<'ui, M> {",
+    "        Menuitem(self.el(sys::XTK_CTRL_MENUITEM, &raw const sys::flux_ctrl_menuitem))",
+    "    }",
+    "}")
   add(chunks, "")
   return join(chunks)
 end
@@ -190,31 +523,35 @@ local function zig_field(member)
   return zig_ident(member:lower())
 end
 
-local function zig_method(token)
-  return zig_ident((token:gsub("^on(%l)", function(ch) return "on" .. ch:upper() end)))
-end
-
-local zig_value = {
-  bool = {"bool", ".{ .bool = v }"},
-  i32 = {"i32", ".{ .i32 = v }"},
-  f32 = {"f32", ".{ .f32 = v }"},
-  f64 = {"f64", ".{ .f64 = v }"},
-  color = {"u32", ".{ .color = v }"},
-  string = {"[]const u8", ".{ .str = v }"},
-  resource = {"u64", ".{ .resource = v }"},
+local zig_type = {
+  bool = "bool",
+  i32 = "i32",
+  f32 = "f32",
+  f64 = "f64",
+  color = "u32",
+  string = "[]const u8",
+  resource = "u64",
 }
 
-local zig_payload = {
-  bool = {"bool", "bool"},
-  i32 = {"i32", "i32"},
-  f32 = {"f32", "f32"},
-  f64 = {"f64", "f64"},
-  string = {"[]const u8", "str"},
-  query = {"[]const u8, i32", "query"},
-  rating = {"f64, i32", "rating"},
-  index_bool = {"i32, bool", "index_bool"},
-  range = {"f32, f32", "range"},
-  scroll = {"rt.ScrollPos", "scroll"},
+local zig_pay = {
+  none = "none", bool = "bool", i32 = "i32", f32 = "f32", f64 = "f64", string = "str", query = "query",
+  rating = "rating", index_bool = "index_bool", range = "range", scroll = "scroll",
+}
+
+local zig_models = {
+  strings = {{"items", "strings", "[]const u8"}},
+  names = {{"names", "strings", "[]const u8"}},
+  tabs = {{"items", "tabs", "rt.Tab"}},
+  selector = {{"items", "selector", "rt.SelectorItem"}},
+  nav = {{"items", "nav_items", "NavItem"}, {"window_titlebar", "nav_titlebar", "NavTitleBar"}, {"app_title", "nav_title", "[]const u8"}},
+  tree = {{"items", "tree", "rt.TreeNode"}},
+}
+
+local zig_extras = {
+  radiogroup = {{"items", "rt.RadioItems"}, {"header", "rt.RadioHeader"}},
+  dropdown = {{"menu", "rt.Menu"}},
+  split = {{"menu", "rt.Menu"}},
+  togglesplit = {{"menu", "rt.Menu"}},
 }
 
 local function zig_enum(c_name)
@@ -227,81 +564,65 @@ local function zig_enum(c_name)
   return join(lines)
 end
 
-local function zig_prop(lines, prop)
-  local name = zig_ident(prop[1])
-  if prop.values then
-    add(lines,
-      "        pub fn " .. name .. "(b: Self, v: " .. enum_name(prop.values) .. ") Self {",
-      "            b.el.prop(c." .. prop[2] .. ", .{ .enumeration = @intCast(@backingInt(v)) });",
-      "            return b;",
-      "        }")
-    return
-  end
-  local spec = assert(zig_value[prop[3]], prop[3])
-  add(lines,
-    "        pub fn " .. name .. "(b: Self, v: " .. spec[1] .. ") Self {",
-    "            b.el.prop(c." .. prop[2] .. ", " .. spec[2] .. ");",
-    "            return b;",
-    "        }")
+local function zig_prop_type(prop)
+  return prop.values and enum_name(prop.values) or assert(zig_type[prop[3]], prop[3])
 end
 
-local function zig_event(lines, def)
-  if def.payload == "window" then return end
-  local method = zig_method(def.token)
-  local payload = zig_payload[def.payload]
-  if not payload then
-    add(lines,
-      "        pub fn " .. method .. "(b: Self, msg: A.Msg) Self {",
-      "            b.el.on(c." .. def.id .. ", .{ .value = msg });",
-      "            return b;",
-      "        }")
-    return
-  end
-  add(lines,
-    "        pub fn " .. method .. "(b: Self, f: *const fn (" .. payload[1] .. ") A.Msg) Self {",
-    "            b.el.on(c." .. def.id .. ", .{ ." .. payload[2] .. " = f });",
-    "            return b;",
-    "        }")
+local function zig_decl(lines, name, value)
+  add(lines, "        pub const " .. zig_ident(name) .. " = " .. value .. ";")
 end
 
-local function zig_control(control)
-  local name = camel(control.token)
+local function zig_ids(ids)
+  local out = {}
+  for _, id in ipairs(ids) do out[#out + 1] = "c." .. id end
+  return ".{ " .. table.concat(out, ", ") .. " }"
+end
+
+local function zig_schema(control)
+  local lines = {"    pub const " .. zig_ident(control.token) .. " = struct {"}
+  zig_decl(lines, "key", "rt.Key")
+  zig_decl(lines, "focus", "rt.Focus")
+  zig_decl(lines, "children", "rt.Children")
+  for _, prop in ipairs(plain_props(control)) do
+    zig_decl(lines, bind_name(prop), "rt.PropOf(c." .. prop[2] .. ", " .. zig_prop_type(prop) .. ")")
+  end
+  for _, s in ipairs(shorthands(control)) do zig_decl(lines, s.name, "rt.ShortOf(" .. zig_ids(s.props) .. ")") end
+  for _, q in ipairs(quads(control)) do zig_decl(lines, q.name, "rt.QuadOf(" .. zig_ids(q.props) .. ")") end
+  if has_a11y(control) then zig_decl(lines, "a11y", "rt.A11yOf(A11yFields)") end
+  for _, def in ipairs(control_events(control)) do
+    zig_decl(lines, (def.token:gsub("^on", "on_")), "rt.EventOf(c." .. def.id .. ", ." .. zig_pay[def.payload] .. ")")
+  end
+  if virtualized(control) then zig_decl(lines, "items", "rt.Virtual") end
+  for _, p in ipairs(control.extra or {}) do
+    if p == "XTK_PROP_GROUPS" then zig_decl(lines, "groups", "rt.Groups") end
+  end
+  for _, m in ipairs(zig_models[control.model] or {}) do zig_decl(lines, m[1], "rt.ModelOf(." .. m[2] .. ", " .. m[3] .. ")") end
+  for _, m in ipairs(zig_extras[control.token] or {}) do zig_decl(lines, m[1], m[2]) end
+  add(lines, "    };")
+  return join(lines)
+end
+
+local function zig_ctor(control)
+  local token = control.base_token or control.token
+  local primary = primary_prop(control)
+  local params = {"ui: anytype"}
+  if primary then params[#params + 1] = "label: []const u8" end
+  params[#params + 1] = "opts: anytype"
+  if is_parent(control) then params[#params + 1] = "children: anytype" end
   local lines = {
-    "pub fn " .. name .. "(comptime A: type) type {",
-    "    return struct {",
-    "        el: rt.El(A),",
-    "        const Self = @This();",
-    "        pub fn key(b: Self, k: u64) Self {",
-    "            b.el.key(k);",
-    "            return b;",
-    "        }",
-    "        pub fn child(b: Self, kid: anytype) Self {",
-    "            b.el.child(rt.toEl(A, kid));",
-    "            return b;",
-    "        }",
+    "pub fn " .. zig_ident(control_name(control)) .. "(" .. table.concat(params, ", ") .. ") El {",
+    "    const e = rt.build(ui, schema." .. zig_ident(token) .. ", c.XTK_CTRL_" .. token:upper() .. ", &c.flux_ctrl_" .. token .. ", opts);",
   }
-  if control.group then
-    for _, prop in ipairs(catalog.props[control.group]) do
-      if supports_prop(control, prop) then zig_prop(lines, prop) end
-    end
+  if primary then add(lines, "    rt.primary(ui, e, c." .. primary[2] .. ", label);") end
+  if control.stack then
+    add(lines, "    rt.enumProp(ui, e, c." .. control.stack.prop .. ", c." .. control.stack.value .. ");")
   end
-  for _, key in ipairs(control.events) do
-    zig_event(lines, catalog.events[key])
-    if key == "realize" then
-      add(lines,
-        "        pub fn items(b: Self, count: usize, f: rt.ItemFn(A)) Self {",
-        "            b.el.items(count, f);",
-        "            return b;",
-        "        }")
-    end
+  for _, p in ipairs(presets(control)) do
+    local call = p.kind == "bool" and ("rt.boolProp(ui, e, c." .. p.id .. ", " .. p.value .. ");")
+      or ("rt.enumProp(ui, e, c." .. p.id .. ", c." .. p.value .. ");")
+    add(lines, "    if (!@hasField(@TypeOf(opts), \"" .. p.name .. "\")) " .. call)
   end
-  add(lines,
-    "    };",
-    "}",
-    "",
-    "pub fn " .. zig_ident(control.token) .. "(ui: anytype) " .. name .. "(@TypeOf(ui.*).App) {",
-    "    return .{ .el = ui.el(c.XTK_CTRL_" .. control.token:upper() .. ", &c.flux_ctrl_" .. control.token .. ") };",
-    "}")
+  add(lines, is_parent(control) and "    return rt.kids(ui, e, children);" or "    return e;", "}")
   return join(lines)
 end
 
@@ -312,18 +633,52 @@ local function zig()
     "",
     "pub const Ui = rt.Ui;",
     "pub const El = rt.El;",
-    "pub const ItemFn = rt.ItemFn;",
     "pub const ScrollPos = rt.ScrollPos;",
     "pub const Value = rt.Value;",
     "pub const Theme = rt.Theme;",
+    "pub const Backdrop = rt.Backdrop;",
     "pub const Window = rt.Window;",
     "pub const Channel = rt.Channel;",
+    "pub const Tab = rt.Tab;",
+    "pub const SelectorItem = rt.SelectorItem;",
+    "pub const TreeNode = rt.TreeNode;",
     "pub const run = rt.run;",
     "pub const app = rt.app;",
+    "pub const map = rt.map;",
+    "pub const memo = rt.memo;",
+    "pub const static = rt.static;",
+    "pub const region = rt.region;",
+    "pub const invalidate = rt.invalidate;",
+    "pub const currentWindow = rt.currentWindow;",
+    "pub const allocator = rt.allocator;",
+    "pub const compose = rt.compose;",
+    "pub const Str = rt.Str;",
+    "pub const Style = rt.Style;",
+    "pub const sep = rt.sep;",
+    "pub const MotionOpts = rt.MotionOpts;",
+    "pub const styled = rt.styled;",
+    "pub const motion = rt.motion;",
+    "pub const connected = rt.connected;",
+    "pub const connectedCoord = rt.connectedCoord;",
     "pub const hot = @import(\"hot.zig\");",
+    "",
+    "pub const NavItem = struct { kind: NavKind, icon: ?[]const u8 = null, label: ?[]const u8 = null };",
+    "",
+    "pub fn navTransition(prev: anytype, next: anytype, mode: NavPaneMode) NavTransitionKind {",
+    "    const r = c.xtk_nav_recommended_transition(@intCast(@intFromEnum(prev)), @intCast(@intFromEnum(next)), @intCast(@intFromEnum(mode)));",
+    "    return @enumFromInt(@as(c_int, @intCast(r)));",
+    "}",
   }
   for _, name in ipairs(sorted_enums()) do add(chunks, "", zig_enum(name)) end
-  for _, control in ipairs(catalog.public) do add(chunks, "", zig_control(control)) end
+  local a11y = {"pub const A11yFields = struct {"}
+  for _, prop in ipairs(a11y_props()) do
+    add(a11y, "    pub const " .. zig_ident(bind_name(prop)) .. " = rt.PropOf(c." .. prop[2] .. ", " .. zig_prop_type(prop) .. ");")
+  end
+  add(a11y, "};")
+  add(chunks, "", join(a11y), "", "pub const schema = struct {")
+  for _, control in ipairs(catalog.public) do add(chunks, zig_schema(control)) end
+  add(chunks, "};")
+  for _, control in ipairs(binding_controls()) do add(chunks, "", zig_ctor(control)) end
   add(chunks, "")
   return join(chunks)
 end
@@ -369,30 +724,19 @@ local py_payload = {
 
 local function py_event_name(def) return py_ident((def.token:gsub("^on", "on_"))) end
 
-local function control_props(control)
-  local out = {}
-  if control.group then
-    for _, prop in ipairs(catalog.props[control.group]) do
-      if supports_prop(control, prop) then out[#out + 1] = prop end
-    end
-  end
-  return out
+local function py_literal(member) return '"' .. py_member(member):lower() .. '"' end
+
+local function py_prop_entry(prop)
+  local enum = prop.values and ("_E_" .. enum_name(prop.values)) or "None"
+  return string.format("(%s, %s, %s)", prop[2], py_kind[prop[3]][1], enum)
 end
 
-local function control_events(control)
+local function py_ids(list)
   local out = {}
-  for _, key in ipairs(control.events) do
-    local def = catalog.events[key]
-    if def.payload ~= "window" then out[#out + 1] = def end
+  for _, s in ipairs(list) do
+    for _, id in ipairs(s.props) do out[#out + 1] = id end
   end
   return out
-end
-
-local function virtualized(control)
-  for _, key in ipairs(control.events) do
-    if key == "realize" then return true end
-  end
-  return false
 end
 
 local function cython_ids()
@@ -406,22 +750,60 @@ local function cython_ids()
   end
   for _, control in ipairs(catalog.public) do
     declare("XTK_CTRL_" .. control.token:upper())
-    for _, prop in ipairs(control_props(control)) do declare(prop[2]) end
+    for _, prop in ipairs(all_props(control)) do declare(prop[2]) end
     for _, def in ipairs(control_events(control)) do declare(def.id) end
   end
   for _, name in ipairs(sorted_enums()) do
     local def = catalog.enums[name]
     for _, member in ipairs(def.members) do declare(def.prefix .. member) end
   end
-  declare("XTK_CTRL_LISTITEM")
-  declare("XTK_PROP_REALIZED_FIRST")
-  declare("XTK_PROP_ITEM_COUNT")
-  declare("XTK_PROP_ITEM_HEIGHT")
-  declare("XTK_PROP_ENABLED")
-  declare("XTK_EVENT_REALIZE")
+  for _, id in ipairs(py_ids(bindings.shorthands)) do declare(id) end
+  for _, id in ipairs(py_ids(bindings.quads)) do declare(id) end
+  for _, s in ipairs(bindings.stacks) do
+    declare(s.prop)
+    declare(s.value)
+  end
+  for _, id in ipairs({"XTK_CTRL_LISTITEM", "XTK_CTRL_GROUPHEADER", "XTK_PROP_GROUPS", "XTK_PROP_REALIZED_FIRST", "XTK_PROP_ITEM_COUNT", "XTK_PROP_ITEM_HEIGHT",
+    "XTK_PROP_ENABLED", "XTK_EVENT_REALIZE", "XTK_PROP_STYLE_BG", "XTK_PROP_STYLE_BORDER", "XTK_PROP_STYLE_RADIUS",
+    "XTK_PROP_STYLE_BORDER_W", "XTK_PROP_STYLE_OPACITY", "XTK_PROP_STYLE_TX", "XTK_PROP_STYLE_TY", "XTK_PROP_STYLE_SX",
+    "XTK_PROP_STYLE_SY", "XTK_PROP_STYLE_ROTATION", "XTK_PROP_MOTION_IMPLICIT", "XTK_PROP_MOTION_ENTER_EXIT",
+    "XTK_PROP_CONNECTED_CONFIG", "XTK_PROP_CONNECTED_KEY", "XTK_PROP_CONNECTED_COORD"}) do declare(id) end
   add(lines, "")
   return join(lines)
 end
+
+local function py_dict(entries) return "{" .. table.concat(entries, ", ") .. "}" end
+
+local function py_spec(control)
+  local props, events, short = {}, {}, {}
+  for _, prop in ipairs(visible_props(control)) do
+    props[#props + 1] = string.format('"%s": %s', py_ident(bind_name(prop)), py_prop_entry(prop))
+  end
+  for _, def in ipairs(control_events(control)) do
+    events[#events + 1] = string.format('"%s": (%s, %s)', py_event_name(def), def.id, py_payload[def.payload][1])
+  end
+  for _, s in ipairs(shorthands(control)) do
+    short[#short + 1] = string.format('"%s": (%s,)', s.name, table.concat(s.props, ", "))
+  end
+  for _, q in ipairs(quads(control)) do
+    short[#short + 1] = string.format('"%s": (%s,)', q.name, table.concat(q.props, ", "))
+  end
+  local primary = primary_prop(control)
+  local pre = {}
+  if control.stack then pre[#pre + 1] = string.format("(%s, K_ENUM, %s)", control.stack.prop, control.stack.value) end
+  for _, p in ipairs(presets(control)) do
+    local v = p.kind == "bool" and (p.value == "true" and "True" or "False") or p.value
+    pre[#pre + 1] = string.format("(%s, %s, %s)", p.id, p.kind == "bool" and "K_BOOL" or "K_ENUM", v)
+  end
+  local preset = #pre > 0 and ("(" .. table.concat(pre, ", ") .. ",)") or "()"
+  return string.format("Spec(XTK_CTRL_%s, %s, %s, %s, %s, %s, %s, %s, %s)", (control.base_token or control.token):upper(),
+    py_dict(props), py_dict(events), virtualized(control) and "True" or "False",
+    control.model and ('"' .. control.model .. '"') or "None",
+    primary and ("(" .. primary[2] .. ", " .. py_kind[primary[3]][1] .. ")") or "None",
+    py_dict(short), preset, has_a11y(control) and "True" or "False")
+end
+
+local function spec_name(control) return "SPEC_" .. control_name(control):upper() end
 
 local function cython_pxi()
   local lines = {}
@@ -431,32 +813,60 @@ local function cython_pxi()
     for _, member in ipairs(def.members) do
       add(lines, "    " .. py_member(member) .. " = " .. def.prefix .. member)
     end
+    local entries = {}
+    for _, member in ipairs(def.members) do entries[#entries + 1] = py_literal(member) .. ": " .. def.prefix .. member end
+    add(lines, "", "", "_E_" .. enum_name(name) .. " = " .. py_dict(entries))
   end
-  add(lines, "", "")
-  for _, control in ipairs(catalog.public) do
-    local props, events = {}, {}
-    for _, prop in ipairs(control_props(control)) do
-      props[#props + 1] = string.format('"%s": (%s, %s)', py_ident(prop[1]), prop[2], py_kind[prop[3]][1])
-    end
-    for _, def in ipairs(control_events(control)) do
-      events[#events + 1] = string.format('"%s": (%s, %s)', py_event_name(def), def.id, py_payload[def.payload][1])
-    end
-    add(lines, string.format("SPEC_%s = Spec(XTK_CTRL_%s, {%s}, {%s}, %s, %s)", control.token:upper(),
-      control.token:upper(), table.concat(props, ", "), table.concat(events, ", "),
-      virtualized(control) and "True" or "False", control.model and ('"' .. control.model .. '"') or "None"))
+  local a11y = {}
+  for _, prop in ipairs(a11y_props()) do
+    a11y[#a11y + 1] = string.format('"%s": %s', py_ident(bind_name(prop)), py_prop_entry(prop))
   end
+  add(lines, "", "", "A11Y_FIELDS = " .. py_dict(a11y), "", "")
+  for _, control in ipairs(binding_controls()) do add(lines, spec_name(control) .. " = " .. py_spec(control)) end
   add(lines, "")
   return join(lines)
 end
 
 local function cython_py()
-  local lines = {"from ._reconcile import el as _el"}
+  local lines = {
+    "from typing import NamedTuple",
+    "",
+    "from ._reconcile import el as _el",
+  }
   local specs = {}
-  for _, control in ipairs(catalog.public) do specs[#specs + 1] = "SPEC_" .. control.token:upper() end
+  for _, control in ipairs(binding_controls()) do specs[#specs + 1] = spec_name(control) end
   add(lines, "from ._reconcile import " .. table.concat(specs, ", "))
-  for _, control in ipairs(catalog.public) do
-    add(lines, "", "", "def " .. py_ident(control.token) .. "(*children, **kw):",
-      "    return _el(SPEC_" .. control.token:upper() .. ", children, kw)")
+  add(lines, "", "", "class TreeNode(NamedTuple):",
+    "    text: str",
+    "    icon: str | None = None",
+    "    expanded: bool = False",
+    "    disabled: bool = False",
+    "    checked: bool = False",
+    "    children: tuple = ()")
+  add(lines, "", "", "sep = object()", "", "",
+    "def _menu(entries):",
+    "    items = []",
+    "    for entry in entries:",
+    "        if entry is sep:",
+    "            items.append(menuitem())",
+    "        else:",
+    "            entry = dict(entry)",
+    "            items.append(menuitem(entry.pop(\"label\"), **entry))",
+    "    return menufly(*items)")
+  for _, control in ipairs(binding_controls()) do
+    local name = py_ident(control_name(control))
+    if control.token == "radiogroup" then
+      add(lines, "", "", "def " .. name .. "(*children, header=None, items=None, **kw):",
+        "    kids = ([text(header)] if header else []) + [radio(label) for label in items or ()]",
+        "    return _el(" .. spec_name(control) .. ", tuple(kids) + children, kw)")
+    elseif control.token == "dropdown" or control.token == "split" or control.token == "togglesplit" then
+      add(lines, "", "", "def " .. name .. "(*children, menu=None, **kw):",
+        "    kids = children + ((_menu(menu),) if menu else ())",
+        "    return _el(" .. spec_name(control) .. ", kids, kw)")
+    else
+      add(lines, "", "", "def " .. name .. "(*children, **kw):",
+        "    return _el(" .. spec_name(control) .. ", children, kw)")
+    end
   end
   add(lines, "")
   return join(lines)
@@ -467,42 +877,119 @@ local py_models = {
   names = {"names: Sequence[str] | None = None"},
   tabs = {"items: Sequence[str | tuple[str | None, str]] | None = None"},
   selector = {"items: Sequence[str | tuple[str | None, str] | tuple[str | None, str, bool]] | None = None"},
+  tree = {"items: Sequence[TreeNode] | None = None"},
   nav = {
     "items: Sequence[NavKind | tuple[NavKind, str | None, str | None]] | None = None",
-    "titlebar: bool | None = None",
+    "titlebar: NavTitleBar | None = None",
     "title: str | None = None",
   },
 }
 
+local function py_type(prop)
+  if not prop.values then return py_kind[prop[3]][2] end
+  local lits = {}
+  for _, member in ipairs(catalog.enums[prop.values].members) do lits[#lits + 1] = py_literal(member) end
+  return enum_name(prop.values) .. " | Literal[" .. table.concat(lits, ", ") .. "]"
+end
+
+local function pyi_params(control)
+  local params = {}
+  local primary = primary_prop(control)
+  if primary then
+    params[#params + 1] = py_ident(bind_name(primary)) .. ": " .. py_type(primary) .. " | El[Msg] | None = None"
+    params[#params + 1] = "/"
+  end
+  params[#params + 1] = "*children: El[Msg] | None"
+  params[#params + 1] = "key: int | str | None = None"
+  params[#params + 1] = "focus: bool | int | str | None = None"
+  for _, prop in ipairs(visible_props(control)) do
+    params[#params + 1] = py_ident(bind_name(prop)) .. ": " .. py_type(prop) .. " | None = None"
+  end
+  for _, s in ipairs(shorthands(control)) do params[#params + 1] = s.name .. ": float | None = None" end
+  for _, q in ipairs(quads(control)) do
+    params[#params + 1] = q.name .. ": tuple[float, float, float, float] | None = None"
+  end
+  if has_a11y(control) then params[#params + 1] = "a11y: A11y | None = None" end
+  for _, def in ipairs(control_events(control)) do
+    params[#params + 1] = py_event_name(def) .. ": " .. py_payload[def.payload][2] .. " | None = None"
+  end
+  if virtualized(control) then params[#params + 1] = "virtual: Items[Msg] | None = None" 
+    params[#params + 1] = "groups: tuple[Sequence[int], Callable[[int], El[Msg]]] | None = None"
+  end
+  for _, param in ipairs(py_models[control.model] or {}) do params[#params + 1] = param end
+  return params
+end
+
+local function pyi_a11y()
+  local params = {"self", "*"}
+  for _, prop in ipairs(a11y_props()) do
+    params[#params + 1] = py_ident(bind_name(prop)) .. ": " .. py_type(prop) .. " | None = None"
+  end
+  return {"class A11y:", "    def __init__(", "        " .. table.concat(params, ",\n        ") .. ",", "    ) -> None: ..."}
+end
+
 local function cython_pyi()
   local lines = {
-    "from collections.abc import Callable, Sequence",
+    "from collections.abc import Callable, Mapping, Sequence",
     "from enum import IntEnum",
-    "from typing import Any",
+    "from typing import Any, Final, Generic, Literal, NamedTuple, TypeVar",
     "",
-    "from ._reconcile import El, ScrollPos",
+    "from ._reconcile import ScrollPos",
     "",
-    "Msg = Any",
+    'Msg = TypeVar("Msg")',
+    'Sub = TypeVar("Sub")',
+    "",
+    "",
+    "class El(Generic[Msg]): ...",
+    "",
+    "",
+    "class Items(Generic[Msg]): ...",
+    "",
+    "",
+    "class TreeNode(NamedTuple):",
+    "    text: str",
+    "    icon: str | None = ...",
+    "    expanded: bool = ...",
+    "    disabled: bool = ...",
+    "    checked: bool = ...",
+    "    children: tuple[TreeNode, ...] = ...",
+    "Sep = object",
+    "sep: Final[Sep]",
+    "def items(count: int, item: Callable[[int], El[Msg]], /) -> Items[Msg]: ...",
+    "def map_msg(f: Callable[[Sub], Msg], el: El[Sub], /) -> El[Msg]: ...",
+    "def memo(key: object, revision: object, build: Callable[[], El[Msg]], /) -> El[Msg]: ...",
+    "def static(key: object, build: Callable[[], El[Msg]], /) -> El[Msg]: ...",
+    "def region(key: object, build: Callable[[], El[Msg]], /) -> El[Msg]: ...",
+    "def invalidate(key: object, /) -> bool: ...",
+    "def set_backdrop(backdrop: Backdrop | int, /) -> bool: ...",
+    "def image_source(path: str, /) -> int: ...",
+    "def animations_enabled() -> bool: ...",
+    "def set_animations(mode: int, /) -> None: ...",
+    "def styled(el: El[Msg], *, bg: int | None = None, border: int | None = None, radius: float | None = None, border_w: float | None = None, opacity: float | None = None, tx: float | None = None, ty: float | None = None, sx: float | None = None, sy: float | None = None, rot: float | None = None) -> El[Msg]: ...",
+    "def motion(el: El[Msg], *, implicit_mask: int = 0, opacity_dur: float = 0, transform_dur: float = 0, brush_dur: float = 0, enter_exit: ThemeTransitionKind | int | None = None) -> El[Msg]: ...",
+    "def connected(el: El[Msg], key: str, kind: ConnectedKind | int, /) -> El[Msg]: ...",
+    "def connected_coord(el: El[Msg], key: str, /) -> El[Msg]: ...",
+    "def nav_transition(prev: int, next: int, mode: NavPaneMode | int, /) -> int: ...",
+    "def set_backdrop(backdrop: Backdrop | int, /) -> bool: ...",
+    "def nav_transition(prev: int, next: int, mode: NavPaneMode | int, /) -> int: ...",
+    "",
+    "",
   }
+  for _, l in ipairs(pyi_a11y()) do add(lines, l) end
   for _, name in ipairs(sorted_enums()) do
     add(lines, "", "", "class " .. enum_name(name) .. "(IntEnum):")
     for _, member in ipairs(catalog.enums[name].members) do add(lines, "    " .. py_member(member) .. ": int") end
   end
-  for _, control in ipairs(catalog.public) do
-    local params = {"*children: El", "key: int | str | None = None", "focus: bool | int | str | None = None"}
-    for _, prop in ipairs(control_props(control)) do
-      local ptype = prop.values and enum_name(prop.values) or py_kind[prop[3]][2]
-      params[#params + 1] = py_ident(prop[1]) .. ": " .. ptype .. " | None = None"
+  for _, control in ipairs(binding_controls()) do
+    local params = pyi_params(control)
+    if control.token == "radiogroup" then
+      params[#params + 1] = "header: str | None = None"
+      params[#params + 1] = "items: Sequence[str] | None = None"
+    elseif control.token == "dropdown" or control.token == "split" or control.token == "togglesplit" then
+      params[#params + 1] = "menu: Sequence[Mapping[str, Any] | Sep] | None = None"
     end
-    for _, def in ipairs(control_events(control)) do
-      params[#params + 1] = py_event_name(def) .. ": " .. py_payload[def.payload][2] .. " | None = None"
-    end
-    if virtualized(control) then
-      params[#params + 1] = "items: tuple[int, Callable[[int], El]] | None = None"
-    end
-    for _, param in ipairs(py_models[control.model] or {}) do params[#params + 1] = param end
-    add(lines, "", "", "def " .. py_ident(control.token) .. "(", "    " .. table.concat(params, ",\n    ") .. ",",
-      ") -> El: ...")
+    add(lines, "", "", "def " .. py_ident(control_name(control)) .. "(",
+      "    " .. table.concat(params, ",\n    ") .. ",", ") -> El[Msg]: ...")
   end
   add(lines, "")
   return join(lines)
@@ -521,29 +1008,54 @@ for _, word in ipairs({
   "infixr", "instance", "let", "module", "newtype", "of", "then", "type", "where", "forall", "mdo", "rec", "proc",
 }) do hs_keywords[word] = true end
 
+local hs_prelude = {}
+for word in ([[
+all and any appendFile asTypeOf break concat concatMap const curry cycle drop dropWhile either error
+errorWithoutStackTrace even filter flip fromIntegral fst gcd getChar getContents getLine head id init interact
+ioError iterate last lcm lex lines lookup map mapM_ maybe not notElem odd or otherwise print putChar putStr putStrLn
+read readFile readIO readLn readParen reads realToFrac repeat replicate reverse scanl scanl1 scanr scanr1 seq
+sequence_ showChar showParen showString shows snd span splitAt subtract tail take takeWhile uncurry undefined unlines
+until unwords unzip unzip3 userError words writeFile zip zip3 zipWith zipWith3 abs acos acosh asin asinh atan atan2
+atanh ceiling compare cos cosh decodeFloat div divMod elem encodeFloat enumFrom enumFromThen enumFromThenTo
+enumFromTo exp exponent fail floatDigits floatRadix floatRange floor fmap foldMap foldl foldl' foldl1 foldr foldr1
+fromEnum fromInteger fromRational isDenormalized isIEEE isInfinite isNaN isNegativeZero length liftA2 log logBase mapM
+mappend max maxBound maximum mconcat mempty min minBound minimum mod negate null pi pred product properFraction pure
+quot quotRem readList readsPrec recip rem return round scaleFloat sequence sequenceA show showList showsPrec
+significand signum sin sinh sqrt succ sum tan tanh toEnum toInteger toRational traverse truncate
+]]):gmatch("%S+") do hs_prelude[word] = true end
+
 local function hs_ident(name) return hs_keywords[name] and (name .. "_") or name end
 
-local function hs_tag(control) return camel(control.token) end
+local hs_tags = {text = "TextBlock"}
 
-local function hs_ctor(c_name, member)
-  local digits, rest = member:match("^(%d+)(.*)$")
-  if digits then member = rest .. digits end
-  return enum_name(c_name) .. variant(member)
+local function hs_tag(control)
+  local token = control.base_token or control.token
+  return hs_tags[token] or camel(token)
 end
 
+local function hs_variant(c_name, member)
+  local digits, rest = member:match("^(%d+)(.*)$")
+  if digits then member = rest .. digits end
+  return variant(member)
+end
+
+local function hs_ctor(c_name, member) return enum_name(c_name) .. hs_variant(c_name, member) end
+
+local function hs_label(c_name, member) return (hs_variant(c_name, member):gsub("^%u", string.lower)) end
+
 local hs_kind = {
-  bool = {"P.Bool", "VBool"},
-  i32 = {"Int32", "VI32"},
-  f32 = {"P.Float", "VF32"},
-  f64 = {"P.Double", "VF64"},
-  color = {"Word32", "VColor"},
-  string = {"T.Text", "VStr"},
-  resource = {"Word64", "VRes"},
+  bool = {"P.Bool", "VBool v"},
+  i32 = {"P.Int", "VI32 (P.fromIntegral v)"},
+  f32 = {"P.Float", "VF32 v"},
+  f64 = {"P.Double", "VF64 v"},
+  color = {"Word32", "VColor v"},
+  string = {"T.Text", "VStr v"},
+  resource = {"Word64", "VRes v"},
 }
 
 local hs_payload = {
   bool = {"P.Bool", "HBool"},
-  i32 = {"Int32", "HI32"},
+  i32 = {"P.Int", "HI32"},
   f32 = {"P.Float", "HF32"},
   f64 = {"P.Double", "HF64"},
   string = {"T.Text", "HStr"},
@@ -554,8 +1066,50 @@ local hs_payload = {
   scroll = {"ScrollPos", "HScroll"},
 }
 
+local function hs_value(prop)
+  if prop.values then return enum_name(prop.values), "VEnum (toC v)" end
+  local spec = hs_kind[prop[3]]
+  return spec[1], spec[2]
+end
+
+local function hs_signature(control)
+  local name = hs_ident(control_name(control))
+  local tag = hs_tag(control)
+  local primary = primary_prop(control)
+  local args, params, ops = {}, {}, {}
+  if primary then
+    args[#args + 1] = "T.Text"
+    params[#params + 1] = "t"
+    ops[#ops + 1] = "prop #{const " .. primary[2] .. "} (VStr t)"
+  end
+  if control.stack then ops[#ops + 1] = "prop #{const " .. control.stack.prop .. "} (VEnum #{const " .. control.stack.value .. "})" end
+  for _, p in ipairs(presets(control)) do
+    local v = p.kind == "bool" and ("VBool " .. (p.value == "true" and "P.True" or "P.False")) or ("VEnum #{const " .. p.value .. "}")
+    ops[#ops + 1] = "prop #{const " .. p.id .. "} (" .. v .. ")"
+  end
+  args[#args + 1] = "[Attr " .. tag .. " msg]"
+  params[#params + 1] = "as"
+  local kids = "[]"
+  if is_parent(control) then
+    args[#args + 1] = "[El msg]"
+    params[#params + 1] = "ks"
+    kids = "ks"
+  elseif control.token == "dropdown" or control.token == "split" or control.token == "togglesplit" then
+    args[#args + 1] = "[El msg]"
+    params[#params + 1] = "ks"
+    kids = "(case ks of { [] -> []; _ -> [element #{const XTK_CTRL_MENUFLY} [] ks] })"
+  end
+  local attrs = #ops > 0 and ("(" .. table.concat(ops, " : ") .. " : as)") or "as"
+  return {
+    name .. " :: " .. table.concat(args, " -> ") .. " -> El msg",
+    name .. " " .. table.concat(params, " ") .. " = element #{const XTK_CTRL_" .. (control.base_token or control.token):upper()
+      .. "} " .. attrs .. " " .. kids,
+  }
+end
+
 local function haskell_controls()
   local lines = {
+    "{-# LANGUAGE DataKinds #-}",
     "{-# LANGUAGE NoImplicitPrelude #-}",
     "",
     "module Xent.Controls where",
@@ -564,7 +1118,9 @@ local function haskell_controls()
     "#include \"xtk/xtk_catalog.h\"",
     "",
     "import qualified Prelude as P",
-    "import Xent.Runtime (Attr, El, XEnum (..), element)",
+    "import qualified Data.Text as T",
+    "import GHC.OverloadedLabels (IsLabel (..))",
+    "import Xent.Runtime (Attr, El, Value (..), XEnum (..), element, prop)",
   }
   for _, name in ipairs(sorted_enums()) do
     local def = catalog.enums[name]
@@ -576,21 +1132,50 @@ local function haskell_controls()
     for _, member in ipairs(def.members) do
       add(lines, "  toC " .. hs_ctor(name, member) .. " = #{const " .. def.prefix .. member .. "}")
     end
+    for _, member in ipairs(def.members) do
+      add(lines, "", "instance IsLabel \"" .. hs_label(name, member) .. "\" " .. enum_name(name) .. " where",
+        "  fromLabel = " .. hs_ctor(name, member))
+    end
   end
-  for _, control in ipairs(catalog.public) do
-    local tag = hs_tag(control)
-    add(lines, "", "data " .. tag, "",
-      hs_ident(control.token) .. " :: [Attr " .. tag .. " msg] -> [El msg] -> El msg",
-      hs_ident(control.token) .. " = element #{const XTK_CTRL_" .. control.token:upper() .. "}")
+  for _, control in ipairs(catalog.public) do add(lines, "", "data " .. hs_tag(control)) end
+  for _, control in ipairs(binding_controls()) do
+    local sig = hs_signature(control)
+    add(lines, "", sig[1], sig[2])
   end
+  add(lines, "",
+    "menusep :: El msg",
+    "menusep = element #{const XTK_CTRL_MENUITEM} [] []", "",
+    "radiogroupOf :: P.Maybe T.Text -> [T.Text] -> [Attr Radiogroup msg] -> El msg",
+    "radiogroupOf header items as = element #{const XTK_CTRL_RADIOGROUP} as (hd header P.++ P.map one items)",
+    "  where",
+    "    hd P.Nothing = []",
+    "    hd (P.Just h) = [text h []]",
+    "    one t = radio t []")
   add(lines, "")
   return join(lines)
 end
 
-local function attr_value_type(prop)
-  if prop.values then return enum_name(prop.values), "VEnum (toC v)" end
-  local spec = hs_kind[prop[3]]
-  return spec[1], spec[2] .. " v"
+local function hs_event_name(def)
+  return hs_ident((def.token:gsub("^on(%l)", function(ch) return "on" .. ch:upper() end)))
+end
+
+local hs_models = {
+  strings = {{"items", "[T.Text]", "model (MStrings v)"}},
+  names = {{"names", "[T.Text]", "model (MStrings v)"}},
+  tabs = {{"items", "[(P.Maybe T.Text, T.Text)]", "model (MTabs v)"}},
+  selector = {{"items", "[(P.Maybe T.Text, T.Text, P.Bool)]", "model (MSelector v)"}},
+  tree = {{"items", "[TreeNode]", "model (MTree v)"}},
+  nav = {
+    {"items", "[(NavKind, P.Maybe T.Text, P.Maybe T.Text)]", "navItems [(toC k, i, l) | (k, i, l) <- v]"},
+    {"windowTitlebar", "NavTitleBar", "navTitlebar (P.fromEnum v)"},
+    {"appTitle", "T.Text", "navTitle v"},
+  },
+}
+
+local function hs_quad_body(q)
+  local parts = {}
+  for i, id in ipairs(q.props) do parts[#parts + 1] = "(#{const " .. id .. "}, VF32 " .. ({"l", "t", "r", "b"})[i] .. ")" end
+  return "props [" .. table.concat(parts, ", ") .. "]"
 end
 
 local function attr_groups()
@@ -602,28 +1187,35 @@ local function attr_groups()
     end
     return groups[name]
   end
-  for _, control in ipairs(catalog.public) do
-    if control.group then
-      for _, prop in ipairs(catalog.props[control.group]) do
-        if supports_prop(control, prop) then
-          local vtype, value = attr_value_type(prop)
-          local g = slot(hs_ident(prop[1]))
-          g[#g + 1] = {tag = hs_tag(control), vtype = vtype, body = "prop #{const " .. prop[2] .. "} (" .. value .. ")"}
-        end
-      end
+  local function put(name, inst)
+    local g = slot(name)
+    for _, have in ipairs(g) do
+      if have.tag == inst.tag then return end
     end
-    for _, key in ipairs(control.events) do
-      local def = catalog.events[key]
-      if def.payload ~= "window" then
-        local name = hs_ident((def.token:gsub("^on(%l)", function(ch) return "on" .. ch:upper() end)))
+    g[#g + 1] = inst
+  end
+  for _, control in ipairs(catalog.public) do
+    local tag = hs_tag(control)
+    for _, prop in ipairs(plain_props(control)) do
+      local vtype, value = hs_value(prop)
+      put(hs_ident(bind_name(prop)), {tag = tag, vtype = vtype, body = "prop #{const " .. prop[2] .. "} (" .. value .. ")"})
+    end
+    for _, s in ipairs(shorthands(control)) do
+      local parts = {}
+      for _, id in ipairs(s.props) do parts[#parts + 1] = "(#{const " .. id .. "}, VF32 v)" end
+      put(s.name, {tag = tag, vtype = "P.Float", body = "props [" .. table.concat(parts, ", ") .. "]"})
+    end
+    for _, q in ipairs(quads(control)) do put(q.name, {tag = tag, quad = true, body = hs_quad_body(q)}) end
+    for _, m in ipairs(hs_models[control.model] or {}) do put(m[1], {tag = tag, vtype = m[2], body = m[3]}) end
+    if has_a11y(control) then put("a11y", {tag = tag, vtype = "[A11y]", body = "a11yAttr v"}) end
+    for _, def in ipairs(control_events(control)) do
+      do
         local payload = hs_payload[def.payload]
-        local g = slot(name)
         local event = "#{const " .. def.id .. "}"
         if payload then
-          g[#g + 1] = {tag = hs_tag(control), vtype = payload[1], handler = true,
-            body = "on " .. event .. " (" .. payload[2] .. " f)"}
+          put(hs_event_name(def), {tag = tag, vtype = payload[1], handler = true, body = "on " .. event .. " (" .. payload[2] .. " f)"})
         else
-          g[#g + 1] = {tag = hs_tag(control), vtype = nil, msg = true, body = "on " .. event .. " (HValue m)"}
+          put(hs_event_name(def), {tag = tag, vtype = nil, msg = true, body = "on " .. event .. " (HValue m)"})
         end
       end
     end
@@ -633,12 +1225,22 @@ end
 
 local function uniform(group)
   for _, inst in ipairs(group) do
-    if inst.vtype ~= group[1].vtype or inst.body ~= group[1].body then return false end
+    if inst.vtype ~= group[1].vtype or inst.body ~= group[1].body or inst.quad ~= group[1].quad then return false end
   end
   return true
 end
 
+local function mixed_form(group)
+  local has_msg, has_handler = false, false
+  for _, inst in ipairs(group) do
+    has_msg = has_msg or inst.msg
+    has_handler = has_handler or inst.handler
+  end
+  return has_msg and has_handler
+end
+
 local function method_sig(name, inst, vtype)
+  if inst.quad then return name .. " :: P.Float -> P.Float -> P.Float -> P.Float -> Attr c msg", name .. " l t r b" end
   if inst.msg then return name .. " :: msg -> Attr c msg", name .. " m" end
   if inst.handler then return name .. " :: (" .. vtype .. " -> msg) -> Attr c msg", name .. " f" end
   return name .. " :: " .. vtype .. " -> Attr c msg", name .. " v"
@@ -656,17 +1258,31 @@ local function haskell_attr()
     "#include \"xtk/xtk.h\"",
     "",
     "import qualified Prelude as P",
-    "import Data.Int (Int32)",
     "import qualified Data.Text as T",
     "import Data.Word (Word32, Word64)",
-    "import Xent.Controls",
+    "import Xent.Controls hiding (" .. "%HIDE%" .. ")",
     "import Xent.Runtime",
   }
   local order, groups = attr_groups()
+  local hide = {}
+  for _, control in ipairs(binding_controls()) do
+    if groups[hs_ident(control_name(control))] then hide[#hide + 1] = hs_ident(control_name(control)) end
+  end
+  lines[11] = #hide > 0 and ("import Xent.Controls hiding (" .. table.concat(hide, ", ") .. ")") or "import Xent.Controls"
   for _, name in ipairs(order) do
     local group = groups[name]
     local cls = class_name(name)
-    if uniform(group) then
+    if mixed_form(group) then
+      local family = cls:gsub("^Has", "") .. "V"
+      add(lines, "", "class " .. cls .. " c where", "  type " .. family .. " c msg",
+        "  " .. name .. " :: " .. family .. " c msg -> Attr c msg")
+      for _, inst in ipairs(group) do
+        local arg = inst.msg and "msg" or ("(" .. inst.vtype .. " -> msg)")
+        add(lines, "", "instance " .. cls .. " " .. inst.tag .. " where",
+          "  type " .. family .. " " .. inst.tag .. " msg = " .. arg,
+          "  " .. name .. " " .. (inst.msg and "m" or "f") .. " = " .. inst.body)
+      end
+    elseif uniform(group) then
       local sig, head = method_sig(name, group[1], group[1].vtype)
       add(lines, "", "class " .. cls .. " c where", "  " .. sig, "  " .. head .. " = " .. group[1].body)
       for _, inst in ipairs(group) do add(lines, "", "instance " .. cls .. " " .. inst.tag) end
@@ -684,21 +1300,95 @@ local function haskell_attr()
   end
   local virtual = {}
   for _, control in ipairs(catalog.public) do
-    for _, key in ipairs(control.events) do
-      if key == "realize" then virtual[#virtual + 1] = hs_tag(control) end
-    end
+    if virtualized(control) then virtual[#virtual + 1] = hs_tag(control) end
   end
   add(lines, "", "class HasVirtualItems c where",
     "  virtualItems :: P.Int -> (P.Int -> El msg) -> Attr c msg",
     "  virtualItems = items_")
   for _, tag in ipairs(virtual) do add(lines, "", "instance HasVirtualItems " .. tag) end
+  add(lines, "", "class HasGroups c where",
+    "  groups :: [P.Int] -> (P.Int -> El msg) -> Attr c msg",
+    "  groups = groups_")
+  for _, tag in ipairs(virtual) do add(lines, "", "instance HasGroups " .. tag) end
+  add(lines, "")
+  return join(lines), order
+end
+
+local function haskell_a11y()
+  local lines = {
+    "{-# LANGUAGE NoImplicitPrelude #-}",
+    "",
+    "module Xent.A11y where",
+    "",
+    "#include \"xtk/xtk.h\"",
+    "",
+    "import qualified Prelude as P",
+    "import qualified Data.Text as T",
+    "import Xent.Controls",
+    "import Xent.Runtime (A11y, Value (..), XEnum (..), a11yField)",
+  }
+  for _, prop in ipairs(a11y_props()) do
+    local vtype, value = hs_value(prop)
+    local name = hs_ident(bind_name(prop))
+    add(lines, "", name .. " :: " .. vtype .. " -> A11y", name .. " v = a11yField #{const " .. prop[2] .. "} (" .. value .. ")")
+  end
+  add(lines, "")
+  return join(lines)
+end
+
+local hs_common = {
+  "w", "h", "grow", "shrink", "gap", "p", "px", "py", "m", "mx", "my", "ml", "mt", "mr", "mb", "padding", "margin",
+  "items", "justify", "wrap", "fill", "alignself", "fontsize", "fontweight", "fontfamily", "fg", "textwrap", "style",
+  "icon", "enabled", "checked", "sel", "value", "tip", "a11y", "itemh", "virtualItems",
+}
+
+local function haskell_prelude(attr_names)
+  local controls = {}
+  for _, control in ipairs(binding_controls()) do controls[hs_ident(control_name(control))] = true end
+  local have = {}
+  for _, name in ipairs(attr_names) do have[name] = true end
+  local twins = {}
+  for _, name in ipairs(attr_names) do
+    if controls[name] then twins[#twins + 1] = name end
+  end
+  local twin = {}
+  for _, name in ipairs(twins) do twin[name] = true end
+  local exported = {}
+  for _, name in ipairs(attr_names) do
+    if (name:match("^on%u") or name:match("^onBackrequested")) and not twin[name] then exported[#exported + 1] = name end
+  end
+  for _, name in ipairs(hs_common) do
+    if have[name] and not twin[name] then exported[#exported + 1] = name end
+  end
+  local clash = {}
+  local seen = {}
+  local function mark(name)
+    if hs_prelude[name] and not seen[name] then
+      seen[name] = true
+      clash[#clash + 1] = name
+    end
+  end
+  for _, control in ipairs(binding_controls()) do mark(hs_ident(control_name(control))) end
+  for _, name in ipairs(exported) do mark(name) end
+  for _, name in ipairs({"key", "focus", "memo", "static", "region", "run"}) do mark(name) end
+  table.sort(clash)
+  local hidden = #clash > 0 and (" hiding (" .. table.concat(clash, ", ") .. ")") or ""
+  local lines = {"module Xent.Prelude", "  ( module Prelude", "  , module Xent", "  , Text"}
+  for _, name in ipairs(exported) do add(lines, "  , " .. name) end
+  for _, name in ipairs(twins) do add(lines, "  , " .. name .. "'") end
+  add(lines, "  ) where", "", "import Data.Text (Text)", "import Prelude" .. hidden, "import Xent")
+  add(lines, "import Xent.Attr (" .. table.concat(exported, ", ") .. ")", "import qualified Xent.Attr as A")
+  for _, name in ipairs(twins) do add(lines, "", name .. "' v = A." .. name .. " v") end
   add(lines, "")
   return join(lines)
 end
 
 local function haskell(out)
   io.writefile(path.join(out, "Controls.hsc"), haskell_controls())
-  io.writefile(path.join(out, "Attr.hsc"), haskell_attr())
+  local attr, names = haskell_attr()
+  io.writefile(path.join(out, "Attr.hsc"), attr)
+  io.writefile(path.join(out, "A11y.hsc"), haskell_a11y())
+  io.writefile(path.join(out, "Prelude.hs"), haskell_prelude(names))
 end
 
 local function enum_types() return table.concat(sorted_enums(), "|") end

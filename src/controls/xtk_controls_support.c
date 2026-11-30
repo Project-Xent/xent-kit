@@ -38,6 +38,7 @@ static_assert(sizeof(XtkNavBackButton) == sizeof(uint32_t), "enum size fits uint
 static_assert(sizeof(XtkNavKind) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkNavPaneMode) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkNavSlot) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkNavTitleBar) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkNavTransitionKind) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkOverflowButton) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkPagerButtonVis) == sizeof(uint32_t), "enum size fits uint32_t");
@@ -58,6 +59,8 @@ static_assert(sizeof(XtkTextAlign) == sizeof(uint32_t), "enum size fits uint32_t
 static_assert(sizeof(XtkTextTrim) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkThemeTransitionKind) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkTickPlacement) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkTitleBarSlot) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkTreeSelMode) == sizeof(uint32_t), "enum size fits uint32_t");
 
 static XtkCtrlField const k_a11y_fields [28] = {
   {( uint16_t ) (offsetof(XtkLayoutProps, tip) - offsetof(XtkLayoutProps, tip)),
@@ -1088,7 +1091,7 @@ static_assert(
     == offsetof(XtkLayoutProps, acontrols_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_itemsview [17] = {
+static XtkCtrlField const k_fields_itemsview [18] = {
   {( uint16_t ) offsetof(XtkItemsViewProps, w),       0u, XTK_PROP_WIDTH,                0u,  XTK_VALUE_F32 },
   {( uint16_t ) offsetof(XtkItemsViewProps, h),       0u, XTK_PROP_HEIGHT,               1u,  XTK_VALUE_F32 },
   {( uint16_t ) offsetof(XtkItemsViewProps, grow),    0u, XTK_PROP_GROW,                 2u,  XTK_VALUE_F32 },
@@ -1106,12 +1109,13 @@ static XtkCtrlField const k_fields_itemsview [17] = {
   {( uint16_t ) offsetof(XtkItemsViewProps, mode),    0u, XTK_PROP_SELECTION_MODE,       42u, XTK_VALUE_ENUM},
   {( uint16_t ) offsetof(XtkItemsViewProps, invoked), 0u, XTK_PROP_ITEM_INVOKED_ENABLED, 43u, XTK_VALUE_BOOL},
   {( uint16_t ) offsetof(XtkItemsViewProps, first),   0u, XTK_PROP_REALIZED_FIRST,       44u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, gap),     0u, XTK_PROP_GAP,                  45u, XTK_VALUE_F32 },
 };
 XtkCtrlPack const xtk_pack_itemsview = {
   .fields      = k_fields_itemsview,
   .a11y_offset = ( uint16_t ) offsetof(XtkItemsViewProps, tip),
   .pre_count   = 8u,
-  .field_count = 17u,
+  .field_count = 18u,
   .a11y_bit    = 8u,
   .has_a11y    = 1u,
 };

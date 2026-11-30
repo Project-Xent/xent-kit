@@ -2344,6 +2344,7 @@ typedef struct XtkItemsViewProps {
 	XtkListSelMode  mode;
 	bool            invoked;
 	int32_t         first;
+	float           gap;
 } XtkItemsViewProps;
 
 #define XTK_ITEMSVIEW_W_MASK           (1ull << 0u)
@@ -2391,6 +2392,7 @@ typedef struct XtkItemsViewProps {
 #define XTK_ITEMSVIEW_MODE_MASK        (1ull << 42u)
 #define XTK_ITEMSVIEW_INVOKED_MASK     (1ull << 43u)
 #define XTK_ITEMSVIEW_FIRST_MASK       (1ull << 44u)
+#define XTK_ITEMSVIEW_GAP_MASK         (1ull << 45u)
 
 typedef struct XtkExpanderProps {
 	uint64_t        set;
@@ -7522,6 +7524,7 @@ bool      xtk_itemsview_setncol(XtkScene *scene, XtkCtrl control, int32_t value,
 bool      xtk_itemsview_setmode(XtkScene *scene, XtkCtrl control, XtkListSelMode value, XtkChangeStamp change);
 bool      xtk_itemsview_setinvoked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool      xtk_itemsview_setfirst(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool      xtk_itemsview_setgap(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 XtkSubRef xtk_itemsview_onselect(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_itemsview_oninvoke(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_itemsview_onrealize(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);

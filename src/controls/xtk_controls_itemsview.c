@@ -206,6 +206,10 @@ bool xtk_itemsview_setfirst(XtkScene *scene, XtkCtrl control, int32_t value, Xtk
 	return xtk_ctrl_seti32(scene, control, XTK_PROP_REALIZED_FIRST, value, change);
 }
 
+bool xtk_itemsview_setgap(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
+	return xtk_ctrl_setf32(scene, control, XTK_PROP_GAP, value, change);
+}
+
 XtkSubRef xtk_itemsview_onselect(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
 	return xtk_txn_on(txn, target, XTK_EVENT_SELECT, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
 }

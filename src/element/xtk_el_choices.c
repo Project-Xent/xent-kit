@@ -1,5 +1,6 @@
 #include "xtk_internal.h"
 
+#include <float.h>
 #include <string.h>
 
 static XtkEl *menu_item_el(XtkUi *ui, XtkMenuItemDesc const *desc) {
@@ -57,7 +58,10 @@ XtkEl *xtk_looping_selector(XtkUi *ui, XtkLoopingDesc desc) {
 XtkEl *xtk_number(XtkUi *ui, XtkNumberDesc desc) {
 	XtkEl *el = xtk_el_new(ui, XTK_CTRL_NUMBER, NULL);
 	if (!el) return NULL;
-	if (desc.max == 0.0 && desc.min == 0.0) desc.max = 100.0;
+	if (desc.max == 0.0 && desc.min == 0.0) {
+		desc.min = -DBL_MAX;
+		desc.max = DBL_MAX;
+	}
 	if (desc.step == 0.0) desc.step = 1.0;
 	if (!XTK_EL_STORE(el, desc)) return NULL;
 	return el;

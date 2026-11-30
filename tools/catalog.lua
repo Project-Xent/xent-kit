@@ -1490,6 +1490,7 @@ props = {
     {"mode", "XTK_PROP_SELECTION_MODE", "enum", values = "XtkListSelMode"},
     {"invoked", "XTK_PROP_ITEM_INVOKED_ENABLED", "bool"},
     {"first", "XTK_PROP_REALIZED_FIRST", "i32"},
+    {"gap", "XTK_PROP_GAP", "f32"},
   },
   expander = {
     {"w", "XTK_PROP_WIDTH", "f32"},
@@ -2571,6 +2572,9 @@ enums = {
   XtkBadgeMode = {prefix = "XTK_BADGE_", members = {"DOT", "NUMBER", "ICON"}},
   XtkButtonStyle = {prefix = "XTK_BUTTON_", members = {"STANDARD", "SUBTLE", "TEXT", "ACCENT"}},
   XtkCalendarMode = {prefix = "XTK_CALENDAR_", members = {"SINGLE", "NONE", "MULTIPLE"}},
+  XtkTreeSelMode = {prefix = "XTK_TREE_SELECT_", members = {"SINGLE", "NONE", "MULTIPLE"}},
+  XtkTitleBarSlot = {prefix = "XTK_TITLE_BAR_SLOT_", members = {"LEFT_HEADER", "CONTENT", "RIGHT_HEADER"}},
+  XtkNavTitleBar = {prefix = "XTK_NAV_TITLE_BAR_", members = {"NONE", "COMPACT", "TALL"}},
   XtkClock = {prefix = "XTK_CLOCK_", members = {"SYSTEM", "12H", "24H"}},
   XtkFontWeight = {prefix = "XTK_FONT_", members = {"INHERIT", "THIN", "EXTRA_LIGHT", "LIGHT", "REGULAR", "MEDIUM", "SEMI_BOLD", "BOLD", "EXTRA_BOLD", "BLACK"}},
   XtkImageStretch = {prefix = "XTK_IMAGE_", members = {"NONE", "FILL", "UNIFORM", "UNIFORM_TO_FILL"}},
@@ -2676,6 +2680,70 @@ structs = {
   fonticon = "XtkFontIconProps",
 }
 
+bindings = {
+  extra_props = {
+    navslot = {
+      {"titleslot", "XTK_PROP_NAV_SLOT", "enum", values = "XtkTitleBarSlot"},
+    },
+    tabs = {
+      {"addvisible", "XTK_PROP_ADD_VISIBLE", "bool"},
+    },
+    tree = {
+      {"mode", "XTK_PROP_SELECTION_MODE", "enum", values = "XtkTreeSelMode"},
+    },
+  },
+  names = {
+    XTK_PROP_ALIGN_SELF = "alignself",
+    XTK_PROP_SHOULD_LOOP = "wrap",
+    XTK_PROP_TEXT_ALIGN = "textalign",
+  },
+  controls = {
+    switch = "toggleswitch",
+  },
+  primary = {
+    text = "XTK_PROP_TEXT", fonticon = "XTK_PROP_ICON", button = "XTK_PROP_TEXT", toggle = "XTK_PROP_TEXT",
+    checkbox = "XTK_PROP_TEXT", radio = "XTK_PROP_TEXT", textbox = "XTK_PROP_PLACEHOLDER",
+    password = "XTK_PROP_PLACEHOLDER", link = "XTK_PROP_TEXT", ["repeat"] = "XTK_PROP_TEXT",
+    combo = "XTK_PROP_PLACEHOLDER", infobar = "XTK_PROP_TEXT", dropdown = "XTK_PROP_TEXT", split = "XTK_PROP_TEXT",
+    togglesplit = "XTK_PROP_TEXT", suggest = "XTK_PROP_PLACEHOLDER", colitem = "XTK_PROP_TEXT",
+    appbarbutton = "XTK_PROP_TEXT", appbartoggle = "XTK_PROP_TEXT", expander = "XTK_PROP_TEXT",
+    dialog = "XTK_PROP_TEXT", teachtip = "XTK_PROP_TEXT", titlebar = "XTK_PROP_TEXT", navitem = "XTK_PROP_TEXT",
+    tabitem = "XTK_PROP_TEXT", menuitem = "XTK_PROP_TEXT", treeitem = "XTK_PROP_TEXT",
+    selectoritem = "XTK_PROP_TEXT", crumb = "XTK_PROP_TEXT",
+  },
+  parents = {
+    "container", "card", "scroll", "canvas", "expander", "exphead", "expbody", "nav", "navitem", "navslot", "tabs",
+    "tabitem", "flip", "dialog", "dialogbody", "teachtip", "splitview", "splitpane", "splitbody", "commandbar",
+    "refresh", "colheader", "menubar", "menuitem", "flyout", "menufly", "tooltip", "tree", "treeitem", "list",
+    "listitem", "listbox", "gridview", "repeater", "itemsview", "selector", "breadcrumb", "radiogroup", "titlebar",
+    "frame",
+  },
+  stacks = {
+    {name = "row", base = "container", prop = "XTK_PROP_ORIENTATION", value = "XTK_STACK_ROW"},
+    {name = "column", base = "container", prop = "XTK_PROP_ORIENTATION", value = "XTK_STACK_COLUMN"},
+  },
+  icon_variants = {"button", "toggle", "appbarbutton", "appbartoggle"},
+  presets = {
+    row = {{"fill", "XTK_PROP_FILL", "bool", "false"}},
+    column = {{"fill", "XTK_PROP_FILL", "bool", "false"}},
+    card = {{"fill", "XTK_PROP_FILL", "bool", "false"}},
+    scroll = {{"fill", "XTK_PROP_FILL", "bool", "true"}, {"items", "XTK_PROP_ALIGN_ITEMS", "enum", "XENT_FLEX_ALIGN_STRETCH"}},
+  },
+  shorthands = {
+    {name = "p", props = {"XTK_PROP_PADDING_LEFT", "XTK_PROP_PADDING_TOP", "XTK_PROP_PADDING_RIGHT", "XTK_PROP_PADDING_BOTTOM"}},
+    {name = "px", props = {"XTK_PROP_PADDING_LEFT", "XTK_PROP_PADDING_RIGHT"}},
+    {name = "py", props = {"XTK_PROP_PADDING_TOP", "XTK_PROP_PADDING_BOTTOM"}},
+    {name = "m", props = {"XTK_PROP_MARGIN_LEFT", "XTK_PROP_MARGIN_TOP", "XTK_PROP_MARGIN_RIGHT", "XTK_PROP_MARGIN_BOTTOM"}},
+    {name = "mx", props = {"XTK_PROP_MARGIN_LEFT", "XTK_PROP_MARGIN_RIGHT"}},
+    {name = "my", props = {"XTK_PROP_MARGIN_TOP", "XTK_PROP_MARGIN_BOTTOM"}},
+  },
+  quads = {
+    {name = "padding", props = {"XTK_PROP_PADDING_LEFT", "XTK_PROP_PADDING_TOP", "XTK_PROP_PADDING_RIGHT", "XTK_PROP_PADDING_BOTTOM"}},
+    {name = "margin", props = {"XTK_PROP_MARGIN_LEFT", "XTK_PROP_MARGIN_TOP", "XTK_PROP_MARGIN_RIGHT", "XTK_PROP_MARGIN_BOTTOM"}},
+  },
+  a11y_prefix = "XTK_PROP_A11Y_",
+}
+
 function get()
   local events = {}
   for _, def in ipairs(event_defs) do events[def.key] = def end
@@ -2694,5 +2762,6 @@ function get()
     kinds = kinds,
     enums = enums,
     structs = structs,
+    bindings = bindings,
   }
 end

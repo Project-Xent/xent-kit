@@ -490,7 +490,10 @@ static bool encode_stack(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, 
 	  {XTK_PROP_PADDING_BOTTOM, old ? old->padding.bottom : 0.0f, stack->padding.bottom, true},
 	};
 	if (!encode_f32_fields(batch, target, prev != NULL, fields, 5u)) return false;
-	return encode_stack_flags(batch, target, prev != NULL, old, stack);
+	if (!encode_stack_flags(batch, target, prev != NULL, old, stack)) return false;
+	return XTK_EL_DATA(el)->type == XTK_CTRL_SCROLL
+	    || old->flow == stack->flow
+	    || value_enum(batch, target, XTK_PROP_FLOW_DIRECTION, ( uint32_t ) stack->flow);
 }
 
 typedef struct InputFields {
@@ -1190,7 +1193,10 @@ static bool encode_flip(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, X
 	XtkFlipDesc const *old  = prev ? XTK_EL_DETAIL(prev, XtkFlipDesc) : NULL;
 	if ((!old || old->sel != desc->sel) && !value_i32(batch, target, XTK_PROP_SELECTED_INDEX, desc->sel)) return false;
 	return (old && old->vertical == desc->vertical)
-	    || value_enum(batch, target, XTK_PROP_ORIENTATION, desc->vertical ? 1u : 0u);
+	    || value_enum(
+		  batch, target, XTK_PROP_ORIENTATION,
+		  desc->vertical ? ( uint32_t ) XTK_STACK_COLUMN : ( uint32_t ) XTK_STACK_ROW
+		);
 }
 
 static bool tab_desc_equal(XtkTabViewDesc const *a, XtkTabViewDesc const *b) {
@@ -1229,7 +1235,10 @@ static bool encode_pips(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, X
 	    && !value_i32(batch, target, XTK_PROP_MAX_VISIBLE, desc->max_visible))
 		return false;
 	if ((!old || old->vertical != desc->vertical)
-	    && !value_enum(batch, target, XTK_PROP_ORIENTATION, desc->vertical ? 1u : 0u))
+	    && !value_enum(
+		  batch, target, XTK_PROP_ORIENTATION,
+		  desc->vertical ? ( uint32_t ) XTK_STACK_COLUMN : ( uint32_t ) XTK_STACK_ROW
+		))
 		return false;
 	return (old && old->nav == desc->nav) || value_enum(batch, target, XTK_PROP_NAV_VISIBILITY, ( uint32_t ) desc->nav);
 }
