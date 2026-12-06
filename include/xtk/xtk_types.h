@@ -276,6 +276,122 @@ typedef enum XtkTeachingTipCloseReason
 	XTK_TIP_CLOSE_PROGRAMMATIC,
 } XtkTeachingTipCloseReason;
 
+typedef enum XtkTabNav
+{
+	XTK_TAB_NAV_LOCAL = 0,
+	XTK_TAB_NAV_CYCLE,
+	XTK_TAB_NAV_ONCE,
+} XtkTabNav;
+
+typedef enum XtkKeyCode
+{
+	XTK_KEY_CODE_NONE = 0,
+	XTK_KEY_CODE_BACKSPACE,
+	XTK_KEY_CODE_TAB,
+	XTK_KEY_CODE_ENTER,
+	XTK_KEY_CODE_SHIFT,
+	XTK_KEY_CODE_CONTROL,
+	XTK_KEY_CODE_ALT,
+	XTK_KEY_CODE_META,
+	XTK_KEY_CODE_CAPS_LOCK,
+	XTK_KEY_CODE_ESCAPE,
+	XTK_KEY_CODE_SPACE,
+	XTK_KEY_CODE_PAGE_UP,
+	XTK_KEY_CODE_PAGE_DOWN,
+	XTK_KEY_CODE_END,
+	XTK_KEY_CODE_HOME,
+	XTK_KEY_CODE_LEFT,
+	XTK_KEY_CODE_UP,
+	XTK_KEY_CODE_RIGHT,
+	XTK_KEY_CODE_DOWN,
+	XTK_KEY_CODE_INSERT,
+	XTK_KEY_CODE_DELETE,
+	XTK_KEY_CODE_D0,
+	XTK_KEY_CODE_D1,
+	XTK_KEY_CODE_D2,
+	XTK_KEY_CODE_D3,
+	XTK_KEY_CODE_D4,
+	XTK_KEY_CODE_D5,
+	XTK_KEY_CODE_D6,
+	XTK_KEY_CODE_D7,
+	XTK_KEY_CODE_D8,
+	XTK_KEY_CODE_D9,
+	XTK_KEY_CODE_A,
+	XTK_KEY_CODE_B,
+	XTK_KEY_CODE_C,
+	XTK_KEY_CODE_D,
+	XTK_KEY_CODE_E,
+	XTK_KEY_CODE_F,
+	XTK_KEY_CODE_G,
+	XTK_KEY_CODE_H,
+	XTK_KEY_CODE_I,
+	XTK_KEY_CODE_J,
+	XTK_KEY_CODE_K,
+	XTK_KEY_CODE_L,
+	XTK_KEY_CODE_M,
+	XTK_KEY_CODE_N,
+	XTK_KEY_CODE_O,
+	XTK_KEY_CODE_P,
+	XTK_KEY_CODE_Q,
+	XTK_KEY_CODE_R,
+	XTK_KEY_CODE_S,
+	XTK_KEY_CODE_T,
+	XTK_KEY_CODE_U,
+	XTK_KEY_CODE_V,
+	XTK_KEY_CODE_W,
+	XTK_KEY_CODE_X,
+	XTK_KEY_CODE_Y,
+	XTK_KEY_CODE_Z,
+	XTK_KEY_CODE_NUMPAD0,
+	XTK_KEY_CODE_NUMPAD1,
+	XTK_KEY_CODE_NUMPAD2,
+	XTK_KEY_CODE_NUMPAD3,
+	XTK_KEY_CODE_NUMPAD4,
+	XTK_KEY_CODE_NUMPAD5,
+	XTK_KEY_CODE_NUMPAD6,
+	XTK_KEY_CODE_NUMPAD7,
+	XTK_KEY_CODE_NUMPAD8,
+	XTK_KEY_CODE_NUMPAD9,
+	XTK_KEY_CODE_MULTIPLY,
+	XTK_KEY_CODE_ADD,
+	XTK_KEY_CODE_SUBTRACT,
+	XTK_KEY_CODE_DECIMAL,
+	XTK_KEY_CODE_DIVIDE,
+	XTK_KEY_CODE_F1,
+	XTK_KEY_CODE_F2,
+	XTK_KEY_CODE_F3,
+	XTK_KEY_CODE_F4,
+	XTK_KEY_CODE_F5,
+	XTK_KEY_CODE_F6,
+	XTK_KEY_CODE_F7,
+	XTK_KEY_CODE_F8,
+	XTK_KEY_CODE_F9,
+	XTK_KEY_CODE_F10,
+	XTK_KEY_CODE_F11,
+	XTK_KEY_CODE_F12,
+	XTK_KEY_CODE_MINUS,
+	XTK_KEY_CODE_EQUAL,
+	XTK_KEY_CODE_BRACKET_LEFT,
+	XTK_KEY_CODE_BRACKET_RIGHT,
+	XTK_KEY_CODE_BACKSLASH,
+	XTK_KEY_CODE_SEMICOLON,
+	XTK_KEY_CODE_QUOTE,
+	XTK_KEY_CODE_COMMA,
+	XTK_KEY_CODE_PERIOD,
+	XTK_KEY_CODE_SLASH,
+	XTK_KEY_CODE_GRAVE,
+} XtkKeyCode;
+
+typedef enum XtkKeyMod
+{
+	XTK_KEY_MOD_NONE   = 0,
+	XTK_KEY_MOD_SHIFT  = 1u << 0,
+	XTK_KEY_MOD_CTRL   = 1u << 1,
+	XTK_KEY_MOD_ALT    = 1u << 2,
+	XTK_KEY_MOD_META   = 1u << 3,
+	XTK_KEY_MOD_REPEAT = 1u << 4,
+} XtkKeyMod;
+
 static_assert(sizeof(XtkFontWeight) == 4, "XtkFontWeight crosses the ABI as int32");
 static_assert(sizeof(XtkTextAlign) == 4, "XtkTextAlign crosses the ABI as int32");
 static_assert(sizeof(XtkTextTrim) == 4, "XtkTextTrim crosses the ABI as int32");
@@ -298,5 +414,8 @@ static_assert(sizeof(XtkDialogButton) == 4, "XtkDialogButton crosses the ABI as 
 static_assert(sizeof(XtkElementLabel) == 4, "XtkElementLabel crosses the ABI as int32");
 static_assert(sizeof(XtkOverflowButton) == 4, "XtkOverflowButton crosses the ABI as int32");
 static_assert(sizeof(XtkTeachingTipCloseReason) == 4, "XtkTeachingTipCloseReason crosses the ABI as int32");
+static_assert(sizeof(XtkTabNav) == 4, "XtkTabNav crosses the ABI as int32");
+static_assert(sizeof(XtkKeyCode) == 4, "XtkKeyCode crosses the ABI as int32");
+static_assert(sizeof(XtkKeyMod) == 4, "XtkKeyMod crosses the ABI as int32");
 
 #endif

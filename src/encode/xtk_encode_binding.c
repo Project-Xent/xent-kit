@@ -115,14 +115,23 @@ static void binding_load_spec(XtkBinding *binding, XtkEl const *el, XtkBindingSp
 
 void xtk_binding_load_msgs(XtkBinding *binding, XtkEl const *el) {
 	*binding = (XtkBinding) {
-	  .rt = binding->rt, .realized = binding->realized, .echo = binding->echo, .user_events = binding->user_events};
+	  .rt           = binding->rt,
+	  .realized     = binding->realized,
+	  .echo         = binding->echo,
+	  .user_events  = binding->user_events,
+	  .on_key_down  = XTK_EL_DATA(el)->on_key_down,
+	  .key_down_ctx = XTK_EL_DATA(el)->key_down_ctx,
+	  .on_key_up    = XTK_EL_DATA(el)->on_key_up,
+	  .key_up_ctx   = XTK_EL_DATA(el)->key_up_ctx,
+	};
 	for (size_t i = 0; i < sizeof(binding_specs) / sizeof(binding_specs [0]); i++)
 		binding_load_spec(binding, el, &binding_specs [i]);
 }
 
 bool xtk_el_needs_binding(XtkEl const *el) {
 	if (!el) return false;
-	if (XTK_EL_DATA(el)->virtualized) return true;
+	XtkElementData const *data = XTK_EL_DATA(el);
+	if (data->virtualized || data->on_key_down || data->on_key_up) return true;
 	XtkBinding tmp = {0};
 	xtk_binding_load_msgs(&tmp, el);
 	for (XtkEventId event = 1; event < ( XtkEventId ) XTK_EVENT_STANDARD_COUNT; event++) {
@@ -139,6 +148,11 @@ static bool msg_equal(XtkMsg const *a, XtkMsg const *b) {
 bool xtk_binding_msgs_equal(XtkBinding const *a, XtkEl const *el) {
 	XtkBinding b = {0};
 	xtk_binding_load_msgs(&b, el);
+	if (a->on_key_down != b.on_key_down
+	    || a->key_down_ctx != b.key_down_ctx
+	    || a->on_key_up != b.on_key_up
+	    || a->key_up_ctx != b.key_up_ctx)
+		return false;
 	for (XtkEventId event = 1; event < ( XtkEventId ) XTK_EVENT_STANDARD_COUNT; event++) {
 		XtkMsg const *old  = binding_msg_const(a, event);
 		XtkMsg const *next = binding_msg_const(&b, event);
@@ -215,10 +229,24 @@ static void post_msg(XtkRt *rt, XtkMsg msg, XtkEventPayload const *p) {
 	else ( void ) xtk_rt_post(rt, msg);
 }
 
+static uint32_t handle_key_filter(XtkBinding *b, XtkEvent const *event) {
+	bool           down = event->id == XTK_EVENT_KEY_DOWN;
+	XtkKeyFilterFn fn   = down ? b->on_key_down : b->on_key_up;
+	void          *ctx  = down ? b->key_down_ctx : b->key_up_ctx;
+	if (!fn || event->payload.kind != XTK_EVENT_PAYLOAD_KEY) return XTK_EVENT_CONTINUE;
+	XtkKeyEvent kev  = {.code = ( XtkKeyCode ) event->payload.u.key.code, .mods = event->payload.u.key.mods};
+	XtkMsg      msg  = {0};
+	bool        stop = fn(ctx, &kev, &msg);
+	if (msg.tag != 0) ( void ) xtk_rt_post(b->rt, msg);
+	if (stop) return XTK_EVENT_HANDLED | XTK_EVENT_PREVENT_DEFAULT | XTK_EVENT_STOP_PROPAGATION;
+	return msg.tag != 0 ? XTK_EVENT_HANDLED : XTK_EVENT_CONTINUE;
+}
+
 static uint32_t trampoline(void *arg, XtkEvent const *event) {
 	XtkBinding *b = ( XtkBinding * ) arg;
 	if (!b || !b->rt || !event) return XTK_EVENT_CONTINUE;
 	if (event->id == XTK_EVENT_REALIZE) return realize(b, event);
+	if (event->id == XTK_EVENT_KEY_DOWN || event->id == XTK_EVENT_KEY_UP) return handle_key_filter(b, event);
 	note_user(b, event);
 	XtkMsg const *bound = binding_msg_const(b, event->id);
 	if (!bound || bound->tag == 0) return XTK_EVENT_CONTINUE;
@@ -232,12 +260,21 @@ static bool subscribe_one(XtkBatch *batch, XtkNodeRef target, XtkEventId event, 
 	    != XTK_SUB_TOKEN_INVALID;
 }
 
+static bool
+subscribe_key_filter(XtkBatch *batch, XtkNodeRef target, XtkEventId event, XtkKeyFilterFn fn, XtkBinding *binding) {
+	if (!fn) return true;
+	uint32_t phases = XTK_EVENT_PHASE_MASK_TARGET | XTK_EVENT_PHASE_MASK_BUBBLE;
+	return xtk_batch_on(batch, target, event, phases, trampoline, binding) != XTK_SUB_TOKEN_INVALID;
+}
+
 bool xtk_encode_subscribe(XtkBatch *batch, XtkNodeRef target, XtkBinding *binding, XtkEl const *el) {
 	xtk_binding_load_msgs(binding, el);
 	for (XtkEventId event = 1; event < ( XtkEventId ) XTK_EVENT_STANDARD_COUNT; event++) {
 		XtkMsg const *msg = binding_msg_const(binding, event);
 		if (msg && !subscribe_one(batch, target, event, *msg, binding)) return false;
 	}
+	if (!subscribe_key_filter(batch, target, XTK_EVENT_KEY_DOWN, binding->on_key_down, binding)) return false;
+	if (!subscribe_key_filter(batch, target, XTK_EVENT_KEY_UP, binding->on_key_up, binding)) return false;
 	if (!XTK_EL_DATA(el)->virtualized) return true;
 	return xtk_batch_on(batch, target, XTK_EVENT_REALIZE, XTK_EVENT_PHASE_MASK_TARGET, trampoline, binding)
 	    != XTK_SUB_TOKEN_INVALID;

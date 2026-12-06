@@ -25,6 +25,7 @@ XtkEventDesc const *xtk_catalog_event(XtkEventId id);
 XtkPropDesc const  *xtk_catalog_ctrlprop(XtkCtrlId control, XtkPropertyId property);
 XtkEventDesc const *xtk_catalog_ctrlevent(XtkCtrlId control, XtkEventId event);
 bool                xtk_catalog_standard(XtkCtrlId id);
+bool                xtk_catalog_tabstop(XtkCtrlId id);
 uint32_t            xtk_catalog_mirrors(XtkCtrlId control, XtkEventId event, XtkPropertyId *out);
 
 static_assert(sizeof(XtkStackDirection) == 4, "XtkStackDirection crosses the ABI as int32");

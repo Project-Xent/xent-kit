@@ -402,8 +402,24 @@ static bool encode_connected(XtkBatch *batch, XtkNodeRef target, XtkEl const *pr
 	return streq(oc, nc) || value_string(batch, target, XTK_PROP_CONNECTED_COORD, nc);
 }
 
+static bool encode_tab_focus(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
+	XtkElementData const *wd       = prev ? XTK_EL_DATA(prev) : NULL;
+	XtkElementData const *nd       = XTK_EL_DATA(el);
+	bool                  def_stop = xtk_catalog_tabstop(nd->type);
+	bool                  was_stop = wd && wd->tab_stop ? wd->tab_stop > 0 : def_stop;
+	bool                  now_stop = nd->tab_stop ? nd->tab_stop > 0 : def_stop;
+	if ((!wd ? now_stop != def_stop : was_stop != now_stop) && !value_bool(batch, target, XTK_PROP_TAB_STOP, now_stop))
+		return false;
+	int32_t was_idx = wd && wd->has_tab_index ? wd->tab_index : INT32_MAX;
+	int32_t now_idx = nd->has_tab_index ? nd->tab_index : INT32_MAX;
+	if (was_idx != now_idx && !value_i32(batch, target, XTK_PROP_TAB_INDEX, now_idx)) return false;
+	uint8_t was_nav = wd ? wd->tab_nav : 0u;
+	return was_nav == nd->tab_nav || value_enum(batch, target, XTK_PROP_TAB_NAV, nd->tab_nav);
+}
+
 static bool encode_common(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
 	return encode_common_base(batch, target, prev, el)
+	    && encode_tab_focus(batch, target, prev, el)
 	    && encode_automation(batch, target, prev, el)
 	    && encode_style(batch, target, prev, el)
 	    && encode_motion(batch, target, prev, el)
@@ -427,6 +443,7 @@ static bool encode_common_base(XtkBatch *batch, XtkNodeRef target, XtkEl const *
 			return false;
 		if (XTK_EL_DATA(el)->tooltip && !value_string(batch, target, XTK_PROP_TOOLTIP, XTK_EL_DATA(el)->tooltip))
 			return false;
+		if (XTK_EL_DATA(el)->lang && !value_string(batch, target, XTK_PROP_LANG, XTK_EL_DATA(el)->lang)) return false;
 		return !XTK_EL_DATA(el)->nav_slot || value_enum(batch, target, XTK_PROP_NAV_SLOT, XTK_EL_DATA(el)->nav_slot);
 	}
 	F32Field fields [] = {
@@ -444,6 +461,9 @@ static bool encode_common_base(XtkBatch *batch, XtkNodeRef target, XtkEl const *
 		return false;
 	if (!streq(XTK_EL_DATA(prev)->tooltip, XTK_EL_DATA(el)->tooltip)
 	    && !value_string(batch, target, XTK_PROP_TOOLTIP, XTK_EL_DATA(el)->tooltip))
+		return false;
+	if (!streq(XTK_EL_DATA(prev)->lang, XTK_EL_DATA(el)->lang)
+	    && !value_string(batch, target, XTK_PROP_LANG, XTK_EL_DATA(el)->lang))
 		return false;
 	return XTK_EL_DATA(prev)->nav_slot == XTK_EL_DATA(el)->nav_slot
 	    || value_enum(batch, target, XTK_PROP_NAV_SLOT, XTK_EL_DATA(el)->nav_slot);

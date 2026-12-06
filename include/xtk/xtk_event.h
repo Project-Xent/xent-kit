@@ -107,6 +107,11 @@ typedef struct XtkEventPayload {
 			int32_t from;
 			int32_t to;
 		} move;
+
+		struct {
+			uint32_t code;
+			uint32_t mods;
+		} key;
 	} u;
 } XtkEventPayload;
 

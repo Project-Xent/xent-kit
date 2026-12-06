@@ -36,6 +36,7 @@ typedef struct XtkElementData {
 	XentInsets              margin;
 	char const             *text;
 	char const             *tooltip;
+	char const             *lang;
 	XtkAutomation const    *automation;
 	XtkStyle const         *style;
 	XtkMotion const        *motion;
@@ -55,6 +56,14 @@ typedef struct XtkElementData {
 	bool                    virtualized;
 	bool                    stack_row;
 	uint8_t                 nav_slot;
+	int8_t                  tab_stop;
+	bool                    has_tab_index;
+	int32_t                 tab_index;
+	uint8_t                 tab_nav;
+	XtkKeyFilterFn          on_key_down;
+	void                   *key_down_ctx;
+	XtkKeyFilterFn          on_key_up;
+	void                   *key_up_ctx;
 } XtkElementData;
 
 typedef struct XtkScrollDetail {

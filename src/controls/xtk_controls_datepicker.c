@@ -172,6 +172,10 @@ bool xtk_datepicker_setacontrols(
 	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_CONTROLLED, data, xtk_controls_text_len(data, len), change);
 }
 
+bool xtk_datepicker_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_LANG, data, xtk_controls_text_len(data, len), change);
+}
+
 bool xtk_datepicker_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_ENABLED, value, change);
 }
@@ -192,6 +196,30 @@ bool xtk_datepicker_setmaxyear(XtkScene *scene, XtkCtrl control, int32_t value, 
 	return xtk_ctrl_seti32(scene, control, XTK_PROP_MAX_YEAR, value, change);
 }
 
+bool xtk_datepicker_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
+}
+
+bool xtk_datepicker_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
+	return xtk_ctrl_seti32(scene, control, XTK_PROP_TAB_INDEX, value, change);
+}
+
+bool xtk_datepicker_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_TAB_NAV, value, change);
+}
+
 XtkSubRef xtk_datepicker_onvalue(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
 	return xtk_txn_on(txn, target, XTK_EVENT_VALUE_CHANGED, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_datepicker_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(
+	  txn, target, XTK_EVENT_KEY_DOWN, XTK_EVENT_PHASE_MASK_TARGET | XTK_EVENT_PHASE_MASK_BUBBLE, fn, arg
+	);
+}
+
+XtkSubRef xtk_datepicker_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(
+	  txn, target, XTK_EVENT_KEY_UP, XTK_EVENT_PHASE_MASK_TARGET | XTK_EVENT_PHASE_MASK_BUBBLE, fn, arg
+	);
 }

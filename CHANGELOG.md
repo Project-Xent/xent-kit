@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.4.2
+
+- added `XTK_PROP_LANG`, declarative `xtk_lang(ui, el, lang)`, and the `lang`
+  property on generated controls and bindings;
+- added WinUI tab navigation properties (`XTK_PROP_TAB_STOP`,
+  `XTK_PROP_TAB_INDEX`, `XTK_PROP_TAB_NAV` with `XtkTabNav`: `LOCAL`, `CYCLE`,
+  `ONCE`), declarative wrappers (`xtk_tabstop`, `xtk_tabindex`, `xtk_tabnav`),
+  typed imperative setters, `xtk_catalog_tabstop` default lookup, and
+  `tabstop` / `tabindex` / `tabnav` in the bindings;
+- added keyboard events `XTK_EVENT_KEY_DOWN` and `XTK_EVENT_KEY_UP`
+  (target and bubble phases) with `XTK_EVENT_PAYLOAD_KEY` (`XtkKeyCode`,
+  `XtkKeyMod`), declarative filters `xtk_on_keydown` / `xtk_on_keyup`
+  (returning `true` marks `XTK_EVENT_PREVENT_DEFAULT`), typed imperative
+  handlers `xtk_*_onkeydown` / `xtk_*_onkeyup`, and `on_keydown` / `on_keyup`
+  in the bindings;
+- added the official Go binding generator backend (`xmake gen-bindings go`),
+  emitting `controls.go` and `controls_cgo.go` for `xent-go` with package-level
+  constructors, fluent properties and events, virtual item/group builders, and
+  per-control `flux_controls_use` dead-code elimination.
+
 ## 0.4.1
 
 - added the `Frame` control (`xtk_frame`, `XtkFrameDesc`) for page navigation

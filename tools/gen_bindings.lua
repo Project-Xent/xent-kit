@@ -272,6 +272,7 @@ local rust_payload = {
   range = {"f32, f32", "{ let (a, b) = payload::range(p); f(a, b) }"},
   scroll = {"ScrollPos", "f(payload::scroll(p))"},
   move = {"i32, i32", "{ let (a, b) = payload::move_(p); f(a, b) }"},
+  key = {"KeyEvent", ""},
 }
 
 local function event_method(def)
@@ -324,6 +325,11 @@ end
 
 local function rust_event(lines, def)
   if def.payload == "window" then return end
+  if def.payload == "key" then
+    rust_method(lines, event_method(def), "f: impl Fn(KeyEvent) -> Option<M> + 'static",
+      "self.0.on_key(sys::" .. def.id .. ", f);")
+    return
+  end
   local payload = rust_payload[def.payload]
   if not payload then
     rust_method(lines, event_method(def), "msg: M", "self.0.on_value(sys::" .. def.id .. ", msg);", " where M: Clone")
@@ -480,7 +486,7 @@ local function rust()
     "#![allow(clippy::unnecessary_cast)]",
     "",
     "use crate::ui::{Model, Val, payload};",
-    "use crate::{A11y, El, Kids, Num, ScrollPos, TreeNode, Ui, Value};",
+    "use crate::{A11y, El, KeyEvent, Kids, Num, ScrollPos, TreeNode, Ui, Value};",
     "use core::hash::Hash;",
     "use oxent_sys as sys;",
     "",
@@ -536,7 +542,7 @@ local zig_type = {
 
 local zig_pay = {
   none = "none", bool = "bool", i32 = "i32", f32 = "f32", f64 = "f64", string = "str", query = "query",
-  rating = "rating", index_bool = "index_bool", range = "range", scroll = "scroll", move = "move",
+  rating = "rating", index_bool = "index_bool", range = "range", scroll = "scroll", move = "move", key = "key",
 }
 
 local zig_models = {
@@ -591,7 +597,11 @@ local function zig_schema(control)
   for _, q in ipairs(quads(control)) do zig_decl(lines, q.name, "rt.QuadOf(" .. zig_ids(q.props) .. ")") end
   if has_a11y(control) then zig_decl(lines, "a11y", "rt.A11yOf(A11yFields)") end
   for _, def in ipairs(control_events(control)) do
-    zig_decl(lines, (def.token:gsub("^on", "on_")), "rt.EventOf(c." .. def.id .. ", ." .. zig_pay[def.payload] .. ")")
+    if def.payload == "key" then
+      zig_decl(lines, (def.token:gsub("^on", "on_")), "rt.KeyEventOf(c." .. def.id .. ", KeyEvent)")
+    else
+      zig_decl(lines, (def.token:gsub("^on", "on_")), "rt.EventOf(c." .. def.id .. ", ." .. zig_pay[def.payload] .. ")")
+    end
   end
   if virtualized(control) then zig_decl(lines, "items", "rt.Virtual") end
   for _, p in ipairs(control.extra or {}) do
@@ -635,6 +645,16 @@ local function zig()
     "pub const Ui = rt.Ui;",
     "pub const El = rt.El;",
     "pub const ScrollPos = rt.ScrollPos;",
+    "pub const KeyMod = rt.KeyMod;",
+    "pub const KeyEvent = struct {",
+    "    code: KeyCode,",
+    "    mods: u32,",
+    "    pub fn ctrl(self: KeyEvent) bool { return (self.mods & KeyMod.ctrl) != 0; }",
+    "    pub fn shift(self: KeyEvent) bool { return (self.mods & KeyMod.shift) != 0; }",
+    "    pub fn alt(self: KeyEvent) bool { return (self.mods & KeyMod.alt) != 0; }",
+    "    pub fn meta(self: KeyEvent) bool { return (self.mods & KeyMod.meta) != 0; }",
+    "    pub fn repeat(self: KeyEvent) bool { return (self.mods & KeyMod.repeat) != 0; }",
+    "};",
     "pub const Value = rt.Value;",
     "pub const Theme = rt.Theme;",
     "pub const Backdrop = rt.Backdrop;",
@@ -674,6 +694,7 @@ local function zig()
     "}",
   }
   for _, name in ipairs(sorted_enums()) do add(chunks, "", zig_enum(name)) end
+  add(chunks, "", "pub const Key = KeyCode;")
   local a11y = {"pub const A11yFields = struct {"}
   for _, prop in ipairs(a11y_props()) do
     add(a11y, "    pub const " .. zig_ident(bind_name(prop)) .. " = rt.PropOf(c." .. prop[2] .. ", " .. zig_prop_type(prop) .. ");")
@@ -725,6 +746,7 @@ local py_payload = {
   range = {"P_RANGE", "Msg | Callable[[float, float], Msg]"},
   scroll = {"P_SCROLL", "Msg | Callable[[ScrollPos], Msg]"},
   move = {"P_MOVE", "Msg | Callable[[int, int], Msg]"},
+  key = {"P_KEY", "Msg | Callable[[KeyEvent], Msg | None]"},
 }
 
 local function py_event_name(def) return py_ident((def.token:gsub("^on", "on_"))) end
@@ -769,7 +791,10 @@ local function cython_ids()
     declare(s.value)
   end
   for _, id in ipairs({"XTK_CTRL_LISTITEM", "XTK_CTRL_GROUPHEADER", "XTK_PROP_GROUPS", "XTK_PROP_REALIZED_FIRST", "XTK_PROP_ITEM_COUNT", "XTK_PROP_ITEM_HEIGHT",
-    "XTK_PROP_ENABLED", "XTK_EVENT_REALIZE", "XTK_PROP_STYLE_BG", "XTK_PROP_STYLE_BORDER", "XTK_PROP_STYLE_RADIUS",
+    "XTK_PROP_ENABLED", "XTK_PROP_TAB_STOP", "XTK_PROP_TAB_INDEX", "XTK_PROP_TAB_NAV",
+    "XTK_EVENT_REALIZE", "XTK_EVENT_KEY_DOWN", "XTK_EVENT_KEY_UP",
+    "XTK_KEY_MOD_NONE", "XTK_KEY_MOD_SHIFT", "XTK_KEY_MOD_CTRL", "XTK_KEY_MOD_ALT", "XTK_KEY_MOD_META", "XTK_KEY_MOD_REPEAT",
+    "XTK_PROP_STYLE_BG", "XTK_PROP_STYLE_BORDER", "XTK_PROP_STYLE_RADIUS",
     "XTK_PROP_STYLE_BORDER_W", "XTK_PROP_STYLE_OPACITY", "XTK_PROP_STYLE_TX", "XTK_PROP_STYLE_TY", "XTK_PROP_STYLE_SX",
     "XTK_PROP_STYLE_SY", "XTK_PROP_STYLE_ROTATION", "XTK_PROP_MOTION_IMPLICIT", "XTK_PROP_MOTION_ENTER_EXIT",
     "XTK_PROP_CONNECTED_CONFIG", "XTK_PROP_CONNECTED_KEY", "XTK_PROP_CONNECTED_COORD"}) do declare(id) end
@@ -828,7 +853,7 @@ local function cython_pxi()
   end
   add(lines, "", "", "A11Y_FIELDS = " .. py_dict(a11y), "", "")
   for _, control in ipairs(binding_controls()) do add(lines, spec_name(control) .. " = " .. py_spec(control)) end
-  add(lines, "")
+  add(lines, "", "Key = KeyCode", "")
   return join(lines)
 end
 
@@ -940,7 +965,7 @@ local function cython_pyi()
     "from enum import IntEnum",
     "from typing import Any, Final, Generic, Literal, NamedTuple, TypeVar",
     "",
-    "from ._reconcile import ScrollPos",
+    "from ._reconcile import KeyEvent, KeyMod, ScrollPos",
     "",
     'Msg = TypeVar("Msg")',
     'Sub = TypeVar("Sub")',
@@ -987,6 +1012,7 @@ local function cython_pyi()
     add(lines, "", "", "class " .. enum_name(name) .. "(IntEnum):")
     for _, member in ipairs(catalog.enums[name].members) do add(lines, "    " .. py_member(member) .. ": int") end
   end
+  add(lines, "", "", "Key = KeyCode")
   for _, control in ipairs(binding_controls()) do
     local params = pyi_params(control)
     if control.token == "radiogroup" then
@@ -1127,9 +1153,30 @@ local function haskell_controls()
     "",
     "import qualified Prelude as P",
     "import qualified Data.Text as T",
+    "import Data.Bits ((.&.))",
+    "import Data.Word (Word32)",
     "import GHC.OverloadedLabels (IsLabel (..))",
     "import Xent.Runtime (Attr, El, Value (..), XEnum (..), element, prop)",
   }
+  add(lines, "",
+    "data KeyEvent = KeyEvent",
+    "  { keyCode :: !KeyCode",
+    "  , keyCtrl :: !P.Bool",
+    "  , keyShift :: !P.Bool",
+    "  , keyAlt :: !P.Bool",
+    "  , keyMeta :: !P.Bool",
+    "  , keyRepeat :: !P.Bool",
+    "  } deriving (P.Eq, P.Show)",
+    "",
+    "decodeKeyEvent :: Word32 -> Word32 -> KeyEvent",
+    "decodeKeyEvent c m = KeyEvent",
+    "  { keyCode = if c P.<= P.fromIntegral (P.fromEnum (P.maxBound :: KeyCode)) then P.toEnum (P.fromIntegral c) else KeyCodeNone",
+    "  , keyCtrl = (m .&. #{const XTK_KEY_MOD_CTRL}) P./= 0",
+    "  , keyShift = (m .&. #{const XTK_KEY_MOD_SHIFT}) P./= 0",
+    "  , keyAlt = (m .&. #{const XTK_KEY_MOD_ALT}) P./= 0",
+    "  , keyMeta = (m .&. #{const XTK_KEY_MOD_META}) P./= 0",
+    "  , keyRepeat = (m .&. #{const XTK_KEY_MOD_REPEAT}) P./= 0",
+    "  }")
   for _, name in ipairs(sorted_enums()) do
     local def = catalog.enums[name]
     local ctors = {}
@@ -1220,7 +1267,9 @@ local function attr_groups()
       do
         local payload = hs_payload[def.payload]
         local event = "#{const " .. def.id .. "}"
-        if payload then
+        if def.payload == "key" then
+          put(hs_event_name(def), {tag = tag, vtype = "KeyEvent", key_handler = true, body = "on " .. event .. " (HKey (\\c m -> f (decodeKeyEvent c m)))"})
+        elseif payload then
           put(hs_event_name(def), {tag = tag, vtype = payload[1], handler = true, body = "on " .. event .. " (" .. payload[2] .. " f)"})
         else
           put(hs_event_name(def), {tag = tag, vtype = nil, msg = true, body = "on " .. event .. " (HValue m)"})
@@ -1233,7 +1282,7 @@ end
 
 local function uniform(group)
   for _, inst in ipairs(group) do
-    if inst.vtype ~= group[1].vtype or inst.body ~= group[1].body or inst.quad ~= group[1].quad then return false end
+    if inst.vtype ~= group[1].vtype or inst.body ~= group[1].body or inst.quad ~= group[1].quad or inst.key_handler ~= group[1].key_handler then return false end
   end
   return true
 end
@@ -1250,6 +1299,7 @@ end
 local function method_sig(name, inst, vtype)
   if inst.quad then return name .. " :: P.Float -> P.Float -> P.Float -> P.Float -> Attr c msg", name .. " l t r b" end
   if inst.msg then return name .. " :: msg -> Attr c msg", name .. " m" end
+  if inst.key_handler then return name .. " :: (" .. vtype .. " -> P.Maybe msg) -> Attr c msg", name .. " f" end
   if inst.handler then return name .. " :: (" .. vtype .. " -> msg) -> Attr c msg", name .. " f" end
   return name .. " :: " .. vtype .. " -> Attr c msg", name .. " v"
 end
@@ -1347,7 +1397,7 @@ end
 local hs_common = {
   "w", "h", "grow", "shrink", "gap", "p", "px", "py", "m", "mx", "my", "ml", "mt", "mr", "mb", "padding", "margin",
   "items", "justify", "wrap", "fill", "alignself", "fontsize", "fontweight", "fontfamily", "fg", "textwrap", "style",
-  "icon", "enabled", "checked", "sel", "value", "tip", "a11y", "itemh", "virtualItems",
+  "icon", "enabled", "checked", "sel", "value", "tip", "a11y", "lang", "tabstop", "tabindex", "tabnav", "itemh", "virtualItems",
 }
 
 local function haskell_prelude(attr_names)
@@ -1399,9 +1449,271 @@ local function haskell(out)
   io.writefile(path.join(out, "Prelude.hs"), haskell_prelude(names))
 end
 
+local go_c_used = {}
+local go_ctrl_used = {}
+
+local function go_c(sym)
+  go_c_used[sym] = true
+  return "c" .. sym
+end
+
+local function go_ctrl_sym(token)
+  local id = "XTK_CTRL_" .. token:upper()
+  go_ctrl_used[id] = "flux_ctrl_" .. token
+  return go_c(id)
+end
+
+local function go_ident(name)
+  return camel(name)
+end
+
+local go_value = {
+  bool = {"bool", "c.el.setBool(%s, v)"},
+  i32 = {"int", "c.el.setI32(%s, int32(v))"},
+  f32 = {"float32", "c.el.setF32(%s, v)"},
+  f64 = {"float64", "c.el.setF64(%s, v)"},
+  color = {"uint32", "c.el.setColor(%s, v)"},
+  string = {"string", "c.el.setStr(%s, v)"},
+  resource = {"uint64", "c.el.setResource(%s, v)"},
+}
+
+local go_owned = {
+  bool = {"bool", "boolValue(v)"},
+  i32 = {"int", "i32Value(int32(v))"},
+  f32 = {"float32", "f32Value(v)"},
+  f64 = {"float64", "f64Value(v)"},
+  color = {"uint32", "colorValue(v)"},
+  string = {"string", "strValue(v)"},
+  resource = {"uint64", "resourceValue(v)"},
+}
+
+local function go_payload_map()
+  return {
+    bool = {"func(bool) Msg", "onBool"},
+    i32 = {"func(int) Msg", "onI32"},
+    f32 = {"func(float32) Msg", "onF32"},
+    f64 = {"func(float64) Msg", "onF64"},
+    string = {"func(string) Msg", "onStr"},
+    query = {"func(string, int) Msg", "onQuery"},
+    rating = {"func(float64, int) Msg", "onRating"},
+    index_bool = {"func(int, bool) Msg", "onIndexBool"},
+    range = {"func(float32, float32) Msg", "onRange"},
+    scroll = {"func(ScrollPos) Msg", "onScroll"},
+    move = {"func(int, int) Msg", "onMove"},
+  }
+end
+
+local go_payload = go_payload_map()
+
+local function go_struct(token)
+  return camel(token) .. "El"
+end
+
+local function go_enum(c_name)
+  local def = catalog.enums[c_name]
+  local ename = enum_name(c_name)
+  local lines = {"type " .. ename .. " uint32", "", "const ("}
+  for _, member in ipairs(def.members) do
+    add(lines, "\t" .. ename .. variant(member) .. " " .. ename .. " = " .. ename .. "(" .. go_c(def.prefix .. member) .. ")")
+  end
+  add(lines, ")")
+  return join(lines)
+end
+
+local function go_event_fn(def)
+  return camel((def.token:gsub("^on", "on_")))
+end
+
+local function go_method(lines, recv, typ, name, params, body)
+  add(lines, "func (" .. recv .. " " .. typ .. ") " .. name .. "(" .. params .. ") " .. typ .. " {", "\t" .. body, "\treturn " .. recv, "}")
+end
+
+local function go_prop(lines, typ, prop)
+  local name = go_ident(bind_name(prop))
+  if prop.values then
+    go_method(lines, "c", typ, name, "v " .. enum_name(prop.values), "c.el.setEnum(" .. go_c(prop[2]) .. ", uint32(v))")
+    return
+  end
+  local spec = assert(go_value[prop[3]], prop[3])
+  go_method(lines, "c", typ, name, "v " .. spec[1], string.format(spec[2], go_c(prop[2])))
+end
+
+local function go_event(lines, typ, def)
+  if def.payload == "window" then return end
+  local mname = go_event_fn(def)
+  local eid = go_c(def.id)
+  if def.payload == "key" then
+    go_method(lines, "c", typ, mname, "f func(KeyEvent) Msg", "c.el.onKey(" .. eid .. ", f)")
+    return
+  end
+  local payload = go_payload[def.payload]
+  if not payload then
+    go_method(lines, "c", typ, mname, "msg Msg", "c.el.onValue(" .. eid .. ", msg)")
+    return
+  end
+  go_method(lines, "c", typ, mname, "f " .. payload[1], "c.el." .. payload[2] .. "(" .. eid .. ", f)")
+end
+
+local go_models = {
+  strings = {{"Items", "items []string", "c.el.setModelStrings(items)"}},
+  names = {{"Names", "names []string", "c.el.setModelStrings(names)"}},
+  tabs = {{"Items", "items []TabItem", "c.el.setModelTabs(items)"}},
+  tree = {{"Items", "items []TreeNode", "c.el.setModelTree(items)"}},
+  selector = {{"Items", "items []SelectorItem", "c.el.setModelSelector(items)"}},
+  nav = {
+    {"Items", "items []NavItem", "c.el.setModelNavItems(items)"},
+    {"WindowTitlebar", "v NavTitleBar", "c.el.setModelNavTitlebar(v)"},
+    {"AppTitle", "v string", "c.el.setModelNavTitle(v)"},
+  },
+}
+
+local function go_use(token)
+  go_ctrl_used[token] = true
+  return "use_" .. token .. "()"
+end
+
+local function go_extras_for(token)
+  if token == "radiogroup" then
+    return {
+      {"Header", "text string",
+        go_use("text") .. "\n\tt := newEl(" .. go_c("XTK_CTRL_TEXT") .. ")\n\tt.setStr(" .. go_c("XTK_PROP_TEXT") .. ", text)\n\tc.el.kid(t.id)"},
+      {"Items", "items []string",
+        "for _, label := range items {\n\t\t" .. go_use("radio") .. "\n\t\tr := newEl(" .. go_c("XTK_CTRL_RADIO") .. ")\n\t\tr.setStr(" .. go_c("XTK_PROP_TEXT") .. ", label)\n\t\tc.el.kid(r.id)\n\t}"},
+    }
+  end
+  if token == "dropdown" or token == "split" or token == "togglesplit" then
+    return {
+      {"Menu", "items ...Child",
+        go_use("menufly") .. "\n\tfly := newEl(" .. go_c("XTK_CTRL_MENUFLY") .. ")\n\tfor _, item := range items {\n\t\tif item != nil {\n\t\t\tfly.kid(item.asEl().id)\n\t\t}\n\t}\n\tc.el.kid(fly.id)"},
+    }
+  end
+  return {}
+end
+
+local function go_primary(control)
+  local primary = primary_prop(control)
+  if not primary then return "", "" end
+  return "text string", "\tc.el.setStr(" .. go_c(primary[2]) .. ", text)"
+end
+
+local function go_ctor(control, struct_name)
+  local params, set = go_primary(control)
+  local token = control.base_token or control.token
+  local ctor_name = go_ident(control_name(control))
+  local lines = {
+    "func " .. ctor_name .. "(" .. params .. ") " .. struct_name .. " {",
+    "\t" .. go_use(token),
+    "\tc := " .. struct_name .. "{el: newEl(" .. go_c("XTK_CTRL_" .. token:upper()) .. ")}",
+  }
+  if set ~= "" then add(lines, set) end
+  if control.stack then add(lines, "\tc.el.setEnum(" .. go_c(control.stack.prop) .. ", " .. go_c(control.stack.value) .. ")") end
+  for _, p in ipairs(presets(control)) do
+    local line = p.kind == "bool"
+      and ("\tc.el.setBool(" .. go_c(p.id) .. ", " .. p.value .. ")")
+      or ("\tc.el.setEnum(" .. go_c(p.id) .. ", " .. go_c(p.value) .. ")")
+    add(lines, line)
+  end
+  add(lines, "\treturn c", "}")
+  return join(lines)
+end
+
+local function go_control(control)
+  local typ = go_struct(control.token)
+  local lines = {
+    "type " .. typ .. " struct { el El }",
+    "",
+    "func (c " .. typ .. ") asEl() El { return c.el }",
+    "",
+    go_ctor(control, typ),
+  }
+  go_method(lines, "c", typ, "Key", "key any", "c.el.key(hashAny(key))")
+  go_method(lines, "c", typ, "Focus", "token any", "c.el.focus(hashAny(token))")
+  go_method(lines, "c", typ, "Child", "kids ...Child", "c.el.attach(kids...)")
+  go_method(lines, "c", typ, "Children", "kids ...Child", "c.el.attach(kids...)")
+  go_method(lines, "c", typ, "Extend", "kids []Child", "c.el.attach(kids...)")
+  for _, prop in ipairs(plain_props(control)) do go_prop(lines, typ, prop) end
+  for _, s in ipairs(shorthands(control)) do
+    local sets = {}
+    for _, id in ipairs(s.props) do sets[#sets + 1] = "c.el.setF32(" .. go_c(id) .. ", v)" end
+    go_method(lines, "c", typ, camel(s.name), "v float32", table.concat(sets, "\n\t"))
+  end
+  for _, q in ipairs(quads(control)) do
+    local sets = {}
+    for i, id in ipairs(q.props) do sets[#sets + 1] = "c.el.setF32(" .. go_c(id) .. ", " .. ({"l", "t", "r", "b"})[i] .. ")" end
+    go_method(lines, "c", typ, camel(q.name), "l, t, r, b float32", table.concat(sets, "\n\t"))
+  end
+  if has_a11y(control) then go_method(lines, "c", typ, "A11y", "a A11y", "c.el.a11y(a)") end
+  for _, def in ipairs(control_events(control)) do go_event(lines, typ, def) end
+  if virtualized(control) then
+    go_method(lines, "c", typ, "Items", "count int, item func(int) Child", "c.el.items(count, item)")
+    go_method(lines, "c", typ, "Groups", "counts []int, header func(int) Child", "c.el.groups(counts, header)")
+  end
+  for _, m in ipairs(go_models[control.model] or {}) do go_method(lines, "c", typ, m[1], m[2], m[3]) end
+  for _, m in ipairs(go_extras_for(control.token)) do go_method(lines, "c", typ, m[1], m[2], m[3]) end
+  return join(lines)
+end
+
+local function go_a11y()
+  local lines = {}
+  for _, prop in ipairs(a11y_props()) do
+    local name = go_ident(bind_name(prop))
+    local pid = go_c(prop[2])
+    if prop.values then
+      add(lines, "func (a A11y) " .. name .. "(v " .. enum_name(prop.values) .. ") A11y {",
+        "\treturn a.with(" .. pid .. ", enumValue(uint32(v)))", "}")
+    else
+      local spec = assert(go_owned[prop[3]], prop[3])
+      add(lines, "func (a A11y) " .. name .. "(v " .. spec[1] .. ") A11y {",
+        "\treturn a.with(" .. pid .. ", " .. spec[2] .. ")", "}")
+    end
+  end
+  return join(lines)
+end
+
+local function go_cgo_file()
+  local consts, tokens = {}, {}
+  for sym in pairs(go_c_used) do consts[#consts + 1] = sym end
+  for tok in pairs(go_ctrl_used) do tokens[#tokens + 1] = tok end
+  table.sort(consts)
+  table.sort(tokens)
+  local lines = {
+    "package xent",
+    "",
+    "/* #include \"shim.h\" */",
+    "import \"C\"",
+    "",
+    "const (",
+  }
+  for _, sym in ipairs(consts) do add(lines, "\tc" .. sym .. " uint32 = uint32(C." .. sym .. ")") end
+  add(lines, ")")
+  for _, tok in ipairs(tokens) do
+    add(lines, "", "func use_" .. tok .. "() { C.gx_use_module(&C.flux_ctrl_" .. tok .. ") }")
+  end
+  add(lines, "")
+  return join(lines)
+end
+
+local function go_gen()
+  go_c_used = {}
+  go_ctrl_used = {}
+  local chunks = {"package xent"}
+  for _, name in ipairs(sorted_enums()) do add(chunks, "", go_enum(name)) end
+  add(chunks, "", go_a11y())
+  for _, control in ipairs(catalog.public) do add(chunks, "", go_control(control)) end
+  for _, control in ipairs(stack_controls()) do add(chunks, "", go_ctor(control, go_struct(control.base_token))) end
+  for _, control in ipairs(icon_controls()) do add(chunks, "", go_ctor(control, go_struct(control.base_token))) end
+  add(chunks, "",
+    "func Menusep() MenuitemEl {",
+    "\t" .. go_use("menuitem"),
+    "\treturn MenuitemEl{el: newEl(" .. go_c("XTK_CTRL_MENUITEM") .. ")}",
+    "}")
+  add(chunks, "")
+  return join(chunks)
+end
+
 local function enum_types() return table.concat(sorted_enums(), "|") end
 
-local backends = {rust = rust, zig = zig, ["enum-types"] = enum_types}
+local backends = {rust = rust, zig = zig, go = go_gen, ["enum-types"] = enum_types}
 local directory_backends = {cython = cython, haskell = haskell}
 
 function main(lang, out)
@@ -1411,10 +1723,14 @@ function main(lang, out)
     return
   end
   local backend = assert(backends[lang], "unknown binding language: " .. tostring(lang))
+  local text = backend()
   if not out then
-    io.write(backend())
+    io.write(text)
     return
   end
-  io.writefile(out, backend())
+  io.writefile(out, text)
+  if lang == "go" then
+    io.writefile(path.join(path.directory(out), "controls_cgo.go"), go_cgo_file())
+  end
   print("generated " .. lang .. " bindings for " .. #catalog.public .. " controls: " .. path.absolute(out))
 end

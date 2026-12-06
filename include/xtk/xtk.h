@@ -945,6 +945,20 @@ XtkEl                 *xtk_keyed(XtkUi *ui, char const *key, XtkEl *el);
 XtkEl                 *xtk_keyed_u64(XtkEl *el, uint64_t key);
 
 XtkEl                 *xtk_tooltip(XtkUi *ui, XtkEl *el, char const *text);
+XtkEl                 *xtk_lang(XtkUi *ui, XtkEl *el, char const *lang);
+XtkEl                 *xtk_tabstop(XtkEl *el, bool stop);
+XtkEl                 *xtk_tabindex(XtkEl *el, int32_t index);
+XtkEl                 *xtk_tabnav(XtkEl *el, XtkTabNav mode);
+
+typedef struct XtkKeyEvent {
+	XtkKeyCode code;
+	uint32_t   mods;
+} XtkKeyEvent;
+
+typedef bool (*XtkKeyFilterFn)(void *ctx, XtkKeyEvent const *ev, XtkMsg *out_msg);
+
+XtkEl       *xtk_on_keydown(XtkEl *el, XtkKeyFilterFn fn, void *ctx);
+XtkEl       *xtk_on_keyup(XtkEl *el, XtkKeyFilterFn fn, void *ctx);
 
 typedef struct XtkAutomation {
 	char const     *name;

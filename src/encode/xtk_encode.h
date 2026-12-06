@@ -20,6 +20,10 @@ typedef struct XtkBinding {
 	XtkChangeStamp echo;
 	uint64_t       user_events;
 	XtkMsg         msgs [XTK_EVENT_STANDARD_COUNT];
+	XtkKeyFilterFn on_key_down;
+	void          *key_down_ctx;
+	XtkKeyFilterFn on_key_up;
+	void          *key_up_ctx;
 } XtkBinding;
 
 bool                   xtk_el_needs_binding(XtkEl const *el);

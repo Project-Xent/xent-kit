@@ -386,6 +386,11 @@ XtkEl *xtk_tooltip(XtkUi *ui, XtkEl *el, char const *text) {
 	return el;
 }
 
+XtkEl *xtk_lang(XtkUi *ui, XtkEl *el, char const *lang) {
+	if (el) XTK_EL_DATA(el)->lang = xtk_strdup(ui, lang);
+	return el;
+}
+
 XtkEl *xtk_automation(XtkUi *ui, XtkEl *el, XtkAutomation const *automation) {
 	XtkAutomation *copy
 	  = el && automation ? ( XtkAutomation * ) xtk_arena_alloc(xtk_ui_arena(ui), sizeof(*copy)) : NULL;
@@ -504,5 +509,39 @@ XtkEl *xtk_align(XtkEl *el, XentFlexAlign align_self) {
 
 XtkEl *xtk_margin(XtkEl *el, XentInsets margin) {
 	if (el) XTK_EL_DATA(el)->margin = margin;
+	return el;
+}
+
+XtkEl *xtk_tabstop(XtkEl *el, bool stop) {
+	if (el) XTK_EL_DATA(el)->tab_stop = stop ? 1 : -1;
+	return el;
+}
+
+XtkEl *xtk_tabindex(XtkEl *el, int32_t index) {
+	if (el) {
+		XTK_EL_DATA(el)->has_tab_index = true;
+		XTK_EL_DATA(el)->tab_index     = index;
+	}
+	return el;
+}
+
+XtkEl *xtk_tabnav(XtkEl *el, XtkTabNav mode) {
+	if (el) XTK_EL_DATA(el)->tab_nav = ( uint8_t ) mode;
+	return el;
+}
+
+XtkEl *xtk_on_keydown(XtkEl *el, XtkKeyFilterFn fn, void *ctx) {
+	if (el) {
+		XTK_EL_DATA(el)->on_key_down  = fn;
+		XTK_EL_DATA(el)->key_down_ctx = ctx;
+	}
+	return el;
+}
+
+XtkEl *xtk_on_keyup(XtkEl *el, XtkKeyFilterFn fn, void *ctx) {
+	if (el) {
+		XTK_EL_DATA(el)->on_key_up  = fn;
+		XTK_EL_DATA(el)->key_up_ctx = ctx;
+	}
 	return el;
 }

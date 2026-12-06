@@ -178,7 +178,11 @@ local value_kinds = {
 local function a11y_template()
   local lay = catalog.props.layout
   local block = {}
-  for i = 10, #lay do block[#block + 1] = lay[i] end
+  for i = 10, #lay do
+    if lay[i][2] == "XTK_PROP_TOOLTIP" or lay[i][2] == "XTK_PROP_LANG" or lay[i][2]:find("^XTK_PROP_A11Y_") then
+      block[#block + 1] = lay[i]
+    end
+  end
   return block
 end
 
@@ -300,10 +304,11 @@ end
 
 local function event_fn(control, event)
   local spec = catalog.events[event]
+  local phases = spec.phases or "XTK_EVENT_PHASE_MASK_TARGET"
   return join({
     "XtkSubRef xtk_" .. control.token .. "_" .. spec.token
       .. "(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {",
-    "\treturn xtk_txn_on(txn, target, " .. spec.id .. ", XTK_EVENT_PHASE_MASK_TARGET, fn, arg);",
+    "\treturn xtk_txn_on(txn, target, " .. spec.id .. ", " .. phases .. ", fn, arg);",
     "}",
   })
 end
@@ -390,7 +395,7 @@ local function support_prelude()
   for _, name in ipairs(enum_names) do
     add(lines, string.format('static_assert(sizeof(%s) == sizeof(uint32_t), "enum size fits uint32_t");', name))
   end
-  add(lines, "", "static XtkCtrlField const k_a11y_fields [28] = {")
+  add(lines, "", string.format("static XtkCtrlField const k_a11y_fields [%d] = {", #a11y_fields))
   for j, prop in ipairs(a11y_fields) do
     add(lines, rel_field_row("XtkLayoutProps", "tip", j - 1, prop))
   end
@@ -483,7 +488,8 @@ XtkLocalId xtk_controls_create(
 		pack_slice(patches, &count, base, set, change, pack->fields, 0u, pack->pre_count, 0u, 0u);
 	if (pack->has_a11y)
 		pack_slice(
-		  patches, &count, base, set, change, k_a11y_fields, 0u, 28u, pack->a11y_offset, pack->a11y_bit
+		  patches, &count, base, set, change, k_a11y_fields, 0u,
+		  ( uint32_t ) (sizeof(k_a11y_fields) / sizeof(k_a11y_fields [0])), pack->a11y_offset, pack->a11y_bit
 		);
 	if (pack->field_count > pack->pre_count)
 		pack_slice(patches, &count, base, set, change, pack->fields, pack->pre_count, pack->field_count, 0u, 0u);
@@ -497,7 +503,7 @@ local function pack_source(pack)
   }
   if pack.has_a11y then
     add(lines, string.format(
-      'static_assert(offsetof(%s, acontrols_len) - offsetof(%s, tip) == offsetof(XtkLayoutProps, acontrols_len) - offsetof(XtkLayoutProps, tip), "a11y span");',
+      'static_assert(offsetof(%s, lang_len) - offsetof(%s, tip) == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip), "a11y span");',
       pack.struct, pack.struct))
   end
   local fields_ref = "NULL"
@@ -679,6 +685,15 @@ local function control_rows()
   return join(lines)
 end
 
+local function catalog_tabstop_table()
+  local lines = {"static bool const default_tabstops [XTK_CTRL_TYPE_COUNT] = {"}
+  for _, control in ipairs(catalog.controls) do
+    if control.tabstop then add(lines, "  [" .. ctrl_const(control) .. "] = true,") end
+  end
+  add(lines, "};")
+  return join(lines)
+end
+
 local catalog_functions = [=[
 static bool id_in(uint32_t id, uint32_t const *ids, uint32_t count) {
 	for (uint32_t i = 0; i < count; i++)
@@ -687,6 +702,8 @@ static bool id_in(uint32_t id, uint32_t const *ids, uint32_t count) {
 }
 
 bool xtk_catalog_standard(XtkCtrlId id) { return id > XTK_CTRL_ID_INVALID && id < ( XtkCtrlId ) XTK_CTRL_TYPE_COUNT; }
+
+bool xtk_catalog_tabstop(XtkCtrlId id) { return xtk_catalog_standard(id) && default_tabstops [id]; }
 
 XtkCtrlDesc const *xtk_catalog_control(XtkCtrlId id) { return xtk_catalog_standard(id) ? &controls [id] : NULL; }
 
@@ -746,6 +763,8 @@ local function catalog_source()
     control_arrays(),
     "",
     control_rows(),
+    "",
+    catalog_tabstop_table(),
     "",
     catalog_functions,
   })

@@ -88,7 +88,7 @@ task("gen-bindings")
         usage = "xmake gen-bindings <lang> <output>",
         description = "Generate a typed language binding layer from tools/catalog.lua.",
         options = {
-            {nil, "lang", "v", nil, "Binding language: rust, zig, cython, haskell."},
+            {nil, "lang", "v", nil, "Binding language: rust, zig, cython, haskell, go."},
             {nil, "output", "v", nil, "Output file (directory for cython and haskell)."},
         },
     }
