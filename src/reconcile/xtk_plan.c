@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include <string.h>
 
-bool xtk_plan_same_type(XtkNode const *old_node, XtkEl const *next_el) {
+bool xtk_plan_sametype(XtkNode const *old_node, XtkEl const *next_el) {
 	return old_node && next_el && old_node->type_id == XTK_EL_DATA(next_el)->type;
 }
 
@@ -112,7 +112,7 @@ typedef struct Keyed {
 static bool keyed_pair(Keyed const *k, int oi, int ni) {
 	XtkNode const *old  = k->old->children [oi];
 	XtkEl const   *next = xtk_el_child(k->next, ni);
-	return same_key(old, next) && xtk_plan_same_type(old, next);
+	return same_key(old, next) && xtk_plan_sametype(old, next);
 }
 
 static void keyed_claim(Keyed *k, int oi, int ni) {
@@ -161,7 +161,7 @@ static bool keyed_middle(Keyed *k) {
 	if (!slots) return false;
 	for (int ni = k->prefix; ni < k->new_n - k->suffix; ni++) {
 		int oi = keyed_lookup(k, slots, cap - 1u, ni);
-		if (oi < 0 || !xtk_plan_same_type(k->old->children [oi], xtk_el_child(k->next, ni))) continue;
+		if (oi < 0 || !xtk_plan_sametype(k->old->children [oi], xtk_el_child(k->next, ni))) continue;
 		if (k->claimed [oi]) return false;
 		keyed_claim(k, oi, ni);
 	}
@@ -210,7 +210,7 @@ static bool keyed_outputs(Keyed *k) {
 	return m->retire != NULL;
 }
 
-bool xtk_plan_match_keyed(XtkNode const *old_node, XtkEl const *next_el, XtkScratch *scratch, XtkKeyedMatch *match) {
+bool xtk_plan_matchkeyed(XtkNode const *old_node, XtkEl const *next_el, XtkScratch *scratch, XtkKeyedMatch *match) {
 	Keyed k = {
 	  .old     = old_node,
 	  .next    = next_el,

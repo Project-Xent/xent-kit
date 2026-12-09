@@ -3,8 +3,8 @@ prop_order = {
   "item", "selection", "nav", "list", "radiogroup", "tree", "combo", "overlay", "itemsview", "expander",
   "infobar", "refresh", "flip", "pips", "suggest", "badge", "dialog", "teachtip", "avatar", "pager",
   "splitview", "titlebar", "rating", "link", "scrollbar", "looping", "datepicker", "timepicker", "calendar",
-  "colorpicker", "column", "commandbar", "appbarbutton", "appbartoggle", "appbarsep",
-  "navslot", "frame", "fonticon",
+  "colorpicker", "column", "colheader", "commandbar", "appbarbutton", "appbartoggle", "appbarsep",
+  "navslot", "frame", "fonticon", "shape", "rectangle", "line", "poly", "path",
 }
 
 props = {
@@ -47,6 +47,50 @@ props = {
     {"aflowsfrom", "XTK_PROP_A11Y_FLOWS_FROM", "string"},
     {"acontrols", "XTK_PROP_A11Y_CONTROLLED", "string"},
     {"lang", "XTK_PROP_LANG", "string"},
+    {"tabstop", "XTK_PROP_TAB_STOP", "bool"},
+    {"tabindex", "XTK_PROP_TAB_INDEX", "i32"},
+    {"tabnav", "XTK_PROP_TAB_NAV", "enum", values = "XtkTabNav"},
+  },
+  colheader = {
+    {"w", "XTK_PROP_WIDTH", "f32"},
+    {"h", "XTK_PROP_HEIGHT", "f32"},
+    {"grow", "XTK_PROP_GROW", "f32"},
+    {"shrink", "XTK_PROP_SHRINK", "f32"},
+    {"self", "XTK_PROP_ALIGN_SELF", "enum", values = "XentFlexAlign"},
+    {"ml", "XTK_PROP_MARGIN_LEFT", "f32"},
+    {"mt", "XTK_PROP_MARGIN_TOP", "f32"},
+    {"mr", "XTK_PROP_MARGIN_RIGHT", "f32"},
+    {"mb", "XTK_PROP_MARGIN_BOTTOM", "f32"},
+    {"tip", "XTK_PROP_TOOLTIP", "string"},
+    {"aname", "XTK_PROP_A11Y_NAME", "string"},
+    {"aid", "XTK_PROP_A11Y_ID", "string"},
+    {"ahelp", "XTK_PROP_A11Y_HELP", "string"},
+    {"adesc", "XTK_PROP_A11Y_DESCRIPTION", "string"},
+    {"astatus", "XTK_PROP_A11Y_ITEM_STATUS", "string"},
+    {"aitem", "XTK_PROP_A11Y_ITEM_TYPE", "string"},
+    {"actype", "XTK_PROP_A11Y_CONTROL_TYPE", "string"},
+    {"aaccel", "XTK_PROP_A11Y_ACCELERATOR", "string"},
+    {"akey", "XTK_PROP_A11Y_ACCESS_KEY", "string"},
+    {"alandmark", "XTK_PROP_A11Y_LANDMARK", "enum", values = "XtkLandmark"},
+    {"alandname", "XTK_PROP_A11Y_LANDMARK_NAME", "string"},
+    {"alive", "XTK_PROP_A11Y_LIVE", "enum", values = "XtkLiveSetting"},
+    {"aheading", "XTK_PROP_A11Y_HEADING", "enum", values = "XtkHeadingLevel"},
+    {"aview", "XTK_PROP_A11Y_VIEW", "enum", values = "XtkAccessView"},
+    {"arequired", "XTK_PROP_A11Y_REQUIRED", "bool"},
+    {"avalid", "XTK_PROP_A11Y_DATA_VALID", "bool"},
+    {"aperipheral", "XTK_PROP_A11Y_PERIPHERAL", "bool"},
+    {"adialog", "XTK_PROP_A11Y_DIALOG", "bool"},
+    {"apos", "XTK_PROP_A11Y_POSITION", "i32"},
+    {"asize", "XTK_PROP_A11Y_SIZE", "i32"},
+    {"alevel", "XTK_PROP_A11Y_LEVEL", "i32"},
+    {"aculture", "XTK_PROP_A11Y_CULTURE", "i32"},
+    {"alabel", "XTK_PROP_A11Y_LABELED_BY", "string"},
+    {"adescribed", "XTK_PROP_A11Y_DESCRIBED_BY", "string"},
+    {"aflowsto", "XTK_PROP_A11Y_FLOWS_TO", "string"},
+    {"aflowsfrom", "XTK_PROP_A11Y_FLOWS_FROM", "string"},
+    {"acontrols", "XTK_PROP_A11Y_CONTROLLED", "string"},
+    {"lang", "XTK_PROP_LANG", "string"},
+    {"x", "XTK_PROP_SCROLL_X", "f32"},
     {"tabstop", "XTK_PROP_TAB_STOP", "bool"},
     {"tabindex", "XTK_PROP_TAB_INDEX", "i32"},
     {"tabnav", "XTK_PROP_TAB_NAV", "enum", values = "XtkTabNav"},
@@ -1153,6 +1197,9 @@ props = {
     {"mode", "XTK_PROP_SELECTION_MODE", "enum", values = "XtkListSelMode"},
     {"first", "XTK_PROP_REALIZED_FIRST", "i32"},
     {"rectsel", "XTK_PROP_RECTANGLE_SELECTION", "bool"},
+    {"contentw", "XTK_PROP_CONTENT_WIDTH", "f32"},
+    {"x", "XTK_PROP_SCROLL_X", "f32"},
+    {"y", "XTK_PROP_SCROLL_Y", "f32"},
     {"tabstop", "XTK_PROP_TAB_STOP", "bool"},
     {"tabindex", "XTK_PROP_TAB_INDEX", "i32"},
     {"tabnav", "XTK_PROP_TAB_NAV", "enum", values = "XtkTabNav"},
@@ -1626,6 +1673,9 @@ props = {
     {"invoked", "XTK_PROP_ITEM_INVOKED_ENABLED", "bool"},
     {"first", "XTK_PROP_REALIZED_FIRST", "i32"},
     {"gap", "XTK_PROP_GAP", "f32"},
+    {"contentw", "XTK_PROP_CONTENT_WIDTH", "f32"},
+    {"x", "XTK_PROP_SCROLL_X", "f32"},
+    {"y", "XTK_PROP_SCROLL_Y", "f32"},
     {"tabstop", "XTK_PROP_TAB_STOP", "bool"},
     {"tabindex", "XTK_PROP_TAB_INDEX", "i32"},
     {"tabnav", "XTK_PROP_TAB_NAV", "enum", values = "XtkTabNav"},
@@ -2409,6 +2459,48 @@ props = {
   },
 }
 
+do
+  local layout = props.layout
+  local shape_common = {
+    {"fill", "XTK_PROP_SHAPE_FILL", "color"},
+    {"stroke", "XTK_PROP_SHAPE_STROKE", "color"},
+    {"strokewidth", "XTK_PROP_STROKE_WIDTH", "f32"},
+    {"stretch", "XTK_PROP_SHAPE_STRETCH", "enum", values = "XtkStretch"},
+    {"startcap", "XTK_PROP_STROKE_START_CAP", "enum", values = "XtkLineCap"},
+    {"endcap", "XTK_PROP_STROKE_END_CAP", "enum", values = "XtkLineCap"},
+    {"dashcap", "XTK_PROP_STROKE_DASH_CAP", "enum", values = "XtkLineCap"},
+    {"linejoin", "XTK_PROP_STROKE_JOIN", "enum", values = "XtkLineJoin"},
+    {"miterlimit", "XTK_PROP_STROKE_MITER_LIMIT", "f32"},
+    {"dashoffset", "XTK_PROP_STROKE_DASH_OFFSET", "f32"},
+  }
+  local function make_shape(extra)
+    local out = {}
+    for i = 1, 3 do out[#out + 1] = layout[i] end
+    for i = 5, 38 do out[#out + 1] = layout[i] end
+    for _, p in ipairs(shape_common) do out[#out + 1] = p end
+    for _, p in ipairs(extra or {}) do out[#out + 1] = p end
+    for i = 39, #layout do out[#out + 1] = layout[i] end
+    return out
+  end
+  props.shape = make_shape()
+  props.rectangle = make_shape({
+    {"rx", "XTK_PROP_RADIUS_X", "f32"},
+    {"ry", "XTK_PROP_RADIUS_Y", "f32"},
+  })
+  props.line = make_shape({
+    {"x1", "XTK_PROP_LINE_X1", "f32"},
+    {"y1", "XTK_PROP_LINE_Y1", "f32"},
+    {"x2", "XTK_PROP_LINE_X2", "f32"},
+    {"y2", "XTK_PROP_LINE_Y2", "f32"},
+  })
+  props.poly = make_shape({
+    {"fillrule", "XTK_PROP_FILL_RULE", "enum", values = "XtkFillRule"},
+  })
+  props.path = make_shape({
+    {"data", "XTK_PROP_PATH_DATA", "string"},
+  })
+end
+
 properties = {
   {"XTK_PROP_WIDTH", "width", "f32", {"geometry"}},
   {"XTK_PROP_HEIGHT", "height", "f32", {"geometry"}},
@@ -2464,6 +2556,7 @@ properties = {
   {"XTK_PROP_MAX_VISIBLE", "max-visible", "i32", {"geometry"}},
   {"XTK_PROP_NAV_VISIBILITY", "navigation-visibility", "enum", {"geometry"}},
   {"XTK_PROP_EXPANDED", "expanded", "bool", {"tree"}},
+  {"XTK_PROP_CONTENT_WIDTH", "content-width", "f32", {"geometry"}},
   {"XTK_PROP_CONTENT_HEIGHT", "content-height", "f32", {"geometry"}},
   {"XTK_PROP_OPEN", "open", "bool", {"tree"}},
   {"XTK_PROP_MESSAGE", "message", "string", {"content"}},
@@ -2635,6 +2728,30 @@ properties = {
   {"XTK_PROP_TAB_STOP", "is-tab-stop", "bool", {"state", "access"}},
   {"XTK_PROP_TAB_INDEX", "tab-index", "i32", {"state", "access"}},
   {"XTK_PROP_TAB_NAV", "tab-focus-navigation", "enum", {"state", "access"}},
+  {"XTK_PROP_SELECTED_RANGES", "selected-ranges", "bytes", {"state", "semantics"}},
+  {"XTK_PROP_CANVAS_DL", "canvas-dl", "bytes", {"paint"}},
+  {"XTK_PROP_SHAPE_FILL", "shape-fill", "color", {"paint"}},
+  {"XTK_PROP_SHAPE_FILL_GRAD", "shape-fill-gradient", "bytes", {"paint"}},
+  {"XTK_PROP_SHAPE_STROKE", "shape-stroke", "color", {"paint"}},
+  {"XTK_PROP_SHAPE_STROKE_GRAD", "shape-stroke-gradient", "bytes", {"paint"}},
+  {"XTK_PROP_STROKE_WIDTH", "stroke-width", "f32", {"geometry", "paint"}},
+  {"XTK_PROP_STROKE_MITER_LIMIT", "stroke-miter-limit", "f32", {"paint"}},
+  {"XTK_PROP_STROKE_START_CAP", "stroke-start-cap", "enum", {"paint"}},
+  {"XTK_PROP_STROKE_END_CAP", "stroke-end-cap", "enum", {"paint"}},
+  {"XTK_PROP_STROKE_DASH_CAP", "stroke-dash-cap", "enum", {"paint"}},
+  {"XTK_PROP_STROKE_JOIN", "stroke-join", "enum", {"paint"}},
+  {"XTK_PROP_STROKE_DASH_OFFSET", "stroke-dash-offset", "f32", {"paint"}},
+  {"XTK_PROP_STROKE_DASH_ARRAY", "stroke-dash-array", "bytes", {"paint"}},
+  {"XTK_PROP_SHAPE_STRETCH", "shape-stretch", "enum", {"geometry", "paint"}},
+  {"XTK_PROP_RADIUS_X", "radius-x", "f32", {"paint"}},
+  {"XTK_PROP_RADIUS_Y", "radius-y", "f32", {"paint"}},
+  {"XTK_PROP_LINE_X1", "line-x1", "f32", {"geometry", "paint"}},
+  {"XTK_PROP_LINE_Y1", "line-y1", "f32", {"geometry", "paint"}},
+  {"XTK_PROP_LINE_X2", "line-x2", "f32", {"geometry", "paint"}},
+  {"XTK_PROP_LINE_Y2", "line-y2", "f32", {"geometry", "paint"}},
+  {"XTK_PROP_SHAPE_POINTS", "shape-points", "bytes", {"geometry", "paint"}},
+  {"XTK_PROP_FILL_RULE", "fill-rule", "enum", {"paint"}},
+  {"XTK_PROP_PATH_DATA", "path-data", "string", {"geometry", "paint"}},
 }
 
 event_defs = {
@@ -2672,6 +2789,7 @@ event_defs = {
   {key = "move", id = "XTK_EVENT_MOVE", name = "move", token = "onmove", routing = "capture_bubble", payload = "move", mirrors = {}},
   {key = "key_down", id = "XTK_EVENT_KEY_DOWN", name = "key-down", token = "onkeydown", routing = "capture_bubble", phases = "XTK_EVENT_PHASE_MASK_TARGET | XTK_EVENT_PHASE_MASK_BUBBLE", payload = "key", mirrors = {}},
   {key = "key_up", id = "XTK_EVENT_KEY_UP", name = "key-up", token = "onkeyup", routing = "capture_bubble", phases = "XTK_EVENT_PHASE_MASK_TARGET | XTK_EVENT_PHASE_MASK_BUBBLE", payload = "key", mirrors = {}},
+  {key = "select_ranges", id = "XTK_EVENT_SELECT_RANGES", name = "select-ranges", token = "onselectranges", routing = "capture_bubble", payload = "ranges", mirrors = {"XTK_PROP_SELECTED_RANGES"}},
 }
 
 controls = {
@@ -2687,11 +2805,11 @@ controls = {
   {api = "scroll", token = "scroll", name = "scroll", group = "scroll", events = {"scroll"}, access = {"group", true, true}},
   {api = "image", token = "image", name = "image", group = "image", events = {"image_opened", "image_failed"}, access = {"image", false, false}},
   {api = "progress", token = "progress", name = "progress", group = "progress", events = {}, access = {"none", false, false}},
-  {api = "list", token = "list", name = "list", group = "list", events = {"select", "invoke", "realize"}, extra = {"XTK_PROP_GROUPS", "XTK_PROP_ITEMS"}, model = "names", access = {"list", true, true}},
+  {api = "list", token = "list", name = "list", group = "list", events = {"select", "select_ranges", "invoke", "realize", "scroll"}, extra = {"XTK_PROP_GROUPS", "XTK_PROP_ITEMS", "XTK_PROP_SELECTED_RANGES"}, model = "names", access = {"list", true, true}},
   {api = "tab", token = "tab", name = "tab", group = "layout", events = {}, access = {"group", true, true}},
   {api = "card", token = "card", name = "card", group = "container", events = {"drag_hover", "drop_files", "drop_text", "drag_completed"}, access = {"group", false, false}},
   {api = "divider", token = "divider", name = "divider", group = "layout", events = {}, access = {"none", false, false}},
-  {api = "canvas", token = "canvas", name = "canvas", group = "layout", events = {}, access = {"none", false, false}},
+  {api = "canvas", token = "canvas", name = "canvas", group = "layout", events = {}, extra = {"XTK_PROP_CANVAS_DL"}, access = {"none", false, false}},
   {api = "password_box", token = "password", name = "password-box", group = "input", events = {"change_string"}, access = {"edit", true, true}},
   {api = "number_box", token = "number", name = "number-box", group = "number", events = {"change_f64"}, access = {"edit", true, true}},
   {api = "hyperlink", token = "link", name = "hyperlink", group = "link", events = {"invoke"}, access = {"button", true, true}},
@@ -2717,10 +2835,10 @@ controls = {
   {api = "tab_view", token = "tabs", name = "tab-view", group = "selection", events = {"select", "close", "invoke", "move"}, extra = {"XTK_PROP_ITEMS", "XTK_PROP_ADD_VISIBLE"}, model = "tabs", access = {"group", true, true}},
   {api = "tab_view_item", token = "tabitem", name = "tab-view-item", group = "item", events = {"invoke"}, access = {"list_item", true, true}},
   {api = "list_item", token = "listitem", name = "list-item", group = "item", events = {"invoke"}, access = {"list_item", true, true}},
-  {api = "list_box", token = "listbox", name = "list-box", group = "list", events = {"select", "invoke", "realize"}, extra = {"XTK_PROP_ITEMS"}, model = "names", access = {"list", true, true}},
-  {api = "grid_view", token = "gridview", name = "grid-view", group = "list", events = {"select", "invoke", "realize"}, extra = {"XTK_PROP_GROUPS", "XTK_PROP_ITEMS"}, model = "names", access = {"list", true, true}},
-  {api = "items_repeater", token = "repeater", name = "items-repeater", group = "list", events = {"realize"}, access = {"list", false, false}},
-  {api = "items_view", token = "itemsview", name = "items-view", group = "itemsview", events = {"select", "invoke", "realize"}, access = {"list", true, true}},
+  {api = "list_box", token = "listbox", name = "list-box", group = "list", events = {"select", "select_ranges", "invoke", "realize", "scroll"}, extra = {"XTK_PROP_ITEMS", "XTK_PROP_SELECTED_RANGES"}, model = "names", access = {"list", true, true}},
+  {api = "grid_view", token = "gridview", name = "grid-view", group = "list", events = {"select", "select_ranges", "invoke", "realize", "scroll"}, extra = {"XTK_PROP_GROUPS", "XTK_PROP_ITEMS", "XTK_PROP_SELECTED_RANGES"}, model = "names", access = {"list", true, true}},
+  {api = "items_repeater", token = "repeater", name = "items-repeater", group = "list", events = {"realize", "scroll"}, access = {"list", false, false}},
+  {api = "items_view", token = "itemsview", name = "items-view", group = "itemsview", events = {"select", "select_ranges", "invoke", "realize", "scroll"}, extra = {"XTK_PROP_SELECTED_RANGES"}, access = {"list", true, true}},
   {api = "flip_view", token = "flip", name = "flip-view", group = "flip", events = {"select", "invoke"}, access = {"group", true, true}},
   {api = "pips_pager", token = "pips", name = "pips-pager", group = "pips", events = {"select", "invoke"}, access = {"group", true, true}},
   {api = "auto_suggest", token = "suggest", name = "auto-suggest", group = "suggest", events = {"change_string", "query", "select"}, extra = {"XTK_PROP_ITEMS"}, model = "strings", access = {"edit", true, true}},
@@ -2752,7 +2870,7 @@ controls = {
   {api = "color_picker", token = "colorpicker", name = "color-picker", group = "colorpicker", events = {"value_changed"}, access = {"group", false, false}},
   {token = "colorspectrum", name = "color-spectrum", internal = true, props = {"XTK_PROP_WIDTH", "XTK_PROP_HEIGHT", "XTK_PROP_GROW", "XTK_PROP_ALIGN_SELF", "XTK_PROP_MARGIN_LEFT", "XTK_PROP_MARGIN_TOP", "XTK_PROP_MARGIN_RIGHT", "XTK_PROP_MARGIN_BOTTOM", "XTK_PROP_TEXT", "XTK_PROP_TOOLTIP", "XTK_PROP_ICON", "XTK_PROP_ENABLED", "XTK_PROP_SELECTED", "XTK_PROP_EXPANDED"}, events = {}, access = {"slider", true, true}},
   {token = "colorslider", name = "color-picker-slider", internal = true, props = {"XTK_PROP_WIDTH", "XTK_PROP_HEIGHT", "XTK_PROP_GROW", "XTK_PROP_ALIGN_SELF", "XTK_PROP_MARGIN_LEFT", "XTK_PROP_MARGIN_TOP", "XTK_PROP_MARGIN_RIGHT", "XTK_PROP_MARGIN_BOTTOM", "XTK_PROP_TEXT", "XTK_PROP_TOOLTIP", "XTK_PROP_ICON", "XTK_PROP_ENABLED", "XTK_PROP_SELECTED", "XTK_PROP_EXPANDED"}, events = {}, access = {"slider", true, true}},
-  {api = "column_header", token = "colheader", name = "column-header", group = "layout", events = {}, access = {"group", false, false}},
+  {api = "column_header", token = "colheader", name = "column-header", group = "colheader", events = {"scroll"}, access = {"group", false, false}},
   {api = "column_item", token = "colitem", name = "column-header-item", group = "column", events = {"invoke", "resize", "fit", "reorder"}, access = {"button", true, true}},
   {api = "command_bar", token = "commandbar", name = "command-bar", group = "commandbar", events = {"open"}, access = {"group", false, false}},
   {api = "app_bar_button", token = "appbarbutton", name = "app-bar-button", group = "appbarbutton", events = {"invoke"}, access = {"button", true, true}},
@@ -2770,6 +2888,12 @@ controls = {
   {api = "nav_slot", token = "navslot", name = "nav-slot", group = "navslot", events = {}, access = {"group", false, false}},
   {api = "frame", token = "frame", name = "frame", group = "frame", events = {}, access = {"group", false, false}},
   {api = "font_icon", token = "fonticon", name = "font-icon", group = "fonticon", events = {}, access = {"none", false, false}},
+  {api = "rectangle", token = "rectangle", name = "rectangle", group = "rectangle", events = {}, extra = {"XTK_PROP_SHAPE_FILL_GRAD", "XTK_PROP_SHAPE_STROKE_GRAD", "XTK_PROP_STROKE_DASH_ARRAY"}, access = {"none", false, false}},
+  {api = "ellipse", token = "ellipse", name = "ellipse", group = "shape", events = {}, extra = {"XTK_PROP_SHAPE_FILL_GRAD", "XTK_PROP_SHAPE_STROKE_GRAD", "XTK_PROP_STROKE_DASH_ARRAY"}, access = {"none", false, false}},
+  {api = "line", token = "line", name = "line", group = "line", events = {}, extra = {"XTK_PROP_SHAPE_FILL_GRAD", "XTK_PROP_SHAPE_STROKE_GRAD", "XTK_PROP_STROKE_DASH_ARRAY"}, access = {"none", false, false}},
+  {api = "polyline", token = "polyline", name = "polyline", group = "poly", events = {}, extra = {"XTK_PROP_SHAPE_FILL_GRAD", "XTK_PROP_SHAPE_STROKE_GRAD", "XTK_PROP_STROKE_DASH_ARRAY", "XTK_PROP_SHAPE_POINTS"}, access = {"none", false, false}},
+  {api = "polygon", token = "polygon", name = "polygon", group = "poly", events = {}, extra = {"XTK_PROP_SHAPE_FILL_GRAD", "XTK_PROP_SHAPE_STROKE_GRAD", "XTK_PROP_STROKE_DASH_ARRAY", "XTK_PROP_SHAPE_POINTS"}, access = {"none", false, false}},
+  {api = "path", token = "path", name = "path", group = "path", events = {}, extra = {"XTK_PROP_SHAPE_FILL_GRAD", "XTK_PROP_SHAPE_STROKE_GRAD", "XTK_PROP_STROKE_DASH_ARRAY"}, access = {"none", false, false}},
 }
 
 enums = {
@@ -2823,6 +2947,10 @@ enums = {
   XtkThemeTransitionKind = {prefix = "XTK_THEME_TRANSITION_", members = {"NONE", "ENTRANCE", "ADD_DELETE", "CONTENT", "REORDER", "POPUP"}},
   XtkConnectedKind = {prefix = "XTK_CONNECTED_", members = {"GRAVITY", "DIRECT", "BASIC"}},
   XtkTabNav = {prefix = "XTK_TAB_NAV_", members = {"LOCAL", "CYCLE", "ONCE"}},
+  XtkStretch = {prefix = "XTK_STRETCH_", members = {"NONE", "FILL", "UNIFORM", "UNIFORM_TO_FILL"}},
+  XtkFillRule = {prefix = "XTK_FILL_", members = {"EVENODD", "NONZERO"}},
+  XtkLineCap = {prefix = "XTK_CAP_", members = {"FLAT", "ROUND", "SQUARE", "TRIANGLE"}},
+  XtkLineJoin = {prefix = "XTK_JOIN_", members = {"MITER", "BEVEL", "ROUND"}},
   XtkKeyCode = {prefix = "XTK_KEY_CODE_", members = {
     "NONE", "BACKSPACE", "TAB", "ENTER", "SHIFT", "CONTROL", "ALT", "META", "CAPS_LOCK", "ESCAPE", "SPACE",
     "PAGE_UP", "PAGE_DOWN", "END", "HOME", "LEFT", "UP", "RIGHT", "DOWN", "INSERT", "DELETE",
@@ -2893,16 +3021,69 @@ structs = {
   calendar = "XtkCalendarProps",
   colorpicker = "XtkColorPickerProps",
   column = "XtkColumnProps",
+  colheader = "XtkColHeaderProps",
   commandbar = "XtkCommandBarProps",
   appbarbutton = "XtkAppBarButtonProps",
   appbartoggle = "XtkAppBarToggleProps",
   appbarsep = "XtkAppBarSeparatorProps",
   frame = "XtkFrameProps",
   fonticon = "XtkFontIconProps",
+  shape = "XtkShapeProps",
+  rectangle = "XtkRectProps",
+  line = "XtkLineProps",
+  poly = "XtkPolyProps",
+  path = "XtkPathProps",
 }
 
 bindings = {
   extra_props = {
+    canvas = {
+      {"dl", "XTK_PROP_CANVAS_DL", "bytes"},
+    },
+    list = {
+      {"selranges", "XTK_PROP_SELECTED_RANGES", "selranges"},
+    },
+    listbox = {
+      {"selranges", "XTK_PROP_SELECTED_RANGES", "selranges"},
+    },
+    gridview = {
+      {"selranges", "XTK_PROP_SELECTED_RANGES", "selranges"},
+    },
+    itemsview = {
+      {"selranges", "XTK_PROP_SELECTED_RANGES", "selranges"},
+    },
+    rectangle = {
+      {"fillgrad", "XTK_PROP_SHAPE_FILL_GRAD", "grad"},
+      {"strokegrad", "XTK_PROP_SHAPE_STROKE_GRAD", "grad"},
+      {"dasharray", "XTK_PROP_STROKE_DASH_ARRAY", "f32s"},
+    },
+    ellipse = {
+      {"fillgrad", "XTK_PROP_SHAPE_FILL_GRAD", "grad"},
+      {"strokegrad", "XTK_PROP_SHAPE_STROKE_GRAD", "grad"},
+      {"dasharray", "XTK_PROP_STROKE_DASH_ARRAY", "f32s"},
+    },
+    line = {
+      {"fillgrad", "XTK_PROP_SHAPE_FILL_GRAD", "grad"},
+      {"strokegrad", "XTK_PROP_SHAPE_STROKE_GRAD", "grad"},
+      {"dasharray", "XTK_PROP_STROKE_DASH_ARRAY", "f32s"},
+    },
+    polyline = {
+      {"fillgrad", "XTK_PROP_SHAPE_FILL_GRAD", "grad"},
+      {"strokegrad", "XTK_PROP_SHAPE_STROKE_GRAD", "grad"},
+      {"dasharray", "XTK_PROP_STROKE_DASH_ARRAY", "f32s"},
+      {"points", "XTK_PROP_SHAPE_POINTS", "points"},
+    },
+    polygon = {
+      {"fillgrad", "XTK_PROP_SHAPE_FILL_GRAD", "grad"},
+      {"strokegrad", "XTK_PROP_SHAPE_STROKE_GRAD", "grad"},
+      {"dasharray", "XTK_PROP_STROKE_DASH_ARRAY", "f32s"},
+      {"points", "XTK_PROP_SHAPE_POINTS", "points"},
+    },
+    path = {
+      {"fillgrad", "XTK_PROP_SHAPE_FILL_GRAD", "grad"},
+      {"strokegrad", "XTK_PROP_SHAPE_STROKE_GRAD", "grad"},
+      {"dasharray", "XTK_PROP_STROKE_DASH_ARRAY", "f32s"},
+    },
     navslot = {
       {"titleslot", "XTK_PROP_NAV_SLOT", "enum", values = "XtkTitleBarSlot"},
     },
@@ -2930,7 +3111,7 @@ bindings = {
     appbarbutton = "XTK_PROP_TEXT", appbartoggle = "XTK_PROP_TEXT", expander = "XTK_PROP_TEXT",
     dialog = "XTK_PROP_TEXT", teachtip = "XTK_PROP_TEXT", titlebar = "XTK_PROP_TEXT", navitem = "XTK_PROP_TEXT",
     tabitem = "XTK_PROP_TEXT", menuitem = "XTK_PROP_TEXT", treeitem = "XTK_PROP_TEXT",
-    selectoritem = "XTK_PROP_TEXT", crumb = "XTK_PROP_TEXT",
+    selectoritem = "XTK_PROP_TEXT", crumb = "XTK_PROP_TEXT", path = "XTK_PROP_PATH_DATA",
   },
   parents = {
     "container", "card", "scroll", "canvas", "expander", "exphead", "expbody", "nav", "navitem", "navslot", "tabs",
@@ -2949,6 +3130,8 @@ bindings = {
     column = {{"fill", "XTK_PROP_FILL", "bool", "false"}},
     card = {{"fill", "XTK_PROP_FILL", "bool", "false"}},
     scroll = {{"fill", "XTK_PROP_FILL", "bool", "true"}, {"items", "XTK_PROP_ALIGN_ITEMS", "enum", "XENT_FLEX_ALIGN_STRETCH"}},
+    rectangle = {{"stretch", "XTK_PROP_SHAPE_STRETCH", "enum", "XTK_STRETCH_FILL"}},
+    ellipse = {{"stretch", "XTK_PROP_SHAPE_STRETCH", "enum", "XTK_STRETCH_FILL"}},
   },
   shorthands = {
     {name = "p", props = {"XTK_PROP_PADDING_LEFT", "XTK_PROP_PADDING_TOP", "XTK_PROP_PADDING_RIGHT", "XTK_PROP_PADDING_BOTTOM"}},

@@ -93,7 +93,7 @@ static bool suggest_dup_items(XtkUi *ui, XtkAutoSuggestDesc *desc) {
 		desc->nitem       = 0;
 		return true;
 	}
-	if (xtk_model_ver_valid(desc->version)) return true;
+	if (xtk_model_vervalid(desc->version)) return true;
 	char const **items = ( char const ** ) xtk_arena_alloc(xtk_ui_arena(ui), sizeof(char *) * ( size_t ) desc->nitem);
 	if (!items) return false;
 	for (int i = 0; i < desc->nitem; i++) items [i] = xtk_strdup(ui, desc->suggestions [i]);

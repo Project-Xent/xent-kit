@@ -9,7 +9,7 @@ XtkEl *xtk_tabs(XtkUi *ui, XtkTabViewDesc desc, XtkEl *children []) {
 		desc.tabs = NULL;
 		desc.ntab = 0;
 	}
-	else if (!xtk_model_ver_valid(desc.version)) {
+	else if (!xtk_model_vervalid(desc.version)) {
 		XtkTabDesc *tabs
 		  = ( XtkTabDesc * ) xtk_arena_alloc(xtk_ui_arena(ui), sizeof(XtkTabDesc) * ( size_t ) desc.ntab);
 		if (!tabs) return NULL;

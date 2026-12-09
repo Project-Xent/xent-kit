@@ -41,53 +41,47 @@ bool xtk_dialogbody_setmb(XtkScene *scene, XtkCtrl control, float value, XtkChan
 }
 
 bool xtk_dialogbody_settip(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_TOOLTIP, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_TOOLTIP, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_dialogbody_setaname(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_NAME, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_NAME, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_dialogbody_setaid(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ID, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ID, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_dialogbody_setahelp(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_HELP, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_HELP, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_dialogbody_setadesc(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(
-	  scene, control, XTK_PROP_A11Y_DESCRIPTION, data, xtk_controls_text_len(data, len), change
-	);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_DESCRIPTION, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_dialogbody_setastatus(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 ) {
-	return xtk_ctrl_setstring(
-	  scene, control, XTK_PROP_A11Y_ITEM_STATUS, data, xtk_controls_text_len(data, len), change
-	);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ITEM_STATUS, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_dialogbody_setaitem(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ITEM_TYPE, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ITEM_TYPE, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_dialogbody_setactype(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
 	return xtk_ctrl_setstring(
-	  scene, control, XTK_PROP_A11Y_CONTROL_TYPE, data, xtk_controls_text_len(data, len), change
+	  scene, control, XTK_PROP_A11Y_CONTROL_TYPE, data, xtk_controls_textlen(data, len), change
 	);
 }
 
 bool xtk_dialogbody_setaaccel(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(
-	  scene, control, XTK_PROP_A11Y_ACCELERATOR, data, xtk_controls_text_len(data, len), change
-	);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ACCELERATOR, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_dialogbody_setakey(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ACCESS_KEY, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ACCESS_KEY, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_dialogbody_setalandmark(XtkScene *scene, XtkCtrl control, XtkLandmark value, XtkChangeStamp change) {
@@ -98,7 +92,7 @@ bool xtk_dialogbody_setalandname(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 ) {
 	return xtk_ctrl_setstring(
-	  scene, control, XTK_PROP_A11Y_LANDMARK_NAME, data, xtk_controls_text_len(data, len), change
+	  scene, control, XTK_PROP_A11Y_LANDMARK_NAME, data, xtk_controls_textlen(data, len), change
 	);
 }
 
@@ -147,37 +141,37 @@ bool xtk_dialogbody_setaculture(XtkScene *scene, XtkCtrl control, int32_t value,
 }
 
 bool xtk_dialogbody_setalabel(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_LABELED_BY, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_LABELED_BY, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_dialogbody_setadescribed(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 ) {
 	return xtk_ctrl_setstring(
-	  scene, control, XTK_PROP_A11Y_DESCRIBED_BY, data, xtk_controls_text_len(data, len), change
+	  scene, control, XTK_PROP_A11Y_DESCRIBED_BY, data, xtk_controls_textlen(data, len), change
 	);
 }
 
 bool xtk_dialogbody_setaflowsto(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 ) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_FLOWS_TO, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_FLOWS_TO, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_dialogbody_setaflowsfrom(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 ) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_FLOWS_FROM, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_FLOWS_FROM, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_dialogbody_setacontrols(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 ) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_CONTROLLED, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_CONTROLLED, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_dialogbody_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_LANG, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_LANG, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_dialogbody_setdir(XtkScene *scene, XtkCtrl control, XtkStackDirection value, XtkChangeStamp change) {
@@ -235,13 +229,13 @@ bool xtk_dialogbody_setdrop(XtkScene *scene, XtkCtrl control, XtkDropOperation v
 bool xtk_dialogbody_setdragtext(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 ) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_DRAG_TEXT, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_DRAG_TEXT, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_dialogbody_setdragfiles(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 ) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_DRAG_FILES, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_DRAG_FILES, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_dialogbody_setflow(XtkScene *scene, XtkCtrl control, XentDirection value, XtkChangeStamp change) {

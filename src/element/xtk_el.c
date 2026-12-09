@@ -27,7 +27,7 @@ static bool reserve_elements(XtkComposition *composition, uint32_t need) {
 	uint32_t capacity;
 	if (!grow_capacity(composition->element_capacity, need, &capacity)) return false;
 	if (( size_t ) capacity > SIZE_MAX / sizeof(*composition->elements)) return false;
-	XtkElementData *items = xtk_alloc_resize(composition->elements, sizeof(*items) * capacity);
+	XtkElState *items = xtk_alloc_resize(composition->elements, sizeof(*items) * capacity);
 	if (!items) return false;
 	composition->elements         = items;
 	composition->element_capacity = capacity;
@@ -72,7 +72,7 @@ static void composition_reset(XtkComposition *composition) {
 	composition->has_lists     = false;
 }
 
-void xtk_ui_attach_rt(XtkUi *ui, struct XtkRt *rt) {
+void xtk_ui_attachrt(XtkUi *ui, struct XtkRt *rt) {
 	if (ui) ui->rt = rt;
 }
 
@@ -83,7 +83,7 @@ static XtkComposition *el_composition(XtkEl const *el) {
 	return &el->ui->composition;
 }
 
-XtkElementData *xtk_el_data(XtkEl const *el) {
+XtkElState *xtk_el_data(XtkEl const *el) {
 	XtkComposition *composition = el_composition(el);
 	if (!composition || el->index >= composition->element_count) return NULL;
 	return &composition->elements [el->index];
@@ -91,14 +91,14 @@ XtkElementData *xtk_el_data(XtkEl const *el) {
 
 void *xtk_el_detail(XtkEl const *el, size_t size) {
 	XtkComposition *composition = el_composition(el);
-	XtkElementData *data        = xtk_el_data(el);
+	XtkElState     *data        = xtk_el_data(el);
 	if (!composition || !data || size > data->detail_size) return NULL;
 	return composition->details + data->detail_offset;
 }
 
-bool xtk_el_detail_set(XtkEl *el, void const *value, size_t size) {
+bool xtk_el_detailset(XtkEl *el, void const *value, size_t size) {
 	XtkComposition *composition = el_composition(el);
-	XtkElementData *data        = xtk_el_data(el);
+	XtkElState     *data        = xtk_el_data(el);
 	if (!composition || !data || !value || size > UINT32_MAX) return false;
 	size_t align = _Alignof(XtkMaxAlign);
 	size_t start = (composition->detail_count + align - 1u) & ~(align - 1u);
@@ -117,16 +117,16 @@ bool xtk_el_detail_set(XtkEl *el, void const *value, size_t size) {
 
 XtkEl *xtk_el_child(XtkEl const *el, int index) {
 	XtkComposition *composition = el_composition(el);
-	XtkElementData *data        = xtk_el_data(el);
+	XtkElState     *data        = xtk_el_data(el);
 	if (!composition || !data || index < 0 || index >= data->child_count) return NULL;
 	uint32_t child = composition->children [data->child_offset + ( uint32_t ) index];
 	if (child >= composition->element_count) return NULL;
 	return composition->elements [child].handle;
 }
 
-bool xtk_el_set_children(XtkEl *el, XtkEl *const children [], int count) {
+bool xtk_el_setchildren(XtkEl *el, XtkEl *const children [], int count) {
 	XtkComposition *composition = el_composition(el);
-	XtkElementData *data        = xtk_el_data(el);
+	XtkElState     *data        = xtk_el_data(el);
 	if (!composition || !data || count < 0 || (count && !children)) return false;
 	if (( uint32_t ) count > UINT32_MAX - composition->child_count) {
 		composition->failed = true;
@@ -148,6 +148,30 @@ bool xtk_el_set_children(XtkEl *el, XtkEl *const children [], int count) {
 	composition->child_count = start + ( uint32_t ) count;
 	data->child_offset       = start;
 	data->child_count        = count;
+	return true;
+}
+
+bool xtk_el_appendchild(XtkEl *el, XtkEl *child) {
+	XtkComposition *composition = el_composition(el);
+	XtkElState     *data        = xtk_el_data(el);
+	if (!composition || !data || !child || child->ui != el->ui) return false;
+	uint32_t old_offset = data->child_offset;
+	int      old_count  = data->child_count;
+	if (old_count < 0 || ( uint32_t ) old_count + 1u > UINT32_MAX - composition->child_count) {
+		composition->failed = true;
+		return false;
+	}
+	uint32_t start = composition->child_count;
+	if (!reserve_children(composition, start + ( uint32_t ) old_count + 1u)) {
+		composition->failed = true;
+		return false;
+	}
+	for (int i = 0; i < old_count; i++)
+		composition->children [start + ( uint32_t ) i] = composition->children [old_offset + ( uint32_t ) i];
+	composition->children [start + ( uint32_t ) old_count] = child->index;
+	composition->child_count                               = start + ( uint32_t ) old_count + 1u;
+	data->child_offset                                     = start;
+	data->child_count                                      = old_count + 1;
 	return true;
 }
 
@@ -181,7 +205,7 @@ void xtk_ui_begin(XtkUi *ui) {
 	composition_reset(&ui->composition);
 }
 
-void xtk_ui_abort_candidate(XtkUi *ui) {
+void xtk_ui_abortcandidate(XtkUi *ui) {
 	if (!ui) return;
 	xtk_arena_reset(&ui->arena);
 	composition_reset(&ui->composition);
@@ -223,11 +247,11 @@ XtkEl *xtk_el_new(XtkUi *ui, XtkCtrlId type, char const *text) {
 		composition->failed = true;
 		return NULL;
 	}
-	uint32_t index       = composition->element_count++;
-	*el                  = (XtkEl) {.ui = ui, .index = index};
-	XtkElementData *data = &composition->elements [index];
-	*data                = (XtkElementData) {.handle = el, .type = type, .width = NAN, .height = NAN};
-	data->text           = xtk_strdup(ui, text);
+	uint32_t index   = composition->element_count++;
+	*el              = (XtkEl) {.ui = ui, .index = index};
+	XtkElState *data = &composition->elements [index];
+	*data            = (XtkElState) {.handle = el, .type = type, .width = NAN, .height = NAN};
+	data->text       = xtk_strdup(ui, text);
 	if (text && !data->text) {
 		composition->failed = true;
 		return NULL;
@@ -250,7 +274,7 @@ void xtk_el_adopt(XtkUi *ui, XtkEl *el, XtkEl *children []) {
 	int i = 0;
 	for (XtkEl **c = children; *c != XTK_END; c++)
 		if (*c) dense [i++] = *c;
-	( void ) xtk_el_set_children(el, dense, count);
+	( void ) xtk_el_setchildren(el, dense, count);
 }
 
 XtkEl *xtk_text(XtkUi *ui, char const *content, XtkTextDesc desc) {

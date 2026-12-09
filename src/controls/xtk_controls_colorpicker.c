@@ -37,57 +37,51 @@ bool xtk_colorpicker_setmb(XtkScene *scene, XtkCtrl control, float value, XtkCha
 }
 
 bool xtk_colorpicker_settip(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_TOOLTIP, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_TOOLTIP, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_colorpicker_setaname(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_NAME, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_NAME, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_colorpicker_setaid(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ID, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ID, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_colorpicker_setahelp(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_HELP, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_HELP, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_colorpicker_setadesc(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(
-	  scene, control, XTK_PROP_A11Y_DESCRIPTION, data, xtk_controls_text_len(data, len), change
-	);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_DESCRIPTION, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_colorpicker_setastatus(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 ) {
-	return xtk_ctrl_setstring(
-	  scene, control, XTK_PROP_A11Y_ITEM_STATUS, data, xtk_controls_text_len(data, len), change
-	);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ITEM_STATUS, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_colorpicker_setaitem(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ITEM_TYPE, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ITEM_TYPE, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_colorpicker_setactype(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 ) {
 	return xtk_ctrl_setstring(
-	  scene, control, XTK_PROP_A11Y_CONTROL_TYPE, data, xtk_controls_text_len(data, len), change
+	  scene, control, XTK_PROP_A11Y_CONTROL_TYPE, data, xtk_controls_textlen(data, len), change
 	);
 }
 
 bool xtk_colorpicker_setaaccel(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 ) {
-	return xtk_ctrl_setstring(
-	  scene, control, XTK_PROP_A11Y_ACCELERATOR, data, xtk_controls_text_len(data, len), change
-	);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ACCELERATOR, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_colorpicker_setakey(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ACCESS_KEY, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ACCESS_KEY, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_colorpicker_setalandmark(XtkScene *scene, XtkCtrl control, XtkLandmark value, XtkChangeStamp change) {
@@ -98,7 +92,7 @@ bool xtk_colorpicker_setalandname(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 ) {
 	return xtk_ctrl_setstring(
-	  scene, control, XTK_PROP_A11Y_LANDMARK_NAME, data, xtk_controls_text_len(data, len), change
+	  scene, control, XTK_PROP_A11Y_LANDMARK_NAME, data, xtk_controls_textlen(data, len), change
 	);
 }
 
@@ -149,37 +143,37 @@ bool xtk_colorpicker_setaculture(XtkScene *scene, XtkCtrl control, int32_t value
 bool xtk_colorpicker_setalabel(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 ) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_LABELED_BY, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_LABELED_BY, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_colorpicker_setadescribed(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 ) {
 	return xtk_ctrl_setstring(
-	  scene, control, XTK_PROP_A11Y_DESCRIBED_BY, data, xtk_controls_text_len(data, len), change
+	  scene, control, XTK_PROP_A11Y_DESCRIBED_BY, data, xtk_controls_textlen(data, len), change
 	);
 }
 
 bool xtk_colorpicker_setaflowsto(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 ) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_FLOWS_TO, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_FLOWS_TO, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_colorpicker_setaflowsfrom(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 ) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_FLOWS_FROM, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_FLOWS_FROM, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_colorpicker_setacontrols(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 ) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_CONTROLLED, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_CONTROLLED, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_colorpicker_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_LANG, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_LANG, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_colorpicker_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {

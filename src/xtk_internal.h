@@ -23,7 +23,7 @@ typedef struct XtkArena {
 	XtkArenaChunk *first;
 } XtkArena;
 
-typedef struct XtkElementData {
+typedef struct XtkElState {
 	XtkEl                  *handle;
 	XtkCtrlId               type;
 	XtkKey                  key;
@@ -64,7 +64,7 @@ typedef struct XtkElementData {
 	void                   *key_down_ctx;
 	XtkKeyFilterFn          on_key_up;
 	void                   *key_up_ctx;
-} XtkElementData;
+} XtkElState;
 
 typedef struct XtkScrollDetail {
 	XtkStackDesc  stack;
@@ -83,18 +83,18 @@ typedef struct XtkMenuItemDetail {
 } XtkMenuItemDetail;
 
 typedef struct XtkComposition {
-	XtkElementData *elements;
-	uint32_t       *children;
-	unsigned char  *details;
-	uint32_t        element_count;
-	uint32_t        element_capacity;
-	uint32_t        child_count;
-	uint32_t        child_capacity;
-	uint32_t        detail_count;
-	uint32_t        detail_capacity;
-	bool            failed;
-	bool            has_compounds;
-	bool            has_lists;
+	XtkElState    *elements;
+	uint32_t      *children;
+	unsigned char *details;
+	uint32_t       element_count;
+	uint32_t       element_capacity;
+	uint32_t       child_count;
+	uint32_t       child_capacity;
+	uint32_t       detail_count;
+	uint32_t       detail_capacity;
+	bool           failed;
+	bool           has_compounds;
+	bool           has_lists;
 } XtkComposition;
 
 enum
@@ -121,24 +121,25 @@ struct XtkUi {
 	struct XtkRt  *rt;
 };
 
-void            xtk_ui_attach_rt(XtkUi *ui, struct XtkRt *rt);
+void            xtk_ui_attachrt(XtkUi *ui, struct XtkRt *rt);
 XtkArena       *xtk_ui_arena(XtkUi *ui);
-XtkElementData *xtk_el_data(XtkEl const *el);
+XtkElState     *xtk_el_data(XtkEl const *el);
 void           *xtk_el_detail(XtkEl const *el, size_t size);
-bool            xtk_el_detail_set(XtkEl *el, void const *data, size_t size);
+bool            xtk_el_detailset(XtkEl *el, void const *data, size_t size);
 XtkEl          *xtk_el_child(XtkEl const *el, int index);
-bool            xtk_el_set_children(XtkEl *el, XtkEl *const children [], int count);
+bool            xtk_el_setchildren(XtkEl *el, XtkEl *const children [], int count);
+bool            xtk_el_appendchild(XtkEl *el, XtkEl *child);
 bool            xtk_ui_failed(XtkUi const *ui);
 void            xtk_ui_fail(XtkUi *ui);
-struct XtkNode *xtk_ui_find_region(XtkUi const *ui, uint64_t id, uint64_t revision);
+struct XtkNode *xtk_ui_findregion(XtkUi const *ui, uint64_t id, uint64_t revision);
 
 #define XTK_EL_DATA(el_)      xtk_el_data(el_)
 #define XTK_EL_DETAIL(el_, t) (( t * ) xtk_el_detail((el_), sizeof(t)))
-#define XTK_EL_STORE(el_, v_) xtk_el_detail_set((el_), &(v_), sizeof(v_))
+#define XTK_EL_STORE(el_, v_) xtk_el_detailset((el_), &(v_), sizeof(v_))
 
-void xtk_ui_abort_candidate(XtkUi *ui);
+void xtk_ui_abortcandidate(XtkUi *ui);
 
-static bool inline xtk_model_ver_valid(XtkModelVer v) { return v.ptr != NULL && v.revision != 0u; }
+static bool inline xtk_model_vervalid(XtkModelVer v) { return v.ptr != NULL && v.revision != 0u; }
 
 XtkEl *xtk_el_new(XtkUi *ui, XtkCtrlId type, char const *text);
 void   xtk_el_adopt(XtkUi *ui, XtkEl *el, XtkEl *children []);

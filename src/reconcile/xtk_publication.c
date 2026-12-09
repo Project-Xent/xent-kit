@@ -40,7 +40,7 @@ static bool result_plan_ok(XtkPlanRec const *plan, XtkBatchResult const *result)
 	return true;
 }
 
-void xtk_publication_verify_result(
+void xtk_publication_verifyresult(
   XtkPlanRec const *plan, XtkBatchResult const *result, uint32_t locals, uint32_t subs
 ) {
 	if (!result_counts_ok(result, locals, subs) || !result_arrays_ok(result) || !result_plan_ok(plan, result)) abort();
@@ -65,7 +65,7 @@ bool xtk_node_reserve(XtkNode *n, int count) {
 	return true;
 }
 
-bool xtk_node_reserve_subs(XtkNode *n, int sub_token_count) {
+bool xtk_node_reservesubs(XtkNode *n, int sub_token_count) {
 	if (!n) return false;
 	if (sub_token_count <= 0 || sub_token_count <= n->sub_cap) return true;
 	XtkSubId *ids = ( XtkSubId * ) xtk_alloc_resize(n->sub_ids, sizeof(*ids) * ( size_t ) sub_token_count);
@@ -79,11 +79,11 @@ static void node_free_tree(XtkRt *rt, XtkNode *n) {
 	if (!n) return;
 	for (int i = 0; i < n->child_count; i++) node_free_tree(rt, n->children [i]);
 	if (rt) {
-		if (n->region_id) xtk_rt_region_remove(rt, n);
+		if (n->region_id) xtk_rt_regionremove(rt, n);
 		if (rt->committed_count > 0u) rt->committed_count--;
 	}
 	xtk_alloc_free(n->binding);
-	xtk_prop_state_destroy(n->props);
+	xtk_propstate_destroy(n->props);
 	if (n->key.kind == XTK_KEY_STRING) xtk_alloc_free(( void * ) n->key.value.string);
 	xtk_alloc_free(n->sub_ids);
 	xtk_alloc_free(n->children);
@@ -129,12 +129,12 @@ static void resolve_children(XtkRt *rt, XtkPlanRec *plan, XtkNode *n, XtkBatchRe
 
 static void resolve_props(XtkPlanRec *plan, XtkNode *n) {
 	if (plan->patch_slots) {
-		xtk_prop_state_apply_patch(n->props, plan->patch_slots, plan->patch_count, plan->next_model_ver);
+		xtk_propstate_applypatch(n->props, plan->patch_slots, plan->patch_count, plan->next_model_ver);
 		plan->patch_slots = NULL;
 		return;
 	}
 	if (plan->next_props) {
-		xtk_prop_state_destroy(n->props);
+		xtk_propstate_destroy(n->props);
 		n->props         = plan->next_props;
 		plan->next_props = NULL;
 	}
@@ -143,14 +143,14 @@ static void resolve_props(XtkPlanRec *plan, XtkNode *n) {
 static void resolve_state(XtkRt *rt, XtkPlanRec *plan, XtkNode *n) {
 	n->type_id = XTK_EL_DATA(plan->el)->type;
 	resolve_props(plan, n);
-	XtkElementData *data = XTK_EL_DATA(plan->el);
-	if (n->region_id && n->region_id != data->region_id && rt) xtk_rt_region_remove(rt, n);
+	XtkElState *data = XTK_EL_DATA(plan->el);
+	if (n->region_id && n->region_id != data->region_id && rt) xtk_rt_regionremove(rt, n);
 	n->region_id       = data->region_id;
 	n->region_revision = data->region_revision;
 	n->region_flags    = data->region_flags & ~XTK_REGION_REF;
 	n->region_build    = data->region_build;
 	n->region_ctx      = data->region_ctx;
-	if (n->region_id && rt) ( void ) xtk_rt_region_register(rt, n);
+	if (n->region_id && rt) ( void ) xtk_rt_regionregister(rt, n);
 	if (!plan->key_changed) return;
 	if (n->key.kind == XTK_KEY_STRING) xtk_alloc_free(( void * ) n->key.value.string);
 	n->key         = plan->next_key;

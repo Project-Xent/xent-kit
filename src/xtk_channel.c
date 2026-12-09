@@ -101,7 +101,7 @@ bool xtk_channel_set(XtkChannel *ch, XtkCtrl target, XtkPropertyId id, XtkValue 
 	if (!channel_ensure_slots(ch)) return false;
 	uint32_t empty = 0u;
 	uint32_t found = channel_find_slot(ch, target, id, &empty);
-	if (found != UINT32_MAX) return xtk_batch_replace_prop(ch->batch, found, &value, change);
+	if (found != UINT32_MAX) return xtk_batch_replaceprop(ch->batch, found, &value, change);
 	uint32_t idx = ch->batch->count;
 	if (!xtk_batch_set(ch->batch, xtk_ref_existing(target), id, value, change)) return false;
 	ch->slots [empty] = idx + 1u;
@@ -109,37 +109,37 @@ bool xtk_channel_set(XtkChannel *ch, XtkCtrl target, XtkPropertyId id, XtkValue 
 	return true;
 }
 
-bool xtk_channel_set_bool(XtkChannel *ch, XtkCtrl target, XtkPropertyId id, bool value, XtkChangeStamp change) {
+bool xtk_channel_setbool(XtkChannel *ch, XtkCtrl target, XtkPropertyId id, bool value, XtkChangeStamp change) {
 	return xtk_channel_set(ch, target, id, (XtkValue) {.kind = XTK_VALUE_BOOL, .u.b = value}, change);
 }
 
-bool xtk_channel_set_i32(XtkChannel *ch, XtkCtrl target, XtkPropertyId id, int32_t value, XtkChangeStamp change) {
+bool xtk_channel_seti32(XtkChannel *ch, XtkCtrl target, XtkPropertyId id, int32_t value, XtkChangeStamp change) {
 	return xtk_channel_set(ch, target, id, (XtkValue) {.kind = XTK_VALUE_I32, .u.i32 = value}, change);
 }
 
-bool xtk_channel_set_f32(XtkChannel *ch, XtkCtrl target, XtkPropertyId id, float value, XtkChangeStamp change) {
+bool xtk_channel_setf32(XtkChannel *ch, XtkCtrl target, XtkPropertyId id, float value, XtkChangeStamp change) {
 	return xtk_channel_set(ch, target, id, (XtkValue) {.kind = XTK_VALUE_F32, .u.f32 = value}, change);
 }
 
-bool xtk_channel_set_f64(XtkChannel *ch, XtkCtrl target, XtkPropertyId id, double value, XtkChangeStamp change) {
+bool xtk_channel_setf64(XtkChannel *ch, XtkCtrl target, XtkPropertyId id, double value, XtkChangeStamp change) {
 	return xtk_channel_set(ch, target, id, (XtkValue) {.kind = XTK_VALUE_F64, .u.f64 = value}, change);
 }
 
-bool xtk_channel_set_enum(XtkChannel *ch, XtkCtrl target, XtkPropertyId id, uint32_t value, XtkChangeStamp change) {
+bool xtk_channel_setenum(XtkChannel *ch, XtkCtrl target, XtkPropertyId id, uint32_t value, XtkChangeStamp change) {
 	return xtk_channel_set(ch, target, id, (XtkValue) {.kind = XTK_VALUE_ENUM, .u.u32 = value}, change);
 }
 
-bool xtk_channel_set_color(XtkChannel *ch, XtkCtrl target, XtkPropertyId id, XtkColor value, XtkChangeStamp change) {
+bool xtk_channel_setcolor(XtkChannel *ch, XtkCtrl target, XtkPropertyId id, XtkColor value, XtkChangeStamp change) {
 	return xtk_channel_set(ch, target, id, (XtkValue) {.kind = XTK_VALUE_COLOR, .u.color = value}, change);
 }
 
-bool xtk_channel_set_resource(
+bool xtk_channel_setresource(
   XtkChannel *ch, XtkCtrl target, XtkPropertyId id, XtkResource value, XtkChangeStamp change
 ) {
 	return xtk_channel_set(ch, target, id, (XtkValue) {.kind = XTK_VALUE_RESOURCE, .u.resource = value}, change);
 }
 
-bool xtk_channel_set_string(
+bool xtk_channel_setstring(
   XtkChannel *ch, XtkCtrl target, XtkPropertyId id, char const *data, uint32_t len, XtkChangeStamp change
 ) {
 	XtkValue value = {

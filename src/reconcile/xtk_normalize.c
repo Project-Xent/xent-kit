@@ -47,7 +47,7 @@ static void list_window(XtkNode const *committed, XtkEl const *el, XtkRealized *
 static bool list_attach(XtkEl *wrap, XtkEl *content) {
 	if (!content) return true;
 	XtkEl *child [] = {content};
-	return xtk_el_set_children(wrap, child, 1);
+	return xtk_el_setchildren(wrap, child, 1);
 }
 
 typedef struct ListRealizeCtx {
@@ -125,7 +125,7 @@ static bool list_realize(XtkRt *rt, XtkNode const *committed, XtkEl *el) {
 	size_t  n                      = ( size_t ) (ctx.window ? ctx.window : 1) + 2u;
 	XtkEl **rows                   = ( XtkEl ** ) xtk_arena_alloc(xtk_ui_arena(rt->ui), sizeof(XtkEl *) * n);
 	if (!rows) return false;
-	return xtk_el_set_children(el, rows, list_fill_rows(rt, el, &ctx, rows));
+	return xtk_el_setchildren(el, rows, list_fill_rows(rt, el, &ctx, rows));
 }
 
 static XtkNode *committed_child(XtkNode *parent, XtkEl const *want, int index) {
@@ -157,7 +157,7 @@ static bool normalize_radio_buttons(XtkUi *ui, XtkEl *el) {
 	XtkEl **kids = ( XtkEl ** ) xtk_arena_alloc(xtk_ui_arena(ui), sizeof(XtkEl *) * ( size_t ) (total > 0 ? total : 1));
 	if (!kids) return false;
 	if (!radio_fill_kids(ui, &d, kids, n, extra)) return false;
-	return xtk_el_set_children(el, kids, n + extra);
+	return xtk_el_setchildren(el, kids, n + extra);
 }
 
 static bool normalize_walk(XtkRt *rt, XtkEl *el, XtkNode *committed, bool compounds, bool lists) {

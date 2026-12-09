@@ -248,6 +248,11 @@ local rust_value = {
   color = {"u32", "self.0.prop(sys::%s, Val::Color(v));"},
   string = {"impl AsRef<str>", "self.0.text(sys::%s, v.as_ref());"},
   resource = {"u64", "self.0.prop(sys::%s, Val::Resource(v));"},
+  bytes = {"&[u8]", "self.0.arena().set_bytes(self.0.id, sys::%s, v);"},
+  selranges = {"&[SelRange]", "self.0.arena().set_selranges(self.0.id, sys::%s, v);"},
+  grad = {"LinearGrad", "self.0.arena().set_grad(self.0.id, sys::%s, v);"},
+  f32s = {"&[f32]", "self.0.arena().set_f32s(self.0.id, sys::%s, v);"},
+  points = {"&[(f32, f32)]", "self.0.arena().set_points(self.0.id, sys::%s, v);"},
 }
 
 local rust_owned = {
@@ -270,6 +275,7 @@ local rust_payload = {
   rating = {"f64, i32", "{ let (a, b) = payload::rating(p); f(a, b) }"},
   index_bool = {"i32, bool", "{ let (a, b) = payload::index_bool(p); f(a, b) }"},
   range = {"f32, f32", "{ let (a, b) = payload::range(p); f(a, b) }"},
+  ranges = {"Vec<SelRange>, i32", "{ let (a, b) = payload::ranges(p); f(a, b) }"},
   scroll = {"ScrollPos", "f(payload::scroll(p))"},
   move = {"i32, i32", "{ let (a, b) = payload::move_(p); f(a, b) }"},
   key = {"KeyEvent", ""},
@@ -410,6 +416,7 @@ local function rust_control(control)
   rust_method(lines, "focus", "token: impl Hash", "self.0.focus(crate::ui::hash(token));")
   rust_method(lines, "child", "kids: impl Kids<'ui, M>", "kids.attach(&self.0);")
   rust_method(lines, "children", "kids: impl Kids<'ui, M>", "kids.attach(&self.0);")
+  rust_method(lines, "context_menu<K: Kids<'ui, M>>", "items: K", "self.0.push_context_menu(items);")
   add(lines,
     "    pub fn extend<K: Kids<'ui, M>>(self, kids: impl IntoIterator<Item = K>) -> Self {",
     "        for kid in kids {",
@@ -486,7 +493,7 @@ local function rust()
     "#![allow(clippy::unnecessary_cast)]",
     "",
     "use crate::ui::{Model, Val, payload};",
-    "use crate::{A11y, El, KeyEvent, Kids, Num, ScrollPos, TreeNode, Ui, Value};",
+    "use crate::{A11y, El, KeyEvent, Kids, LinearGrad, Num, ScrollPos, SelRange, TreeNode, Ui, Value};",
     "use core::hash::Hash;",
     "use oxent_sys as sys;",
     "",
@@ -538,11 +545,16 @@ local zig_type = {
   color = "u32",
   string = "[]const u8",
   resource = "u64",
+  bytes = "[]const u8",
+  selranges = "[]const SelRange",
+  grad = "LinearGrad",
+  f32s = "[]const f32",
+  points = "[]const Point",
 }
 
 local zig_pay = {
   none = "none", bool = "bool", i32 = "i32", f32 = "f32", f64 = "f64", string = "str", query = "query",
-  rating = "rating", index_bool = "index_bool", range = "range", scroll = "scroll", move = "move", key = "key",
+  rating = "rating", index_bool = "index_bool", range = "range", ranges = "ranges", scroll = "scroll", move = "move", key = "key",
 }
 
 local zig_models = {
@@ -590,8 +602,10 @@ local function zig_schema(control)
   zig_decl(lines, "key", "rt.Key")
   zig_decl(lines, "focus", "rt.Focus")
   zig_decl(lines, "children", "rt.Children")
+  zig_decl(lines, "context_menu", "rt.Menu")
   for _, prop in ipairs(plain_props(control)) do
-    zig_decl(lines, bind_name(prop), "rt.PropOf(c." .. prop[2] .. ", " .. zig_prop_type(prop) .. ")")
+    local pkind = prop[3] == "bytes" and "rt.BytesPropOf(c." .. prop[2] .. ")" or "rt.PropOf(c." .. prop[2] .. ", " .. zig_prop_type(prop) .. ")"
+    zig_decl(lines, bind_name(prop), pkind)
   end
   for _, s in ipairs(shorthands(control)) do zig_decl(lines, s.name, "rt.ShortOf(" .. zig_ids(s.props) .. ")") end
   for _, q in ipairs(quads(control)) do zig_decl(lines, q.name, "rt.QuadOf(" .. zig_ids(q.props) .. ")") end
@@ -663,6 +677,12 @@ local function zig()
     "pub const Tab = rt.Tab;",
     "pub const SelectorItem = rt.SelectorItem;",
     "pub const TreeNode = rt.TreeNode;",
+    "pub const SelRange = rt.SelRange;",
+    "pub const selrangesHas = rt.selrangesHas;",
+    "pub const selrangesCount = rt.selrangesCount;",
+    "pub const LinearGrad = rt.LinearGrad;",
+    "pub const Point = rt.Point;",
+    "pub const Dl = rt.Dl;",
     "pub const run = rt.run;",
     "pub const app = rt.app;",
     "pub const map = rt.map;",
@@ -679,6 +699,10 @@ local function zig()
     "pub fn menusep(ui: anytype) El {",
     "    return rt.build(ui, schema.menuitem, c.XTK_CTRL_MENUITEM, &c.flux_ctrl_menuitem, .{});",
     "}",
+    "pub fn contextMenu(ui: anytype, e: El, items: anytype) El {",
+    "    rt.apply(ui, e, rt.Menu, items);",
+    "    return e;",
+    "}",
     "pub const MotionOpts = rt.MotionOpts;",
     "pub const styled = rt.styled;",
     "pub const motion = rt.motion;",
@@ -689,7 +713,7 @@ local function zig()
     "pub const NavItem = struct { kind: NavKind, icon: ?[]const u8 = null, label: ?[]const u8 = null };",
     "",
     "pub fn navTransition(prev: anytype, next: anytype, mode: NavPaneMode) NavTransitionKind {",
-    "    const r = c.xtk_nav_recommended_transition(@intCast(@intFromEnum(prev)), @intCast(@intFromEnum(next)), @intCast(@intFromEnum(mode)));",
+    "    const r = c.xtk_nav_transition(@intCast(@intFromEnum(prev)), @intCast(@intFromEnum(next)), @intCast(@intFromEnum(mode)));",
     "    return @enumFromInt(@as(c_int, @intCast(r)));",
     "}",
   }
@@ -731,6 +755,11 @@ local py_kind = {
   color = {"K_COLOR", "int"},
   string = {"K_STRING", "str"},
   resource = {"K_RESOURCE", "int"},
+  bytes = {"K_BYTES", "bytes"},
+  selranges = {"K_SELRANGES", "Sequence[SelRange | tuple[int, int]]"},
+  grad = {"K_GRAD", "LinearGrad"},
+  f32s = {"K_F32S", "Sequence[float]"},
+  points = {"K_POINTS", "Sequence[tuple[float, float]]"},
 }
 
 local py_payload = {
@@ -744,6 +773,7 @@ local py_payload = {
   rating = {"P_RATING", "Msg | Callable[[float, int], Msg]"},
   index_bool = {"P_INDEX_BOOL", "Msg | Callable[[int, bool], Msg]"},
   range = {"P_RANGE", "Msg | Callable[[float, float], Msg]"},
+  ranges = {"P_RANGES", "Msg | Callable[[list[SelRange], int], Msg]"},
   scroll = {"P_SCROLL", "Msg | Callable[[ScrollPos], Msg]"},
   move = {"P_MOVE", "Msg | Callable[[int, int], Msg]"},
   key = {"P_KEY", "Msg | Callable[[KeyEvent], Msg | None]"},
@@ -861,7 +891,7 @@ local function cython_py()
   local lines = {
     "from typing import NamedTuple",
     "",
-    "from ._reconcile import el as _el",
+    "from ._reconcile import El as _El, el as _el",
   }
   local specs = {}
   for _, control in ipairs(binding_controls()) do specs[#specs + 1] = spec_name(control) end
@@ -878,12 +908,19 @@ local function cython_py()
     "def _menu(entries):",
     "    items = []",
     "    for entry in entries:",
-    "        if entry is sep:",
+    "        if isinstance(entry, _El):",
+    "            items.append(entry)",
+    "        elif entry is sep:",
     "            items.append(menuitem())",
     "        else:",
     "            entry = dict(entry)",
     "            items.append(menuitem(entry.pop(\"label\"), **entry))",
-    "    return menufly(*items)")
+    "    return menufly(*items)", "", "",
+    "def context_menu(el, entries):",
+    "    if not entries:",
+    "        return el",
+    "    el.kids.append(_menu(entries))",
+    "    return el")
   for _, control in ipairs(binding_controls()) do
     local name = py_ident(control_name(control))
     if control.token == "radiogroup" then
@@ -965,7 +1002,7 @@ local function cython_pyi()
     "from enum import IntEnum",
     "from typing import Any, Final, Generic, Literal, NamedTuple, TypeVar",
     "",
-    "from ._reconcile import KeyEvent, KeyMod, ScrollPos",
+    "from ._reconcile import KeyEvent, KeyMod, ScrollPos, SelRange, LinearGrad, Dl, selranges_has, selranges_count",
     "",
     'Msg = TypeVar("Msg")',
     'Sub = TypeVar("Sub")',
@@ -987,6 +1024,7 @@ local function cython_pyi()
     "Sep = object",
     "sep: Final[Sep]",
     "def menusep() -> El[Any]: ...",
+    "def context_menu(el: El[Msg], entries: Sequence[Mapping[str, Any] | Sep | El[Msg]], /) -> El[Msg]: ...",
     "def items(count: int, item: Callable[[int], El[Msg]], /) -> Items[Msg]: ...",
     "def map_msg(f: Callable[[Sub], Msg], el: El[Sub], /) -> El[Msg]: ...",
     "def memo(key: object, revision: object, build: Callable[[], El[Msg]], /) -> El[Msg]: ...",
@@ -1084,6 +1122,11 @@ local hs_kind = {
   color = {"Word32", "VColor v"},
   string = {"T.Text", "VStr v"},
   resource = {"Word64", "VRes v"},
+  bytes = {"B.ByteString", "VBytes v"},
+  selranges = {"[SelRange]", "VBytes (encodeSelRanges v)"},
+  grad = {"LinearGrad", "VBytes (encodeGrad v)"},
+  f32s = {"[P.Float]", "VBytes (encodeFloats v)"},
+  points = {"[(P.Float, P.Float)]", "VBytes (encodePoints v)"},
 }
 
 local hs_payload = {
@@ -1096,6 +1139,7 @@ local hs_payload = {
   rating = {"RatingEvent", "HRating"},
   index_bool = {"IndexBoolEvent", "HIndexBool"},
   range = {"RangeEvent", "HRange"},
+  ranges = {"RangesEvent", "HRanges"},
   scroll = {"ScrollPos", "HScroll"},
   move = {"MoveEvent", "HMove"},
 }
@@ -1152,11 +1196,12 @@ local function haskell_controls()
     "#include \"xtk/xtk_catalog.h\"",
     "",
     "import qualified Prelude as P",
+    "import qualified Data.ByteString as B",
     "import qualified Data.Text as T",
     "import Data.Bits ((.&.))",
     "import Data.Word (Word32)",
     "import GHC.OverloadedLabels (IsLabel (..))",
-    "import Xent.Runtime (Attr, El, Value (..), XEnum (..), element, prop)",
+    "import Xent.Runtime (Attr, El, Value (..), XEnum (..), element, prop, withKids)",
   }
   add(lines, "",
     "data KeyEvent = KeyEvent",
@@ -1200,6 +1245,8 @@ local function haskell_controls()
   add(lines, "",
     "menusep :: El msg",
     "menusep = element #{const XTK_CTRL_MENUITEM} [] []", "",
+    "contextMenu :: [El msg] -> El msg -> El msg",
+    "contextMenu items el = withKids el [element #{const XTK_CTRL_MENUFLY} [] items]", "",
     "radiogroupOf :: P.Maybe T.Text -> [T.Text] -> [Attr Radiogroup msg] -> El msg",
     "radiogroupOf header items as = element #{const XTK_CTRL_RADIOGROUP} as (hd header P.++ P.map one items)",
     "  where",
@@ -1316,9 +1363,10 @@ local function haskell_attr()
     "#include \"xtk/xtk.h\"",
     "",
     "import qualified Prelude as P",
+    "import qualified Data.ByteString as B",
     "import qualified Data.Text as T",
     "import Data.Word (Word32, Word64)",
-    "import Xent.Controls hiding (" .. "%HIDE%" .. ")",
+    "import Xent.Controls hiding (%HIDE%)",
     "import Xent.Runtime",
   }
   local order, groups = attr_groups()
@@ -1326,7 +1374,7 @@ local function haskell_attr()
   for _, control in ipairs(binding_controls()) do
     if groups[hs_ident(control_name(control))] then hide[#hide + 1] = hs_ident(control_name(control)) end
   end
-  lines[11] = #hide > 0 and ("import Xent.Controls hiding (" .. table.concat(hide, ", ") .. ")") or "import Xent.Controls"
+  lines[12] = #hide > 0 and ("import Xent.Controls hiding (" .. table.concat(hide, ", ") .. ")") or "import Xent.Controls"
   for _, name in ipairs(order) do
     local group = groups[name]
     local cls = class_name(name)
@@ -1369,7 +1417,7 @@ local function haskell_attr()
     "  groups = groups_")
   for _, tag in ipairs(virtual) do add(lines, "", "instance HasGroups " .. tag) end
   add(lines, "")
-  return join(lines), order
+  return join(lines), order, groups
 end
 
 local function haskell_a11y()
@@ -1381,6 +1429,7 @@ local function haskell_a11y()
     "#include \"xtk/xtk.h\"",
     "",
     "import qualified Prelude as P",
+    "import qualified Data.ByteString as B",
     "import qualified Data.Text as T",
     "import Xent.Controls",
     "import Xent.Runtime (A11y, Value (..), XEnum (..), a11yField)",
@@ -1397,10 +1446,11 @@ end
 local hs_common = {
   "w", "h", "grow", "shrink", "gap", "p", "px", "py", "m", "mx", "my", "ml", "mt", "mr", "mb", "padding", "margin",
   "items", "justify", "wrap", "fill", "alignself", "fontsize", "fontweight", "fontfamily", "fg", "textwrap", "style",
-  "icon", "enabled", "checked", "sel", "value", "tip", "a11y", "lang", "tabstop", "tabindex", "tabnav", "itemh", "virtualItems",
+  "icon", "enabled", "checked", "sel", "selranges", "value", "tip", "a11y", "lang", "tabstop", "tabindex", "tabnav", "itemh",
+  "virtualItems", "dl", "stroke", "strokewidth", "stretch",
 }
 
-local function haskell_prelude(attr_names)
+local function haskell_prelude(attr_names, groups)
   local controls = {}
   for _, control in ipairs(binding_controls()) do controls[hs_ident(control_name(control))] = true end
   local have = {}
@@ -1436,17 +1486,28 @@ local function haskell_prelude(attr_names)
   for _, name in ipairs(twins) do add(lines, "  , " .. name .. "'") end
   add(lines, "  ) where", "", "import Data.Text (Text)", "import Prelude" .. hidden, "import Xent")
   add(lines, "import Xent.Attr (" .. table.concat(exported, ", ") .. ")", "import qualified Xent.Attr as A")
-  for _, name in ipairs(twins) do add(lines, "", name .. "' v = A." .. name .. " v") end
+  for _, name in ipairs(twins) do
+    local group = groups[name]
+    local cls = class_name(name)
+    if uniform(group) and not group[1].event then
+      local vt = (group[1].vtype or "()"):gsub("T%.Text", "Text"):gsub("P%.", "")
+      add(lines, "", name .. "' :: A." .. cls .. " c => " .. vt .. " -> Attr c msg")
+    elseif not mixed_form(group) then
+      local family = cls:gsub("^Has", "") .. "V"
+      add(lines, "", name .. "' :: A." .. cls .. " c => A." .. family .. " c -> Attr c msg")
+    end
+    add(lines, name .. "' v = A." .. name .. " v")
+  end
   add(lines, "")
   return join(lines)
 end
 
 local function haskell(out)
   io.writefile(path.join(out, "Controls.hsc"), haskell_controls())
-  local attr, names = haskell_attr()
+  local attr, names, groups = haskell_attr()
   io.writefile(path.join(out, "Attr.hsc"), attr)
   io.writefile(path.join(out, "A11y.hsc"), haskell_a11y())
-  io.writefile(path.join(out, "Prelude.hs"), haskell_prelude(names))
+  io.writefile(path.join(out, "Prelude.hs"), haskell_prelude(names, groups))
 end
 
 local go_c_used = {}
@@ -1475,6 +1536,11 @@ local go_value = {
   color = {"uint32", "c.el.setColor(%s, v)"},
   string = {"string", "c.el.setStr(%s, v)"},
   resource = {"uint64", "c.el.setResource(%s, v)"},
+  bytes = {"[]byte", "c.el.setBytes(%s, v)"},
+  selranges = {"[]SelRange", "c.el.setSelRanges(%s, v)"},
+  grad = {"LinearGrad", "c.el.setGrad(%s, v)"},
+  f32s = {"[]float32", "c.el.setF32s(%s, v)"},
+  points = {"[]Point", "c.el.setPoints(%s, v)"},
 }
 
 local go_owned = {
@@ -1498,6 +1564,7 @@ local function go_payload_map()
     rating = {"func(float64, int) Msg", "onRating"},
     index_bool = {"func(int, bool) Msg", "onIndexBool"},
     range = {"func(float32, float32) Msg", "onRange"},
+    ranges = {"func([]SelRange, int) Msg", "onRanges"},
     scroll = {"func(ScrollPos) Msg", "onScroll"},
     move = {"func(int, int) Msg", "onMove"},
   }
@@ -1569,22 +1636,22 @@ local go_models = {
 
 local function go_use(token)
   go_ctrl_used[token] = true
-  return "use_" .. token .. "()"
+  return ""
 end
 
 local function go_extras_for(token)
   if token == "radiogroup" then
     return {
       {"Header", "text string",
-        go_use("text") .. "\n\tt := newEl(" .. go_c("XTK_CTRL_TEXT") .. ")\n\tt.setStr(" .. go_c("XTK_PROP_TEXT") .. ", text)\n\tc.el.kid(t.id)"},
+        "t := newEl(" .. go_c("XTK_CTRL_TEXT") .. ")\n\tt.setStr(" .. go_c("XTK_PROP_TEXT") .. ", text)\n\tc.el.kid(t.id)"},
       {"Items", "items []string",
-        "for _, label := range items {\n\t\t" .. go_use("radio") .. "\n\t\tr := newEl(" .. go_c("XTK_CTRL_RADIO") .. ")\n\t\tr.setStr(" .. go_c("XTK_PROP_TEXT") .. ", label)\n\t\tc.el.kid(r.id)\n\t}"},
+        "for _, label := range items {\n\t\tr := newEl(" .. go_c("XTK_CTRL_RADIO") .. ")\n\t\tr.setStr(" .. go_c("XTK_PROP_TEXT") .. ", label)\n\t\tc.el.kid(r.id)\n\t}"},
     }
   end
   if token == "dropdown" or token == "split" or token == "togglesplit" then
     return {
       {"Menu", "items ...Child",
-        go_use("menufly") .. "\n\tfly := newEl(" .. go_c("XTK_CTRL_MENUFLY") .. ")\n\tfor _, item := range items {\n\t\tif item != nil {\n\t\t\tfly.kid(item.asEl().id)\n\t\t}\n\t}\n\tc.el.kid(fly.id)"},
+        "fly := newEl(" .. go_c("XTK_CTRL_MENUFLY") .. ")\n\tfor _, item := range items {\n\t\tif item != nil {\n\t\t\tfly.kid(item.asEl().id)\n\t\t}\n\t}\n\tc.el.kid(fly.id)"},
     }
   end
   return {}
@@ -1602,7 +1669,6 @@ local function go_ctor(control, struct_name)
   local ctor_name = go_ident(control_name(control))
   local lines = {
     "func " .. ctor_name .. "(" .. params .. ") " .. struct_name .. " {",
-    "\t" .. go_use(token),
     "\tc := " .. struct_name .. "{el: newEl(" .. go_c("XTK_CTRL_" .. token:upper()) .. ")}",
   }
   if set ~= "" then add(lines, set) end
@@ -1631,6 +1697,7 @@ local function go_control(control)
   go_method(lines, "c", typ, "Child", "kids ...Child", "c.el.attach(kids...)")
   go_method(lines, "c", typ, "Children", "kids ...Child", "c.el.attach(kids...)")
   go_method(lines, "c", typ, "Extend", "kids []Child", "c.el.attach(kids...)")
+  go_method(lines, "c", typ, "ContextMenu", "items ...Child", "c.el.ContextMenu(items...)")
   for _, prop in ipairs(plain_props(control)) do go_prop(lines, typ, prop) end
   for _, s in ipairs(shorthands(control)) do
     local sets = {}
@@ -1670,43 +1737,96 @@ local function go_a11y()
   return join(lines)
 end
 
-local function go_cgo_file()
-  local consts, tokens = {}, {}
-  for sym in pairs(go_c_used) do consts[#consts + 1] = sym end
-  for tok in pairs(go_ctrl_used) do tokens[#tokens + 1] = tok end
-  table.sort(consts)
-  table.sort(tokens)
-  local lines = {
-    "package xent",
-    "",
-    "/* #include \"shim.h\" */",
-    "import \"C\"",
-    "",
-    "const (",
-  }
-  for _, sym in ipairs(consts) do add(lines, "\tc" .. sym .. " uint32 = uint32(C." .. sym .. ")") end
-  add(lines, ")")
-  for _, tok in ipairs(tokens) do
-    add(lines, "", "func use_" .. tok .. "() { C.gx_use_module(&C.flux_ctrl_" .. tok .. ") }")
+local function load_c_enums()
+  local root = path.join(os.scriptdir(), "..")
+  local files = {}
+  for _, dir in ipairs({path.join(root, "include", "xtk"), path.join(root, "..", "xent-core", "include", "xent")}) do
+    for _, f in ipairs(os.files(path.join(dir, "*.h"))) do files[#files + 1] = f end
   end
-  add(lines, "")
+  table.sort(files)
+  local consts = {}
+  local function eval_expr(rhs)
+    rhs = rhs:gsub("^%s+", ""):gsub("%s+$", "")
+    while rhs:sub(1, 1) == "(" and rhs:sub(-1) == ")" do
+      local inner = rhs:sub(2, -2)
+      local depth, ok = 0, true
+      for i = 1, #inner do
+        local ch = inner:sub(i, i)
+        if ch == "(" then depth = depth + 1 elseif ch == ")" then depth = depth - 1 end
+        if depth < 0 then ok = false break end
+      end
+      if not ok or depth ~= 0 then break end
+      rhs = inner:gsub("^%s+", ""):gsub("%s+$", "")
+    end
+    if rhs == "" then return nil end
+    local l, r = rhs:match("^(.-)%s*|%s*(.-)$")
+    if l then
+      local a, b = eval_expr(l), eval_expr(r)
+      if a and b then return a + b - (a & b) end
+    end
+    local lhs, op, tail = rhs:match("^(.-)%s*([%+%-])%s*(.-)$")
+    if lhs and not rhs:find("<<") then
+      local a, b = eval_expr(lhs), eval_expr(tail)
+      if a and b then return op == "+" and (a + b) or (a - b) end
+    end
+    local base, shift = rhs:match("^(%d+)[uUlL]*%s*<<%s*(%d+)[uUlL]*$")
+    if base and shift then return tonumber(base) * (2 ^ tonumber(shift)) end
+    local hex = rhs:match("^(0[xX][0-9a-fA-F]+)[uUlL]*$")
+    if hex then return tonumber(hex) end
+    local dec = rhs:match("^(-?%d+)[uUlL]*$")
+    if dec then return tonumber(dec) end
+    return consts[rhs]
+  end
+  for _, f in ipairs(files) do
+    local txt = io.readfile(f):gsub("/%*.-%*/", " "):gsub("//[^\n]*", " ")
+    for body in txt:gmatch("enum%s*[%w_]*%s*%b{}") do
+      local inner = body:sub(body:find("{") + 1, -2)
+      local cur = 0
+      for item in inner:gmatch("([^,]+)") do
+        local name, rhs = item:match("^%s*([%w_]+)%s*=%s*(.-)%s*$")
+        if not name then
+          name = item:match("^%s*([%w_]+)%s*$")
+          rhs = nil
+        end
+        if name and name ~= "" then
+          if rhs then cur = assert(eval_expr(rhs), "bad enum expr: " .. name .. " = " .. rhs) end
+          consts[name] = cur
+          cur = cur + 1
+        end
+      end
+    end
+  end
+  return consts
+end
+
+local function go_consts_block(consts)
+  local syms = {}
+  for sym in pairs(go_c_used) do syms[#syms + 1] = sym end
+  table.sort(syms)
+  local lines = {"const ("}
+  for _, sym in ipairs(syms) do
+    local val = assert(consts[sym], "missing C enum constant for Go: " .. sym)
+    add(lines, string.format("\tc%s uint32 = %d", sym, val))
+  end
+  add(lines, ")")
   return join(lines)
 end
 
 local function go_gen()
   go_c_used = {}
   go_ctrl_used = {}
-  local chunks = {"package xent"}
-  for _, name in ipairs(sorted_enums()) do add(chunks, "", go_enum(name)) end
-  add(chunks, "", go_a11y())
-  for _, control in ipairs(catalog.public) do add(chunks, "", go_control(control)) end
-  for _, control in ipairs(stack_controls()) do add(chunks, "", go_ctor(control, go_struct(control.base_token))) end
-  for _, control in ipairs(icon_controls()) do add(chunks, "", go_ctor(control, go_struct(control.base_token))) end
-  add(chunks, "",
+  local body = {}
+  for _, name in ipairs(sorted_enums()) do add(body, "", go_enum(name)) end
+  add(body, "", go_a11y())
+  for _, control in ipairs(catalog.public) do add(body, "", go_control(control)) end
+  for _, control in ipairs(stack_controls()) do add(body, "", go_ctor(control, go_struct(control.base_token))) end
+  for _, control in ipairs(icon_controls()) do add(body, "", go_ctor(control, go_struct(control.base_token))) end
+  add(body, "",
     "func Menusep() MenuitemEl {",
-    "\t" .. go_use("menuitem"),
     "\treturn MenuitemEl{el: newEl(" .. go_c("XTK_CTRL_MENUITEM") .. ")}",
     "}")
+  local chunks = {"package xent", "", go_consts_block(load_c_enums())}
+  for _, chunk in ipairs(body) do chunks[#chunks + 1] = chunk end
   add(chunks, "")
   return join(chunks)
 end
@@ -1729,8 +1849,5 @@ function main(lang, out)
     return
   end
   io.writefile(out, text)
-  if lang == "go" then
-    io.writefile(path.join(path.directory(out), "controls_cgo.go"), go_cgo_file())
-  end
   print("generated " .. lang .. " bindings for " .. #catalog.public .. " controls: " .. path.absolute(out))
 end

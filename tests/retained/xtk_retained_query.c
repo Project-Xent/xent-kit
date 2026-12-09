@@ -218,12 +218,12 @@ bool xtk_retained_set_providers(XtkHost *host, XtkProviderDesc const *providers,
 
 XtkCtrl xtk_retained_component_content_root(XtkHost const *host, XtkCtrl control) {
 	Retained const *R = retained_impl_c(host);
-	return R && R->comp ? xtk_comp_content_root(R->comp, control) : XTK_CTRL_INVALID;
+	return R && R->comp ? xtk_comp_contentnode(R->comp, control) : XTK_CTRL_INVALID;
 }
 
 XtkCtrl xtk_retained_component_impl_root(XtkHost const *host, XtkCtrl control) {
 	Retained const *R = retained_impl_c(host);
-	return R && R->comp ? xtk_comp_impl_root(R->comp, control) : XTK_CTRL_INVALID;
+	return R && R->comp ? xtk_comp_implnode(R->comp, control) : XTK_CTRL_INVALID;
 }
 
 XtkHostVtable const retained_host_vtable = {

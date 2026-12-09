@@ -14,7 +14,7 @@ typedef enum XtkCompPendingKind
 	XTK_COMP_PENDING_UPDATE,
 } XtkCompPendingKind;
 
-XtkCtrl xtk_comp_content_root(XtkCompRt const *rt, XtkCtrl control);
-XtkCtrl xtk_comp_impl_root(XtkCompRt const *rt, XtkCtrl control);
+XtkCtrl xtk_comp_contentnode(XtkCompRt const *rt, XtkCtrl control);
+XtkCtrl xtk_comp_implnode(XtkCompRt const *rt, XtkCtrl control);
 
 #endif

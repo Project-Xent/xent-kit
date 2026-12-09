@@ -112,6 +112,12 @@ typedef struct XtkEventPayload {
 			uint32_t code;
 			uint32_t mods;
 		} key;
+
+		struct {
+			XtkSelRange const *data;
+			uint32_t           count;
+			int32_t            lead;
+		} ranges;
 	} u;
 } XtkEventPayload;
 

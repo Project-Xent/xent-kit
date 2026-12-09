@@ -297,7 +297,7 @@ static int run_workload(Workload workload, int nitem, int depth) {
 		return 1;
 	}
 
-	xtk_alloc_test_reset();
+	xtk_alloc_reset();
 	fixture.host.counts  = (BenchCounts) {0};
 	fixture.model.built  = 0u;
 	BenchMetrics metrics = {0};
@@ -311,7 +311,7 @@ static int run_workload(Workload workload, int nitem, int depth) {
 		metrics_add(&metrics, &frame);
 	}
 	uint64_t      elapsed        = clock_ns() - begin;
-	XtkAllocStats allocations    = xtk_alloc_test_stats();
+	XtkAllocStats allocations    = xtk_alloc_stats();
 	size_t        plan_capacity  = fixture.runtime->plan_scratch->capacity;
 	size_t        match_capacity = fixture.runtime->scratch->capacity;
 

@@ -38,7 +38,7 @@ bool xtk_plan_prepare(XtkReconcileTxn *txn, XtkEl const *next) {
 	  = ( XtkNode ** ) xtk_scratch_reserve(txn->plans, old_nodes * sizeof(XtkNode *), _Alignof(XtkNode *));
 	if (!txn->retire_nodes) return false;
 	txn->retire_cap = ( int ) old_nodes;
-	return xtk_identity_alloc_regions(txn->scratch, ( uint32_t ) nodes, &txn->seen_regions, &txn->seen_region_cap);
+	return xtk_identity_allocregions(txn->scratch, ( uint32_t ) nodes, &txn->seen_regions, &txn->seen_region_cap);
 }
 
 static XtkNode *node_fresh(XtkCtrlId type) {
@@ -58,9 +58,9 @@ void xtk_plan_free(XtkPlanRec *plan) {
 	if (!plan) return;
 	for (int i = 0; i < plan->child_count; i++) xtk_plan_free(plan->children [i].plan);
 	xtk_alloc_free(plan->next_binding);
-	xtk_prop_state_destroy(plan->next_props);
+	xtk_propstate_destroy(plan->next_props);
 	if (plan->patch_slots) {
-		xtk_prop_slots_release(plan->patch_slots, plan->patch_count);
+		xtk_prop_slotsrelease(plan->patch_slots, plan->patch_count);
 		plan->patch_slots = NULL;
 	}
 	if (plan->next_key.kind == XTK_KEY_STRING) xtk_alloc_free(( void * ) plan->next_key.value.string);
@@ -81,11 +81,11 @@ static bool plan_key(XtkPlanRec *plan, XtkNode const *committed, XtkEl const *el
 	return true;
 }
 
-void xtk_plan_abort_fresh(XtkPlanRec *plan) {
+void xtk_plan_abortfresh(XtkPlanRec *plan) {
 	if (!plan) return;
-	for (int i = 0; i < plan->child_count; i++) xtk_plan_abort_fresh(plan->children [i].plan);
+	for (int i = 0; i < plan->child_count; i++) xtk_plan_abortfresh(plan->children [i].plan);
 	if (plan->patch_slots) {
-		xtk_prop_slots_release(plan->patch_slots, plan->patch_count);
+		xtk_prop_slotsrelease(plan->patch_slots, plan->patch_count);
 		plan->patch_slots = NULL;
 	}
 	if (plan->is_create && plan->fresh) {
@@ -130,7 +130,7 @@ static void staged_init(XtkPlanRec *plan) {
 
 static int positional_prefix(XtkNode const *node, XtkEl const *el, int shared, XtkStagedChild *children) {
 	int prefix = 0;
-	while (prefix < shared && xtk_plan_same_type(node->children [prefix], xtk_el_child(el, prefix))) {
+	while (prefix < shared && xtk_plan_sametype(node->children [prefix], xtk_el_child(el, prefix))) {
 		children [prefix].old_index = prefix;
 		prefix++;
 	}
@@ -141,7 +141,7 @@ static int positional_suffix(XtkNode const *node, XtkEl const *el, int shared, i
 	int suffix = 0;
 	while (prefix + suffix < shared) {
 		int index = shared - 1 - suffix;
-		if (!xtk_plan_same_type(node->children [index], xtk_el_child(el, index))) break;
+		if (!xtk_plan_sametype(node->children [index], xtk_el_child(el, index))) break;
 		children [index].old_index = index;
 		suffix++;
 	}
@@ -150,7 +150,7 @@ static int positional_suffix(XtkNode const *node, XtkEl const *el, int shared, i
 
 static bool positional_middle(XtkReconcileTxn *txn, XtkPlanRec *plan, int first, int end) {
 	for (int i = first; i < end; i++) {
-		if (xtk_plan_same_type(plan->committed->children [i], xtk_el_child(plan->el, i))) {
+		if (xtk_plan_sametype(plan->committed->children [i], xtk_el_child(plan->el, i))) {
 			plan->children [i].old_index = i;
 			continue;
 		}
@@ -180,7 +180,7 @@ static void keyed_copy_matches(XtkPlanRec *plan, int const *old, bool const *mov
 static bool match_keyed(XtkReconcileTxn *txn, XtkPlanRec *plan) {
 	size_t        mark = xtk_scratch_mark(txn->scratch);
 	XtkKeyedMatch match;
-	bool          ok = xtk_plan_match_keyed(plan->committed, plan->el, txn->scratch, &match);
+	bool          ok = xtk_plan_matchkeyed(plan->committed, plan->el, txn->scratch, &match);
 	for (int i = 0; ok && i < match.retire_count; i++) ok = retire_child(txn, plan->committed, match.retire [i]);
 	if (ok) keyed_copy_matches(plan, match.old, match.move);
 	xtk_scratch_rewind(txn->scratch, mark);
@@ -223,7 +223,7 @@ static unsigned child_slot(bool nav, XtkEl const *child) {
 
 static bool changed_child_slot(XtkNode const *old, unsigned slot) {
 	if (!old || old->type_id != XTK_CTRL_NAVSLOT || !old->props) return false;
-	XtkPropSlot const *prop = xtk_prop_state_find(old->props, XTK_PROP_NAV_SLOT);
+	XtkPropSlot const *prop = xtk_propstate_find(old->props, XTK_PROP_NAV_SLOT);
 	return prop ? prop->value.u.u32 != slot : slot != XTK_NAV_SLOT_CONTENT;
 }
 
@@ -287,7 +287,7 @@ static bool plan_diff_children(XtkReconcileTxn *txn, XtkPlanRec *plan, uint32_t 
 	XtkNode         *node  = plan->committed;
 	int              new_n = XTK_EL_DATA(el)->child_count;
 	XtkIdentityError iderr
-	  = xtk_identity_check_siblings(&txn->rt->scene, el, txn->scratch, depth, txn->walk_path, &txn->identity);
+	  = xtk_identity_checksiblings(&txn->rt->scene, el, txn->scratch, depth, txn->walk_path, &txn->identity);
 	if (iderr != XTK_IDENTITY_OK) {
 		txn->identity_failed = true;
 		return false;
@@ -308,11 +308,11 @@ static bool record_sub_tokens(XtkReconcileTxn *txn, XtkPlanRec *plan, uint32_t s
 	plan->sub_token_count = n;
 	for (int i = 0; i < n; i++) plan->sub_tokens [i] = sub_before + ( uint32_t ) i;
 	XtkNode *target = plan->is_create ? plan->fresh : plan->committed;
-	return xtk_node_reserve_subs(target, n);
+	return xtk_node_reservesubs(target, n);
 }
 
 static bool plan_binding_alloc(XtkReconcileTxn *txn, XtkPlanRec *plan, XtkEl const *el, XtkBinding const *prev) {
-	if (!xtk_el_needs_binding(el)) return true;
+	if (!xtk_el_needsbinding(el)) return true;
 	plan->next_binding = ( XtkBinding * ) xtk_alloc_zero(1, sizeof(*plan->next_binding));
 	if (!plan->next_binding) return false;
 	plan->next_binding->rt = txn->rt;
@@ -354,11 +354,11 @@ static bool plan_binding_sync(XtkReconcileTxn *txn, XtkPlanRec *plan, XtkEl cons
 }
 
 static bool plan_binding(XtkReconcileTxn *txn, XtkPlanRec *plan, XtkNode *committed, XtkEl const *el) {
-	if (committed->binding && xtk_binding_msgs_equal(committed->binding, el)) return true;
-	bool next_has_binding = xtk_el_needs_binding(el);
+	if (committed->binding && xtk_binding_msgsequal(committed->binding, el)) return true;
+	bool next_has_binding = xtk_el_needsbinding(el);
 	if (!committed->binding && !next_has_binding) return true;
 	plan->binding_changed = true;
-	if (committed->binding && !xtk_encode_unsubscribe_all(txn->batch, committed)) return false;
+	if (committed->binding && !xtk_encode_unsubscribeall(txn->batch, committed)) return false;
 	return plan_binding_sync(txn, plan, el, committed->binding);
 }
 
@@ -396,11 +396,11 @@ static bool plan_reuse(
 	plan->ref = xtk_ref_existing(( XtkCtrl ) committed->node);
 	bool    changed;
 	XtkEcho echo = node_echo(committed);
-	if (!xtk_prop_state_diff(txn->batch, plan->ref, committed->props, props, skip_model, &echo, &changed)) return false;
+	if (!xtk_propstate_diff(txn->batch, plan->ref, committed->props, props, skip_model, &echo, &changed)) return false;
 	if (changed) {
 		XtkArena *arena = ensure_patch_arena(txn->rt);
 		if (!arena) return false;
-		if (!xtk_prop_state_prepare(
+		if (!xtk_propstate_prepare(
 			  committed->props, props, next_ver, skip_model, arena, &plan->next_props, &plan->patch_slots,
 			  &plan->patch_count
 			))
@@ -410,7 +410,7 @@ static bool plan_reuse(
 	return plan_binding(txn, plan, committed, el);
 }
 
-static bool plan_region_ref(XtkPlanRec *plan, XtkElementData const *data, XtkNode *committed) {
+static bool plan_region_ref(XtkPlanRec *plan, XtkElState const *data, XtkNode *committed) {
 	if (!(data->region_flags & XTK_REGION_REF)) return false;
 	if (!committed || committed->region_id != data->region_id || committed->region_revision != data->region_revision)
 		return false;
@@ -419,7 +419,7 @@ static bool plan_region_ref(XtkPlanRec *plan, XtkElementData const *data, XtkNod
 	return true;
 }
 
-static bool region_meta_changed(XtkNode const *committed, XtkElementData const *data) {
+static bool region_meta_changed(XtkNode const *committed, XtkElState const *data) {
 	if (!committed) return true;
 	uint32_t next_flags = data->region_flags & ~XTK_REGION_REF;
 	return committed->region_id != data->region_id
@@ -430,7 +430,7 @@ static bool region_meta_changed(XtkNode const *committed, XtkElementData const *
 }
 
 static bool model_ver_same(XtkModelVer a, XtkModelVer b) {
-	return xtk_model_ver_valid(a) && a.ptr == b.ptr && a.revision == b.revision;
+	return xtk_model_vervalid(a) && a.ptr == b.ptr && a.revision == b.revision;
 }
 
 static bool node_reusable(XtkRt const *rt, XtkNode const *committed, XtkEl const *el) {
@@ -443,18 +443,18 @@ static bool plan_content(
   uint32_t depth
 ) {
 	bool         reuse      = node_reusable(txn->rt, committed, el);
-	XtkModelVer  next_ver   = xtk_el_model_ver(el);
+	XtkModelVer  next_ver   = xtk_el_modelver(el);
 	bool         skip_model = reuse && committed->props && model_ver_same(committed->props->model_ver, next_ver);
 	XtkPropPatch props_items [XTK_PROP_STANDARD_COUNT + 1u];
 	XtkPropView  props;
-	if (!xtk_prop_view_build(el, props_items, XTK_PROP_STANDARD_COUNT + 1u, skip_model, &props)) return false;
+	if (!xtk_prop_viewbuild(el, props_items, XTK_PROP_STANDARD_COUNT + 1u, skip_model, &props)) return false;
 	bool ok = plan_key(plan, committed, el);
 	if (ok && reuse) ok = plan_reuse(txn, plan, el, committed, props, next_ver, skip_model);
 	if (ok && !reuse) {
-		plan->next_props = xtk_prop_state_copy(props, next_ver);
+		plan->next_props = xtk_propstate_copy(props, next_ver);
 		ok               = plan->next_props && plan_create(txn, plan, parent_ref, el, committed, before);
 	}
-	xtk_prop_view_destroy(&props);
+	xtk_prop_viewdestroy(&props);
 	if (!ok) return false;
 	if (plan->is_create
 	    || plan->next_props
@@ -470,7 +470,7 @@ static bool plan_node(
   XtkReconcileTxn *txn, XtkPlanRec *parent, XtkNodeRef parent_ref, XtkEl const *el, XtkNode *committed,
   XtkNodeRef before, uint32_t depth, XtkPlanRec **out
 ) {
-	XtkIdentityError iderr = xtk_identity_check_node(
+	XtkIdentityError iderr = xtk_identity_checknode(
 	  &txn->rt->scene, el, depth, txn->walk_path, txn->seen_regions, txn->seen_region_cap, &txn->identity
 	);
 	if (iderr != XTK_IDENTITY_OK) {
@@ -481,12 +481,12 @@ static bool plan_node(
 	XtkPlanRec *plan = ( XtkPlanRec * ) xtk_scratch_reserve(txn->plans, sizeof(*plan), _Alignof(XtkPlanRec));
 	if (!plan) return false;
 	memset(plan, 0, sizeof(*plan));
-	plan->el             = el;
-	plan->committed      = committed;
-	plan->parent         = parent;
-	plan->local          = XTK_LOCAL_INVALID;
-	*out                 = plan;
-	XtkElementData *data = XTK_EL_DATA(el);
+	plan->el         = el;
+	plan->committed  = committed;
+	plan->parent     = parent;
+	plan->local      = XTK_LOCAL_INVALID;
+	*out             = plan;
+	XtkElState *data = XTK_EL_DATA(el);
 	if (data->region_flags & XTK_REGION_REF) {
 		bool skipped = plan_region_ref(plan, data, committed);
 		if (skipped) txn->metrics->nodes_skipped++;

@@ -96,17 +96,15 @@ bool xtk_normalize_tree(XtkRt *rt, XtkEl *next, XtkNode *committed);
 
 bool xtk_plan_prepare(XtkReconcileTxn *txn, XtkEl const *next);
 void xtk_plan_free(XtkPlanRec *plan);
-void xtk_plan_abort_fresh(XtkPlanRec *plan);
+void xtk_plan_abortfresh(XtkPlanRec *plan);
 bool xtk_plan_root(XtkReconcileTxn *txn, XtkEl *next, XtkPlanRec **root);
 bool xtk_plan_subtree(
   XtkReconcileTxn *txn, XtkEl *next, XtkNode *committed, XtkNodeRef parent_ref, XtkNodeRef before, XtkPlanRec **root
 );
 
 bool xtk_node_reserve(XtkNode *n, int count);
-bool xtk_node_reserve_subs(XtkNode *n, int sub_token_count);
-void xtk_publication_verify_result(
-  XtkPlanRec const *plan, XtkBatchResult const *result, uint32_t locals, uint32_t subs
-);
+bool xtk_node_reservesubs(XtkNode *n, int sub_token_count);
+void xtk_publication_verifyresult(XtkPlanRec const *plan, XtkBatchResult const *result, uint32_t locals, uint32_t subs);
 XtkNode *xtk_publication_resolve(XtkRt *rt, XtkPlanRec *plan, XtkBatchResult const *result);
 void     xtk_publication_retire(XtkRt *rt, XtkReconcileTxn *txn);
 

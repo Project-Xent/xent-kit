@@ -41,51 +41,45 @@ bool xtk_menubar_setmb(XtkScene *scene, XtkCtrl control, float value, XtkChangeS
 }
 
 bool xtk_menubar_settip(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_TOOLTIP, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_TOOLTIP, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_menubar_setaname(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_NAME, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_NAME, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_menubar_setaid(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ID, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ID, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_menubar_setahelp(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_HELP, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_HELP, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_menubar_setadesc(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(
-	  scene, control, XTK_PROP_A11Y_DESCRIPTION, data, xtk_controls_text_len(data, len), change
-	);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_DESCRIPTION, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_menubar_setastatus(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(
-	  scene, control, XTK_PROP_A11Y_ITEM_STATUS, data, xtk_controls_text_len(data, len), change
-	);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ITEM_STATUS, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_menubar_setaitem(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ITEM_TYPE, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ITEM_TYPE, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_menubar_setactype(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
 	return xtk_ctrl_setstring(
-	  scene, control, XTK_PROP_A11Y_CONTROL_TYPE, data, xtk_controls_text_len(data, len), change
+	  scene, control, XTK_PROP_A11Y_CONTROL_TYPE, data, xtk_controls_textlen(data, len), change
 	);
 }
 
 bool xtk_menubar_setaaccel(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(
-	  scene, control, XTK_PROP_A11Y_ACCELERATOR, data, xtk_controls_text_len(data, len), change
-	);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ACCELERATOR, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_menubar_setakey(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ACCESS_KEY, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_ACCESS_KEY, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_menubar_setalandmark(XtkScene *scene, XtkCtrl control, XtkLandmark value, XtkChangeStamp change) {
@@ -94,7 +88,7 @@ bool xtk_menubar_setalandmark(XtkScene *scene, XtkCtrl control, XtkLandmark valu
 
 bool xtk_menubar_setalandname(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
 	return xtk_ctrl_setstring(
-	  scene, control, XTK_PROP_A11Y_LANDMARK_NAME, data, xtk_controls_text_len(data, len), change
+	  scene, control, XTK_PROP_A11Y_LANDMARK_NAME, data, xtk_controls_textlen(data, len), change
 	);
 }
 
@@ -143,33 +137,33 @@ bool xtk_menubar_setaculture(XtkScene *scene, XtkCtrl control, int32_t value, Xt
 }
 
 bool xtk_menubar_setalabel(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_LABELED_BY, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_LABELED_BY, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_menubar_setadescribed(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 ) {
 	return xtk_ctrl_setstring(
-	  scene, control, XTK_PROP_A11Y_DESCRIBED_BY, data, xtk_controls_text_len(data, len), change
+	  scene, control, XTK_PROP_A11Y_DESCRIBED_BY, data, xtk_controls_textlen(data, len), change
 	);
 }
 
 bool xtk_menubar_setaflowsto(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_FLOWS_TO, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_FLOWS_TO, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_menubar_setaflowsfrom(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 ) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_FLOWS_FROM, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_FLOWS_FROM, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_menubar_setacontrols(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_CONTROLLED, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_A11Y_CONTROLLED, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_menubar_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
-	return xtk_ctrl_setstring(scene, control, XTK_PROP_LANG, data, xtk_controls_text_len(data, len), change);
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_LANG, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_menubar_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {

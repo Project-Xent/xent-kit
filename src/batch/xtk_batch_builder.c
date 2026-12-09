@@ -6,11 +6,48 @@
 
 #include <string.h>
 
+#ifdef _WIN32
+  #ifndef WIN32_LEAN_AND_MEAN
+	#define WIN32_LEAN_AND_MEAN
+  #endif
+  #include <windows.h>
+
+static INIT_ONCE     tls_once = INIT_ONCE_STATIC_INIT;
+static DWORD         tls_slot = TLS_OUT_OF_INDEXES;
+
+static BOOL CALLBACK init_tls_slot(PINIT_ONCE once, PVOID param, PVOID *ctx) {
+	( void ) once;
+	( void ) param;
+	( void ) ctx;
+	tls_slot = TlsAlloc();
+	return TRUE;
+}
+
+static DWORD capture_slot(void) {
+	InitOnceExecuteOnce(&tls_once, init_tls_slot, NULL, NULL);
+	return tls_slot;
+}
+
+static XtkBatch *capture_get(void) {
+	DWORD slot = capture_slot();
+	return slot != TLS_OUT_OF_INDEXES ? ( XtkBatch * ) TlsGetValue(slot) : NULL;
+}
+
+static void capture_set(XtkBatch *batch) {
+	DWORD slot = capture_slot();
+	if (slot != TLS_OUT_OF_INDEXES) TlsSetValue(slot, batch);
+}
+#else
 static _Thread_local XtkBatch *capture_batch;
 
-static bool                    batch_reserve(XtkBatch *batch) {
+static XtkBatch               *capture_get(void) { return capture_batch; }
+
+static void                    capture_set(XtkBatch *batch) { capture_batch = batch; }
+#endif
+
+static bool batch_reserve(XtkBatch *batch) {
 	if (batch->count < batch->capacity) return true;
-	if (batch == capture_batch) return false;
+	if (batch == capture_get()) return false;
 	uint32_t new_cap = batch->capacity ? batch->capacity * 2u : 16u;
 	if (new_cap <= batch->capacity) return false;
 	XtkBatchOp *n = ( XtkBatchOp * ) xtk_alloc_resize(batch->ops, sizeof(*n) * ( size_t ) new_cap);
@@ -120,17 +157,17 @@ void xtk_batch_reset(XtkBatch *batch, uint64_t revision) {
 	batch->sealed     = false;
 }
 
-bool xtk_batch_capture_begin(XtkBatch *batch, XtkBatchOp *ops, uint32_t capacity) {
-	if (!batch || !ops || !capacity || capture_batch) return false;
+bool xtk_batch_capturebegin(XtkBatch *batch, XtkBatchOp *ops, uint32_t capacity) {
+	if (!batch || !ops || !capacity || capture_get()) return false;
 	memset(batch, 0, sizeof(*batch));
 	batch->ops      = ops;
 	batch->capacity = capacity;
-	capture_batch   = batch;
+	capture_set(batch);
 	return true;
 }
 
-void xtk_batch_capture_end(XtkBatch *batch) {
-	if (capture_batch == batch) capture_batch = NULL;
+void xtk_batch_captureend(XtkBatch *batch) {
+	if (capture_get() == batch) capture_set(NULL);
 }
 
 void xtk_batch_free(XtkBatch *batch) {
@@ -175,7 +212,7 @@ XtkLocalId xtk_batch_create(
   XtkBatch *batch, XtkCtrlId type, XtkNodeRef parent, XtkNodeRef before, XtkPropPatch const *props, uint32_t prop_count
 ) {
 	if (!batch || type == XTK_CTRL_ID_INVALID) return XTK_LOCAL_INVALID;
-	if (!xtk_batch_props_ok(props, prop_count)) return XTK_LOCAL_INVALID;
+	if (!xtk_batch_propsok(props, prop_count)) return XTK_LOCAL_INVALID;
 	XtkBatchOp *op = batch_push(batch, XTK_BATCH_OP_CREATE);
 	if (!op) return XTK_LOCAL_INVALID;
 	XtkPropPatch *owned = NULL;
@@ -201,17 +238,17 @@ bool xtk_batch_drop(XtkBatch *batch, XtkNodeRef target) {
 }
 
 static bool set_prop_value(XtkBatch *batch, XtkBatchOp *op, XtkValue const *value) {
-	if (batch == capture_batch && value->kind != XTK_VALUE_BYTES) {
+	if (batch == capture_get() && value->kind != XTK_VALUE_BYTES) {
 		op->u.set_prop.patch.value = *value;
 		return true;
 	}
 	return value_copy(&op->u.set_prop.patch.value, value);
 }
 
-bool xtk_batch_replace_prop(XtkBatch *batch, uint32_t op_index, XtkValue const *value, XtkChangeStamp change) {
+bool xtk_batch_replaceprop(XtkBatch *batch, uint32_t op_index, XtkValue const *value, XtkChangeStamp change) {
 	if (!batch || batch->sealed || op_index >= batch->count) return false;
 	XtkBatchOp *op = &batch->ops [op_index];
-	if (op->kind != XTK_BATCH_OP_SET_PROP || !xtk_batch_value_ok(value) || !xtk_changestamp_valid(change)) return false;
+	if (op->kind != XTK_BATCH_OP_SET_PROP || !xtk_batch_valueok(value) || !xtk_changestamp_valid(change)) return false;
 	XtkValue copy;
 	if (!value_copy(&copy, value)) return false;
 	value_free(&op->u.set_prop.patch.value);
@@ -221,7 +258,7 @@ bool xtk_batch_replace_prop(XtkBatch *batch, uint32_t op_index, XtkValue const *
 }
 
 bool xtk_batch_set(XtkBatch *batch, XtkNodeRef target, XtkPropertyId id, XtkValue value, XtkChangeStamp change) {
-	if (id == XTK_PROP_ID_INVALID || !xtk_batch_value_ok(&value) || !xtk_changestamp_valid(change)) return false;
+	if (id == XTK_PROP_ID_INVALID || !xtk_batch_valueok(&value) || !xtk_changestamp_valid(change)) return false;
 	XtkBatchOp *op = batch_push(batch, XTK_BATCH_OP_SET_PROP);
 	if (!op) return false;
 	op->u.set_prop.target       = target;
@@ -263,7 +300,7 @@ bool xtk_batch_reparent(XtkBatch *batch, XtkNodeRef child, XtkNodeRef new_parent
 
 XtkSubRef
 xtk_batch_on(XtkBatch *batch, XtkNodeRef target, XtkEventId event, uint32_t phases, XtkEventFn fn, void *arg) {
-	if (!fn || event == XTK_EVENT_ID_INVALID || !xtk_batch_phases_ok(event, phases)) return XTK_SUB_TOKEN_INVALID;
+	if (!fn || event == XTK_EVENT_ID_INVALID || !xtk_batch_phasesok(event, phases)) return XTK_SUB_TOKEN_INVALID;
 	XtkBatchOp *op = batch_push(batch, XTK_BATCH_OP_SUBSCRIBE);
 	if (!op) return XTK_SUB_TOKEN_INVALID;
 	XtkSubRef token        = batch->next_sub++;

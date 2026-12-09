@@ -58,10 +58,10 @@ struct XtkCompHost {
 	uint32_t               provider_count;
 };
 
-void               xtk_comp_free_instance(XtkCompInst *instance);
-XtkCompInst       *xtk_comp_find_instance(XtkCompRt *rt, XtkCtrl control);
-XtkCompInst const *xtk_comp_findinst_const(XtkCompRt const *rt, XtkCtrl control);
+void               xtk_comp_freeinstance(XtkCompInst *instance);
+XtkCompInst       *xtk_comp_findinstance(XtkCompRt *rt, XtkCtrl control);
+XtkCompInst const *xtk_comp_findinstconst(XtkCompRt const *rt, XtkCtrl control);
 XtkCompHost
-xtk_comp_make_host(XtkCompRt *rt, XtkHost *host, XentCtx *ctx, XtkCtrl control, XtkCtrl content, XtkCtrl impl);
+xtk_comp_makehost(XtkCompRt *rt, XtkHost *host, XentCtx *ctx, XtkCtrl control, XtkCtrl content, XtkCtrl impl);
 
 #endif

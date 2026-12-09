@@ -153,6 +153,17 @@ typedef struct XtkStackDesc {
 	XentDirection   flow;
 } XtkStackDesc;
 
+typedef struct XtkScrollPos {
+	float x;
+	float y;
+	float max_x;
+	float max_y;
+} XtkScrollPos;
+
+static XtkScrollPos inline xtk_msg_scrollpos(XtkMsg msg) {
+	return msg.ptr ? *( XtkScrollPos const * ) msg.ptr : ( XtkScrollPos ) {0};
+}
+
 typedef struct XtkScrollDesc {
 	float  x;
 	float  y;
@@ -378,6 +389,13 @@ typedef struct XtkListDesc {
 	char const *const *names;
 	int                nname;
 	XtkModelVer        version;
+	XtkSelRange const *sel_ranges;
+	int                nsel_range;
+	XtkMsg             select_ranges;
+	float              contentw;
+	float              scroll_x;
+	float              scroll_y;
+	XtkMsg             scroll;
 } XtkListDesc;
 
 typedef struct XtkListRow {
@@ -416,6 +434,13 @@ typedef struct XtkItemsViewDesc {
 	bool               item_invoked_enabled;
 	XtkMsg             select;
 	XtkMsg             invoke;
+	XtkSelRange const *sel_ranges;
+	int                nsel_range;
+	XtkMsg             select_ranges;
+	float              contentw;
+	float              scroll_x;
+	float              scroll_y;
+	XtkMsg             scroll;
 } XtkItemsViewDesc;
 
 int xtk_list_autocolumns(float cross, float itemw, int explicit_columns);
@@ -849,6 +874,60 @@ typedef struct XtkConnectedDesc {
 	double           duration;
 } XtkConnectedDesc;
 
+typedef struct XtkCanvasDesc {
+	XentDl const  *dl;
+	uint8_t const *bytes;
+	uint32_t       len;
+	XtkModelVer    version;
+} XtkCanvasDesc;
+
+typedef struct XtkShapeStyle {
+	XtkColor              fill;
+	XtkColor              stroke;
+	XentLinearGrad const *fill_grad;
+	XentLinearGrad const *stroke_grad;
+	float                 stroke_width;
+	float                 stroke_miter_limit;
+	XtkLineCap            start_cap;
+	XtkLineCap            end_cap;
+	XtkLineCap            dash_cap;
+	XtkLineJoin           line_join;
+	float                 dash_offset;
+	float const          *dashes;
+	uint32_t              ndash;
+	XtkStretch            stretch;
+	bool                  stretch_none;
+} XtkShapeStyle;
+
+typedef struct XtkRectDesc {
+	XtkShapeStyle style;
+	float         rx;
+	float         ry;
+} XtkRectDesc;
+
+typedef struct XtkEllipseDesc {
+	XtkShapeStyle style;
+} XtkEllipseDesc;
+
+typedef struct XtkLineDesc {
+	XtkShapeStyle style;
+	float         x1;
+	float         y1;
+	float         x2;
+	float         y2;
+} XtkLineDesc;
+
+typedef struct XtkPolyDesc {
+	XtkShapeStyle    style;
+	XentPoint const *points;
+	uint32_t         npoint;
+	XtkFillRule      fill_rule;
+} XtkPolyDesc;
+
+typedef struct XtkPathDesc {
+	XtkShapeStyle style;
+} XtkPathDesc;
+
 XENT_NODISCARD XtkUi *xtk_ui_create(void);
 
 void                  xtk_ui_destroy(XtkUi *ui);
@@ -923,7 +1002,7 @@ XtkEl                *xtk_scroll(XtkUi *ui, XtkScrollDesc desc, XtkEl *children 
 XtkEl                *xtk_expander(XtkUi *ui, char const *header, XtkExpanderDesc desc, XtkEl *children []);
 XtkEl                *xtk_nav(XtkUi *ui, XtkNavDesc desc, XtkEl *children []);
 XtkEl                *xtk_nav_slot(XtkUi *ui, XtkNavSlot slot, XtkEl *child);
-XtkEl                *xtk_nav_header_template(XtkUi *ui, void const *header, XtkNavHeaderTemplate render);
+XtkEl                *xtk_nav_headertemplate(XtkUi *ui, void const *header, XtkNavHeaderTemplate render);
 XtkEl                *xtk_tabs(XtkUi *ui, XtkTabViewDesc desc, XtkEl *children []);
 XtkEl                *xtk_flip(XtkUi *ui, XtkFlipDesc desc, XtkEl *children []);
 XtkEl                *xtk_dialog(XtkUi *ui, char const *title, XtkDialogDesc desc, XtkEl *children []);
@@ -934,10 +1013,20 @@ XtkEl                *xtk_titlebar_slots(
   XtkUi *ui, char const *title, XtkTitleBarDesc desc, XtkEl *left_header, XtkEl *content, XtkEl *right_header
 );
 XtkEl                 *xtk_commandbar(XtkUi *ui, XtkCommandBarDesc desc, XtkEl *children []);
+XtkEl                 *xtk_canvas(XtkUi *ui, XtkCanvasDesc desc, XtkEl *children []);
+XtkEl                 *xtk_rectangle(XtkUi *ui, XtkRectDesc desc);
+XtkEl                 *xtk_ellipse(XtkUi *ui, XtkEllipseDesc desc);
+XtkEl                 *xtk_line(XtkUi *ui, XtkLineDesc desc);
+XtkEl                 *xtk_polyline(XtkUi *ui, XtkPolyDesc desc);
+XtkEl                 *xtk_polygon(XtkUi *ui, XtkPolyDesc desc);
+XtkEl                 *xtk_path(XtkUi *ui, char const *data, XtkPathDesc desc);
 XtkEl                 *xtk_refresh(XtkUi *ui, XtkRefreshDesc desc, XtkEl *children []);
 XtkEl                 *xtk_colheader(XtkUi *ui, XtkEl *children []);
+XtkEl                 *xtk_colheader_scroll(XtkEl *colheader, float x, XtkMsg scroll);
+XtkEl                 *xtk_menufly(XtkUi *ui, XtkMenuItemDesc const *items, int count);
+XtkEl                 *xtk_context_menu(XtkUi *ui, XtkEl *target, XtkMenuItemDesc const *items, int count);
 XtkEl                 *xtk_frame(XtkUi *ui, XtkFrameDesc desc, XtkEl *child);
-XtkNavTransitionKind   xtk_nav_recommended_transition(int prev_index, int next_index, XtkNavPaneMode mode);
+XtkNavTransitionKind   xtk_nav_transition(int prev_index, int next_index, XtkNavPaneMode mode);
 
 XENT_NODISCARD XtkEl **xtk_children_alloc(XtkUi *ui, int capacity);
 

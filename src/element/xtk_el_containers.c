@@ -1,5 +1,6 @@
 #include "xtk_internal.h"
 
+#include <math.h>
 #include <string.h>
 
 static XtkEl *stack(XtkUi *ui, XtkCtrlType type, bool row, XtkStackDesc desc, XtkEl *children []) {
@@ -55,6 +56,12 @@ XtkEl *xtk_colheader(XtkUi *ui, XtkEl *children []) {
 	return el;
 }
 
+XtkEl *xtk_colheader_scroll(XtkEl *colheader, float x, XtkMsg scroll) {
+	if (!colheader) return NULL;
+	XtkScrollDesc desc = {.x = x, .y = NAN, .scroll = scroll};
+	return XTK_EL_STORE(colheader, desc) ? colheader : NULL;
+}
+
 XtkEl *xtk_colitem(XtkUi *ui, char const *label, XtkColItemDesc desc) {
 	XtkEl *el = xtk_el_new(ui, XTK_CTRL_COLITEM, label);
 	if (!el) return NULL;
@@ -103,7 +110,7 @@ static bool nav_dup_items(XtkUi *ui, XtkNavDesc *desc) {
 		desc->nitem = 0;
 		return true;
 	}
-	if (xtk_model_ver_valid(desc->version)) return true;
+	if (xtk_model_vervalid(desc->version)) return true;
 	XtkNavItemDesc *items
 	  = ( XtkNavItemDesc * ) xtk_arena_alloc(xtk_ui_arena(ui), sizeof(XtkNavItemDesc) * ( size_t ) desc->nitem);
 	if (!items) return false;
@@ -134,7 +141,7 @@ XtkEl *xtk_nav_slot(XtkUi *ui, XtkNavSlot slot, XtkEl *child) {
 	return el;
 }
 
-XtkEl *xtk_nav_header_template(XtkUi *ui, void const *header, XtkNavHeaderTemplate render) {
+XtkEl *xtk_nav_headertemplate(XtkUi *ui, void const *header, XtkNavHeaderTemplate render) {
 	if (!header || !render) return NULL;
 	XtkEl *content = render(ui, header);
 	return content ? xtk_nav_slot(ui, XTK_NAV_SLOT_PAGE_HEADER, content) : NULL;
@@ -156,7 +163,7 @@ XtkEl *xtk_frame(XtkUi *ui, XtkFrameDesc desc, XtkEl *child) {
 	return el;
 }
 
-XtkNavTransitionKind xtk_nav_recommended_transition(int prev_index, int next_index, XtkNavPaneMode mode) {
+XtkNavTransitionKind xtk_nav_transition(int prev_index, int next_index, XtkNavPaneMode mode) {
 	if (mode != XTK_NAV_PANE_TOP || prev_index < 0 || next_index < 0 || prev_index == next_index)
 		return XTK_NAV_TRANSITION_ENTRANCE;
 	return next_index > prev_index ? XTK_NAV_TRANSITION_SLIDE_RIGHT : XTK_NAV_TRANSITION_SLIDE_LEFT;

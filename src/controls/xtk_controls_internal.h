@@ -20,7 +20,7 @@ typedef struct XtkCtrlPack {
 	uint8_t             has_a11y;
 } XtkCtrlPack;
 
-uint32_t xtk_controls_text_len(char const *text, uint32_t len);
+uint32_t xtk_controls_textlen(char const *text, uint32_t len);
 XtkLocalId
 xtk_controls_create(XtkTxn *txn, XtkCtrlId type, XtkNodeRef parent, void const *props, XtkCtrlPack const *pack);
 
@@ -68,6 +68,7 @@ extern XtkCtrlPack const xtk_pack_datepicker;
 extern XtkCtrlPack const xtk_pack_timepicker;
 extern XtkCtrlPack const xtk_pack_calendar;
 extern XtkCtrlPack const xtk_pack_colorpicker;
+extern XtkCtrlPack const xtk_pack_colheader;
 extern XtkCtrlPack const xtk_pack_column;
 extern XtkCtrlPack const xtk_pack_commandbar;
 extern XtkCtrlPack const xtk_pack_appbarbutton;
@@ -76,5 +77,10 @@ extern XtkCtrlPack const xtk_pack_appbarsep;
 extern XtkCtrlPack const xtk_pack_navslot;
 extern XtkCtrlPack const xtk_pack_frame;
 extern XtkCtrlPack const xtk_pack_fonticon;
+extern XtkCtrlPack const xtk_pack_rectangle;
+extern XtkCtrlPack const xtk_pack_shape;
+extern XtkCtrlPack const xtk_pack_line;
+extern XtkCtrlPack const xtk_pack_poly;
+extern XtkCtrlPack const xtk_pack_path;
 
 #endif

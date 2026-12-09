@@ -414,7 +414,68 @@ static_assert(sizeof(XtkDialogButton) == 4, "XtkDialogButton crosses the ABI as 
 static_assert(sizeof(XtkElementLabel) == 4, "XtkElementLabel crosses the ABI as int32");
 static_assert(sizeof(XtkOverflowButton) == 4, "XtkOverflowButton crosses the ABI as int32");
 static_assert(sizeof(XtkTeachingTipCloseReason) == 4, "XtkTeachingTipCloseReason crosses the ABI as int32");
+
+typedef enum XtkStretch
+{
+	XTK_STRETCH_NONE = 0,
+	XTK_STRETCH_FILL,
+	XTK_STRETCH_UNIFORM,
+	XTK_STRETCH_UNIFORM_TO_FILL,
+} XtkStretch;
+
+typedef enum XtkFillRule
+{
+	XTK_FILL_EVENODD = 0,
+	XTK_FILL_NONZERO,
+} XtkFillRule;
+
+typedef enum XtkLineCap
+{
+	XTK_CAP_FLAT = 0,
+	XTK_CAP_ROUND,
+	XTK_CAP_SQUARE,
+	XTK_CAP_TRIANGLE,
+} XtkLineCap;
+
+typedef enum XtkLineJoin
+{
+	XTK_JOIN_MITER = 0,
+	XTK_JOIN_BEVEL,
+	XTK_JOIN_ROUND,
+} XtkLineJoin;
+
+typedef struct XtkSelRange {
+	int32_t first;
+	int32_t last;
+} XtkSelRange;
+
+static bool inline xtk_selranges_has(XtkSelRange const *ranges, uint32_t count, int32_t index) {
+	if (!ranges || count == 0u) return false;
+	uint32_t lo = 0u;
+	uint32_t hi = count;
+	while (lo < hi) {
+		uint32_t mid = lo + (hi - lo) / 2u;
+		if (index < ranges [mid].first) hi = mid;
+		else if (index > ranges [mid].last) lo = mid + 1u;
+		else return true;
+	}
+	return false;
+}
+
+static uint32_t inline xtk_selranges_count(XtkSelRange const *ranges, uint32_t count) {
+	uint32_t total = 0u;
+	if (!ranges) return 0u;
+	for (uint32_t i = 0u; i < count; i++)
+		if (ranges [i].last >= ranges [i].first) total += ( uint32_t ) (ranges [i].last - ranges [i].first + 1);
+	return total;
+}
+
 static_assert(sizeof(XtkTabNav) == 4, "XtkTabNav crosses the ABI as int32");
+static_assert(sizeof(XtkStretch) == 4, "XtkStretch crosses the ABI as int32");
+static_assert(sizeof(XtkFillRule) == 4, "XtkFillRule crosses the ABI as int32");
+static_assert(sizeof(XtkLineCap) == 4, "XtkLineCap crosses the ABI as int32");
+static_assert(sizeof(XtkLineJoin) == 4, "XtkLineJoin crosses the ABI as int32");
+static_assert(sizeof(XtkSelRange) == 8, "XtkSelRange crosses the ABI as int32[2]");
 static_assert(sizeof(XtkKeyCode) == 4, "XtkKeyCode crosses the ABI as int32");
 static_assert(sizeof(XtkKeyMod) == 4, "XtkKeyMod crosses the ABI as int32");
 

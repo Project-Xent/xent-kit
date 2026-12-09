@@ -39,6 +39,7 @@ static XtkBindingSpec const binding_specs [] = {
   BIND(XTK_CTRL_SLIDER, XtkSliderDesc, change, XTK_EVENT_CHANGE_F32),
   BIND(XTK_CTRL_SLIDER, XtkSliderDesc, change_range, XTK_EVENT_CHANGE_RANGE),
   BIND(XTK_CTRL_SCROLLBAR, XtkScrollBarDesc, change, XTK_EVENT_CHANGE_F64),
+  BIND(XTK_CTRL_COLHEADER, XtkScrollDesc, scroll, XTK_EVENT_SCROLL),
   BIND(XTK_CTRL_COLITEM, XtkColItemDesc, click, XTK_EVENT_INVOKE),
   BIND(XTK_CTRL_COLITEM, XtkColItemDesc, resize, XTK_EVENT_RESIZE),
   BIND(XTK_CTRL_COLITEM, XtkColItemDesc, fit, XTK_EVENT_FIT),
@@ -55,15 +56,24 @@ static XtkBindingSpec const binding_specs [] = {
   BIND(XTK_CTRL_TEXTBOX, XtkTextBoxDesc, change, XTK_EVENT_CHANGE_STRING),
   BIND(XTK_CTRL_PASSWORD, XtkTextBoxDesc, change, XTK_EVENT_CHANGE_STRING),
   BIND(XTK_CTRL_LIST, XtkListDesc, select, XTK_EVENT_SELECT),
+  BIND(XTK_CTRL_LIST, XtkListDesc, select_ranges, XTK_EVENT_SELECT_RANGES),
   BIND(XTK_CTRL_LIST, XtkListDesc, invoke, XTK_EVENT_INVOKE),
+  BIND(XTK_CTRL_LIST, XtkListDesc, scroll, XTK_EVENT_SCROLL),
   BIND(XTK_CTRL_LISTBOX, XtkListDesc, select, XTK_EVENT_SELECT),
+  BIND(XTK_CTRL_LISTBOX, XtkListDesc, select_ranges, XTK_EVENT_SELECT_RANGES),
   BIND(XTK_CTRL_LISTBOX, XtkListDesc, invoke, XTK_EVENT_INVOKE),
+  BIND(XTK_CTRL_LISTBOX, XtkListDesc, scroll, XTK_EVENT_SCROLL),
   BIND(XTK_CTRL_GRIDVIEW, XtkListDesc, select, XTK_EVENT_SELECT),
+  BIND(XTK_CTRL_GRIDVIEW, XtkListDesc, select_ranges, XTK_EVENT_SELECT_RANGES),
   BIND(XTK_CTRL_GRIDVIEW, XtkListDesc, invoke, XTK_EVENT_INVOKE),
+  BIND(XTK_CTRL_GRIDVIEW, XtkListDesc, scroll, XTK_EVENT_SCROLL),
   BIND(XTK_CTRL_REPEATER, XtkListDesc, select, XTK_EVENT_SELECT),
   BIND(XTK_CTRL_REPEATER, XtkListDesc, invoke, XTK_EVENT_INVOKE),
-  BIND(XTK_CTRL_ITEMSVIEW, XtkItemsViewDesc, select, XTK_EVENT_SELECT),
-  BIND(XTK_CTRL_ITEMSVIEW, XtkItemsViewDesc, invoke, XTK_EVENT_INVOKE),
+  BIND(XTK_CTRL_REPEATER, XtkListDesc, scroll, XTK_EVENT_SCROLL),
+  BIND(XTK_CTRL_ITEMSVIEW, XtkListDesc, select, XTK_EVENT_SELECT),
+  BIND(XTK_CTRL_ITEMSVIEW, XtkListDesc, select_ranges, XTK_EVENT_SELECT_RANGES),
+  BIND(XTK_CTRL_ITEMSVIEW, XtkListDesc, invoke, XTK_EVENT_INVOKE),
+  BIND(XTK_CTRL_ITEMSVIEW, XtkListDesc, scroll, XTK_EVENT_SCROLL),
   BIND(XTK_CTRL_EXPANDER, XtkExpanderDesc, toggle, XTK_EVENT_TOGGLE),
   BIND(XTK_CTRL_INFOBAR, XtkInfoBarDesc, close, XTK_EVENT_CLOSE),
   BIND(XTK_CTRL_REFRESH, XtkRefreshDesc, on_refresh, XTK_EVENT_REFRESH),
@@ -113,7 +123,7 @@ static void binding_load_spec(XtkBinding *binding, XtkEl const *el, XtkBindingSp
 	if (msg) memcpy(msg, detail + spec->detail_offset, sizeof(*msg));
 }
 
-void xtk_binding_load_msgs(XtkBinding *binding, XtkEl const *el) {
+void xtk_binding_loadmsgs(XtkBinding *binding, XtkEl const *el) {
 	*binding = (XtkBinding) {
 	  .rt           = binding->rt,
 	  .realized     = binding->realized,
@@ -128,12 +138,12 @@ void xtk_binding_load_msgs(XtkBinding *binding, XtkEl const *el) {
 		binding_load_spec(binding, el, &binding_specs [i]);
 }
 
-bool xtk_el_needs_binding(XtkEl const *el) {
+bool xtk_el_needsbinding(XtkEl const *el) {
 	if (!el) return false;
-	XtkElementData const *data = XTK_EL_DATA(el);
+	XtkElState const *data = XTK_EL_DATA(el);
 	if (data->virtualized || data->on_key_down || data->on_key_up) return true;
 	XtkBinding tmp = {0};
-	xtk_binding_load_msgs(&tmp, el);
+	xtk_binding_loadmsgs(&tmp, el);
 	for (XtkEventId event = 1; event < ( XtkEventId ) XTK_EVENT_STANDARD_COUNT; event++) {
 		XtkMsg const *msg = binding_msg_const(&tmp, event);
 		if (msg && msg->tag) return true;
@@ -145,9 +155,9 @@ static bool msg_equal(XtkMsg const *a, XtkMsg const *b) {
 	return a->tag == b->tag && a->i == b->i && a->f == b->f && a->d == b->d && a->b == b->b && a->ptr == b->ptr;
 }
 
-bool xtk_binding_msgs_equal(XtkBinding const *a, XtkEl const *el) {
+bool xtk_binding_msgsequal(XtkBinding const *a, XtkEl const *el) {
 	XtkBinding b = {0};
-	xtk_binding_load_msgs(&b, el);
+	xtk_binding_loadmsgs(&b, el);
 	if (a->on_key_down != b.on_key_down
 	    || a->key_down_ctx != b.key_down_ctx
 	    || a->on_key_up != b.on_key_up
@@ -188,6 +198,11 @@ static XtkMsg msg_from_pair(XtkMsg msg, XtkEvent const *event) {
 		msg.d = event->payload.u.scroll.max_y;
 		msg.b = event->payload.u.scroll.y >= event->payload.u.scroll.max_y - 1.0f;
 		break;
+	case XTK_EVENT_PAYLOAD_RANGES :
+		msg.ptr = ( void * ) event->payload.u.ranges.data;
+		msg.i   = ( int32_t ) event->payload.u.ranges.count;
+		msg.d   = ( double ) event->payload.u.ranges.lead;
+		break;
 	default : break;
 	}
 	return msg;
@@ -226,6 +241,12 @@ static void note_user(XtkBinding *b, XtkEvent const *event) {
 static void post_msg(XtkRt *rt, XtkMsg msg, XtkEventPayload const *p) {
 	if (p->kind == XTK_EVENT_PAYLOAD_STRING) ( void ) xtk_rt_poststring(rt, msg, p->u.string.data, p->u.string.len);
 	else if (p->kind == XTK_EVENT_PAYLOAD_QUERY) ( void ) xtk_rt_poststring(rt, msg, p->u.query.text, p->u.query.len);
+	else if (p->kind == XTK_EVENT_PAYLOAD_SCROLL) {
+		XtkScrollPos pos = {p->u.scroll.x, p->u.scroll.y, p->u.scroll.max_x, p->u.scroll.max_y};
+		( void ) xtk_rt_postbytes(rt, msg, &pos, ( uint32_t ) sizeof(pos));
+	}
+	else if (p->kind == XTK_EVENT_PAYLOAD_RANGES)
+		( void ) xtk_rt_postbytes(rt, msg, p->u.ranges.data, p->u.ranges.count * ( uint32_t ) sizeof(XtkSelRange));
 	else ( void ) xtk_rt_post(rt, msg);
 }
 
@@ -268,7 +289,7 @@ subscribe_key_filter(XtkBatch *batch, XtkNodeRef target, XtkEventId event, XtkKe
 }
 
 bool xtk_encode_subscribe(XtkBatch *batch, XtkNodeRef target, XtkBinding *binding, XtkEl const *el) {
-	xtk_binding_load_msgs(binding, el);
+	xtk_binding_loadmsgs(binding, el);
 	for (XtkEventId event = 1; event < ( XtkEventId ) XTK_EVENT_STANDARD_COUNT; event++) {
 		XtkMsg const *msg = binding_msg_const(binding, event);
 		if (msg && !subscribe_one(batch, target, event, *msg, binding)) return false;
@@ -280,7 +301,7 @@ bool xtk_encode_subscribe(XtkBatch *batch, XtkNodeRef target, XtkBinding *bindin
 	    != XTK_SUB_TOKEN_INVALID;
 }
 
-bool xtk_encode_unsubscribe_all(XtkBatch *batch, XtkNode const *node) {
+bool xtk_encode_unsubscribeall(XtkBatch *batch, XtkNode const *node) {
 	for (int i = 0; i < node->sub_count; i++) {
 		if (node->sub_ids [i] == XTK_SUBSCRIPTION_INVALID) continue;
 		if (!xtk_batch_off(batch, node->sub_ids [i])) return false;

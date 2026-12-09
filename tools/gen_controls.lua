@@ -117,7 +117,7 @@ local function create_decl(control)
 end
 
 local function setter_decl(control, prop)
-  local name, kind = prop[1], prop[3]
+  local name, kind = prop[1]:gsub("_", ""), prop[3]
   local ctype = prop.values or catalog.kinds[kind].ctype
   local head = "bool xtk_" .. control.token .. "_set" .. name .. "(XtkScene *scene, XtkCtrl control, "
   if kind == "string" then
@@ -285,13 +285,13 @@ local function create_fn(control)
 end
 
 local function setter_fn(control, prop)
-  local name, id, kind = prop[1], prop[2], prop[3]
+  local name, id, kind = prop[1]:gsub("_", ""), prop[2], prop[3]
   local head = "bool xtk_" .. control.token .. "_set" .. name .. "(XtkScene *scene, XtkCtrl control, "
   if kind == "string" then
     return join({
       head .. "char const *data, uint32_t len, XtkChangeStamp change) {",
       "\treturn " .. catalog.kinds[kind].setter .. "(scene, control, " .. id
-        .. ", data, xtk_controls_text_len(data, len), change);",
+        .. ", data, xtk_controls_textlen(data, len), change);",
       "}",
     })
   end
@@ -349,7 +349,7 @@ local function internal_header(packs)
     "\tuint8_t             has_a11y;",
     "} XtkCtrlPack;",
     "",
-    "uint32_t xtk_controls_text_len(char const *text, uint32_t len);",
+    "uint32_t xtk_controls_textlen(char const *text, uint32_t len);",
     "XtkLocalId xtk_controls_create(",
     "  XtkTxn *txn, XtkCtrlId type, XtkNodeRef parent, void const *props, XtkCtrlPack const *pack",
     ");",
@@ -404,7 +404,7 @@ local function support_prelude()
 end
 
 local support_helpers = [=[
-uint32_t xtk_controls_text_len(char const *text, uint32_t len) {
+uint32_t xtk_controls_textlen(char const *text, uint32_t len) {
 	if (!text) return 0u;
 	return len ? len : ( uint32_t ) strlen(text);
 }
@@ -452,7 +452,7 @@ static void pack_other_value(XtkValue *v, uint8_t const *base, XtkCtrlField cons
 	memcpy(&len, base + delta + f->len_offset, sizeof(len));
 	v->kind          = XTK_VALUE_STRING;
 	v->u.string.data = ( char * ) text;
-	v->u.string.len  = xtk_controls_text_len(text, len);
+	v->u.string.len  = xtk_controls_textlen(text, len);
 }
 
 static void pack_slice(

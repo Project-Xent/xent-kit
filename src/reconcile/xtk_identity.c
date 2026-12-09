@@ -49,7 +49,7 @@ static void diagnostic_path(XtkIdentityDiag *out, int const *path, uint32_t dept
 
 static bool type_known(XtkScene const *scene, XtkCtrlId type) { return xtk_scene_ctrldesc(scene, type) != NULL; }
 
-bool        xtk_identity_type_known(XtkScene const *scene, XtkCtrlId type) { return type_known(scene, type); }
+bool        xtk_identity_typeknown(XtkScene const *scene, XtkCtrlId type) { return type_known(scene, type); }
 
 static bool keyed_keys_equal(XtkEl const *parent, int other, XtkKey const *key, uint32_t h, KeySlot const *slot) {
 	if (slot->hash != h) return false;
@@ -155,7 +155,7 @@ validate_siblings(XtkScene const *scene, XtkEl const *parent, XtkScratch *scratc
 	return XTK_IDENTITY_OK;
 }
 
-bool xtk_identity_alloc_regions(XtkScratch *scratch, uint32_t count, uint64_t **out_slots, uint32_t *out_cap) {
+bool xtk_identity_allocregions(XtkScratch *scratch, uint32_t count, uint64_t **out_slots, uint32_t *out_cap) {
 	*out_slots = NULL;
 	*out_cap   = 0u;
 	if (!count) return true;
@@ -196,7 +196,7 @@ validate_region(uint64_t *regions, uint32_t region_capacity, XtkEl const *el, Xt
 	return XTK_IDENTITY_OK;
 }
 
-XtkIdentityError xtk_identity_check_node(
+XtkIdentityError xtk_identity_checknode(
   XtkScene const *scene, XtkEl const *el, uint32_t depth, int const *path, uint64_t *regions, uint32_t region_capacity,
   XtkIdentityDiag *out
 ) {
@@ -221,7 +221,7 @@ XtkIdentityError xtk_identity_check_node(
 	return region;
 }
 
-XtkIdentityError xtk_identity_check_siblings(
+XtkIdentityError xtk_identity_checksiblings(
   XtkScene const *scene, XtkEl const *parent, XtkScratch *scratch, uint32_t depth, int const *path, XtkIdentityDiag *out
 ) {
 	size_t           mark = xtk_scratch_mark(scratch);

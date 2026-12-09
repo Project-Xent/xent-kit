@@ -71,7 +71,7 @@ static bool region_rehash(XtkRt *rt, uint32_t new_cap) {
 	return true;
 }
 
-XtkRtRegion *xtk_rt_region_find(XtkRt const *rt, uint64_t id) {
+XtkRtRegion *xtk_rt_regionfind(XtkRt const *rt, uint64_t id) {
 	if (!rt || !id || !rt->region_cap) return NULL;
 	uint32_t mask = rt->region_cap - 1u;
 	uint32_t slot = ( uint32_t ) xtk_hash_u64(id) & mask;
@@ -84,12 +84,12 @@ XtkRtRegion *xtk_rt_region_find(XtkRt const *rt, uint64_t id) {
 	return NULL;
 }
 
-XtkRtRegion *xtk_rt_region_reusable(XtkRt const *rt, uint64_t id) {
-	return rt && !rt->regions_stale ? xtk_rt_region_find(rt, id) : NULL;
+XtkRtRegion *xtk_rt_regionreusable(XtkRt const *rt, uint64_t id) {
+	return rt && !rt->regions_stale ? xtk_rt_regionfind(rt, id) : NULL;
 }
 
-XtkNode *xtk_rt_region_lookup(XtkRt const *rt, uint64_t id, uint64_t revision) {
-	XtkRtRegion const *e = xtk_rt_region_reusable(rt, id);
+XtkNode *xtk_rt_regionlookup(XtkRt const *rt, uint64_t id, uint64_t revision) {
+	XtkRtRegion const *e = xtk_rt_regionreusable(rt, id);
 	if (!e) return NULL;
 	return e->revision == revision ? e->node : NULL;
 }
@@ -133,7 +133,7 @@ static XtkRtRegion *region_find_insert(XtkRt *rt, uint64_t id, bool *is_new) {
 	return NULL;
 }
 
-bool xtk_rt_region_register(XtkRt *rt, XtkNode *node) {
+bool xtk_rt_regionregister(XtkRt *rt, XtkNode *node) {
 	if (!rt || !node || !node->region_id) return true;
 	if (!region_ensure_cap(rt)) return false;
 	bool         is_new = false;
@@ -144,9 +144,9 @@ bool xtk_rt_region_register(XtkRt *rt, XtkNode *node) {
 	return true;
 }
 
-void xtk_rt_region_remove(XtkRt *rt, XtkNode const *node) {
+void xtk_rt_regionremove(XtkRt *rt, XtkNode const *node) {
 	if (!rt || !node || !node->region_id) return;
-	XtkRtRegion *e = xtk_rt_region_find(rt, node->region_id);
+	XtkRtRegion *e = xtk_rt_regionfind(rt, node->region_id);
 	if (!e || e->node != node) return;
 	*e = (XtkRtRegion) {.state = REGION_TOMBSTONE};
 	if (rt->region_count > 0u) rt->region_count--;
@@ -196,26 +196,35 @@ XtkPostStatus xtk_rt_post(XtkRt *rt, XtkMsg msg) {
 	return queue_post(rt, msg, NULL);
 }
 
-XtkPostStatus xtk_rt_poststring(XtkRt *rt, XtkMsg msg, char const *data, uint32_t len) {
+static XtkPostStatus post_copy(XtkRt *rt, XtkMsg msg, void const *data, uint32_t len, bool nul_term) {
 	if (rt && !post_thread_ok(rt)) return XTK_POST_WRONG_THREAD;
 	if (!rt || msg.tag == 0 || (len > 0u && !data)) return XTK_POST_INVALID_MESSAGE;
 	if (rt->q_count >= XTK_QUEUE_CAP) {
 		note_drop(rt);
 		return XTK_POST_FULL;
 	}
-	if (( size_t ) len == SIZE_MAX) {
+	size_t extra = nul_term ? 1u : 0u;
+	if (( size_t ) len > SIZE_MAX - extra) {
 		note_drop(rt);
 		return XTK_POST_OOM;
 	}
-	char *copy = ( char * ) xtk_alloc(( size_t ) len + 1u);
+	char *copy = ( char * ) xtk_alloc(( size_t ) len + extra);
 	if (!copy) {
 		note_drop(rt);
 		return XTK_POST_OOM;
 	}
 	if (len > 0u) memcpy(copy, data, len);
-	copy [len] = '\0';
-	msg.ptr    = copy;
+	if (nul_term) copy [len] = '\0';
+	msg.ptr = copy;
 	return queue_post(rt, msg, copy);
+}
+
+XtkPostStatus xtk_rt_poststring(XtkRt *rt, XtkMsg msg, char const *data, uint32_t len) {
+	return post_copy(rt, msg, data, len, true);
+}
+
+XtkPostStatus xtk_rt_postbytes(XtkRt *rt, XtkMsg msg, void const *data, uint32_t len) {
+	return post_copy(rt, msg, data, len, false);
 }
 
 XtkOverflowStatus xtk_rt_overflow(XtkRt const *rt) {
@@ -264,9 +273,9 @@ static bool dirty_regions_push(XtkRt *rt, uint64_t id) {
 	return true;
 }
 
-void xtk_rt_invalidate_region(XtkRt *rt, uint64_t id) {
+void xtk_region_invalidate(XtkRt *rt, uint64_t id) {
 	if (!rt || !id) return;
-	XtkRtRegion *reg = xtk_rt_region_find(rt, id);
+	XtkRtRegion *reg = xtk_rt_regionfind(rt, id);
 	if (!reg || !reg->node || !(reg->flags & XTK_REGION_SUB)) {
 		xtk_rt_invalidate(rt);
 		return;
@@ -391,7 +400,7 @@ XtkRt *xtk_rt_create(
 		xtk_alloc_free(rt);
 		return NULL;
 	}
-	xtk_ui_attach_rt(rt->ui, rt);
+	xtk_ui_attachrt(rt->ui, rt);
 
 	if (!runtime_storage_create(rt)) {
 		runtime_storage_dispose(rt);

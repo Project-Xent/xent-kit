@@ -185,7 +185,7 @@ static int run_runtime(RuntimeWork work, char const *name) {
 
 	fixture.host.counts = (WorkCounts) {0};
 	fixture.model.built = 0u;
-	xtk_alloc_test_reset();
+	xtk_alloc_reset();
 	WorkMetrics metrics = {0};
 	uint64_t    begin   = clock_ns();
 	for (int i = 0; i < MEASURE_ITERATIONS; i++) {
@@ -194,7 +194,7 @@ static int run_runtime(RuntimeWork work, char const *name) {
 		metrics_add(&metrics, &frame);
 	}
 	uint64_t      elapsed = clock_ns() - begin;
-	XtkAllocStats alloc   = xtk_alloc_test_stats();
+	XtkAllocStats alloc   = xtk_alloc_stats();
 	WorkCounts    counts  = fixture.host.counts;
 	printf(
 	  "workload=%s iterations=%d elapsed_ns=%" PRIu64 " ns_per_iteration=%" PRIu64 " nodes_built=%" PRIu64
@@ -289,12 +289,12 @@ static int run_canvas(void) {
 		if (!canvas_patch(&host, controls, i)) return 1;
 
 	host.counts = (WorkCounts) {0};
-	xtk_alloc_test_reset();
+	xtk_alloc_reset();
 	uint64_t begin = clock_ns();
 	for (uint32_t i = 0; i < MEASURE_ITERATIONS; i++)
 		if (!canvas_patch(&host, controls, i + WARMUP_ITERATIONS)) return 1;
 	uint64_t      elapsed = clock_ns() - begin;
-	XtkAllocStats alloc   = xtk_alloc_test_stats();
+	XtkAllocStats alloc   = xtk_alloc_stats();
 	printf(
 	  "workload=imperative_canvas iterations=%d elapsed_ns=%" PRIu64 " ns_per_iteration=%" PRIu64
 	  " nodes_built=0 nodes_compared=0 nodes_skipped=0 property_patches=%" PRIu64 " mutations=%" PRIu64

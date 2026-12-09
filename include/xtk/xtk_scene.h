@@ -25,8 +25,15 @@ XtkBatch          *xtk_txn_batch(XtkTxn *txn);
 XtkLocalId         xtk_txn_create(
   XtkTxn *txn, XtkCtrlId type, XtkNodeRef parent, XtkNodeRef before, XtkPropPatch const *props, uint32_t prop_count
 );
-bool      xtk_txn_drop(XtkTxn *txn, XtkNodeRef target);
-bool      xtk_txn_set(XtkTxn *txn, XtkNodeRef target, XtkPropertyId id, XtkValue value, XtkChangeStamp change);
+bool xtk_txn_drop(XtkTxn *txn, XtkNodeRef target);
+bool xtk_txn_set(XtkTxn *txn, XtkNodeRef target, XtkPropertyId id, XtkValue value, XtkChangeStamp change);
+bool xtk_txn_setbytes(
+  XtkTxn *txn, XtkNodeRef target, XtkPropertyId id, void const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_txn_setselranges(
+  XtkTxn *txn, XtkNodeRef target, XtkSelRange const *ranges, uint32_t count, XtkChangeStamp change
+);
+bool      xtk_txn_setdl(XtkTxn *txn, XtkNodeRef target, XentDl const *dl, XtkChangeStamp change);
 bool      xtk_txn_insert(XtkTxn *txn, XtkNodeRef parent, XtkNodeRef child, XtkNodeRef before);
 bool      xtk_txn_move(XtkTxn *txn, XtkNodeRef parent, XtkNodeRef child, XtkNodeRef before);
 bool      xtk_txn_reparent(XtkTxn *txn, XtkNodeRef child, XtkNodeRef new_parent, XtkNodeRef before);
@@ -50,7 +57,17 @@ bool xtk_ctrl_setstring(
   XtkScene *scene, XtkCtrl control, XtkPropertyId id, char const *data, uint32_t len, XtkChangeStamp change
 );
 bool xtk_ctrl_setitems(XtkScene *scene, XtkCtrl control, char const *const *items, int count);
-bool xtk_ctrl_get(
+bool xtk_ctrl_setbytes(
+  XtkScene *scene, XtkCtrl control, XtkPropertyId id, void const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_ctrl_setselranges(
+  XtkScene *scene, XtkCtrl control, XtkSelRange const *ranges, uint32_t count, XtkChangeStamp change
+);
+/** Returned slice borrows host storage valid until the next mutation to that control's selection. */
+uint32_t xtk_ctrl_selranges(XtkScene const *scene, XtkCtrl control, XtkSelRange const **out_ranges);
+bool     xtk_ctrl_selected(XtkScene const *scene, XtkCtrl control, int32_t index);
+bool     xtk_ctrl_setdl(XtkScene *scene, XtkCtrl control, XentDl const *dl, XtkChangeStamp change);
+bool     xtk_ctrl_get(
   XtkScene const *scene, XtkCtrl control, XtkPropertyId id, XtkValueView *out_value, XtkChangeStamp *out_change
 );
 

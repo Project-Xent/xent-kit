@@ -22,7 +22,7 @@ void const *xtk_comp_queryprovider(XtkCompHost const *h, XtkProviderId id, size_
 }
 
 XtkCompHost
-xtk_comp_make_host(XtkCompRt *rt, XtkHost *host, XentCtx *ctx, XtkCtrl control, XtkCtrl content, XtkCtrl impl) {
+xtk_comp_makehost(XtkCompRt *rt, XtkHost *host, XentCtx *ctx, XtkCtrl control, XtkCtrl content, XtkCtrl impl) {
 	return (XtkCompHost) {
 	  .host           = host,
 	  .ctx            = ctx,

@@ -44,7 +44,7 @@ static bool control_id_supported(XtkCtrlId id) { return xtk_catalog_standard(id)
 static bool create_properties_ok(XtkBatchCreate const *create) {
 	if (!xtk_catalog_standard(create->type)) return true;
 	for (uint32_t i = 0; i < create->prop_count; i++)
-		if (!xtk_batch_stdprop_ok(create->type, &create->props [i])) return false;
+		if (!xtk_batch_stdpropok(create->type, &create->props [i])) return false;
 	return true;
 }
 
@@ -66,9 +66,9 @@ static XtkBatchError preflight_destroy(XtkPreflightCtx *ctx, uint32_t i) {
 static XtkBatchError preflight_set_prop(XtkPreflightCtx *ctx, uint32_t i) {
 	XtkBatchSetProp const *p = &ctx->batch->ops [i].u.set_prop;
 	if (require_ref(ctx, p->target, false) != XTK_BATCH_OK) return XTK_BATCH_ERR_INVALID_LOCAL;
-	if (p->patch.id == XTK_PROP_ID_INVALID || !xtk_batch_value_ok(&p->patch.value)) return XTK_BATCH_ERR_INVALID_VALUE;
+	if (p->patch.id == XTK_PROP_ID_INVALID || !xtk_batch_valueok(&p->patch.value)) return XTK_BATCH_ERR_INVALID_VALUE;
 	XtkCtrlId type = local_ref_type(ctx, p->target);
-	if (xtk_catalog_standard(type) && !xtk_batch_stdprop_ok(type, &p->patch)) return XTK_BATCH_ERR_INVALID_PROPERTY;
+	if (xtk_catalog_standard(type) && !xtk_batch_stdpropok(type, &p->patch)) return XTK_BATCH_ERR_INVALID_PROPERTY;
 	return XTK_BATCH_OK;
 }
 
@@ -96,7 +96,7 @@ static XtkBatchError preflight_reparent(XtkPreflightCtx *ctx, uint32_t i) {
 static XtkBatchError preflight_subscribe(XtkPreflightCtx *ctx, uint32_t i) {
 	XtkBatchSubscribe const *op = &ctx->batch->ops [i].u.subscribe;
 	if (require_ref(ctx, op->target, false) != XTK_BATCH_OK) return XTK_BATCH_ERR_INVALID_LOCAL;
-	if (!op->fn || !xtk_batch_phases_ok(op->event, op->phases) || op->token >= ctx->batch->next_sub)
+	if (!op->fn || !xtk_batch_phasesok(op->event, op->phases) || op->token >= ctx->batch->next_sub)
 		return XTK_BATCH_ERR_VALIDATION;
 	XtkCtrlId type = local_ref_type(ctx, op->target);
 	if (xtk_catalog_standard(type) && !xtk_catalog_ctrlevent(type, op->event)) return XTK_BATCH_ERR_VALIDATION;

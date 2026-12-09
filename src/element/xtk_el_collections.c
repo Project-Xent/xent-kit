@@ -20,7 +20,7 @@ static bool list_groups_copy(XtkUi *ui, XtkListDesc *desc) {
 		desc->ngroup = 0;
 		return true;
 	}
-	if (xtk_model_ver_valid(desc->version)) {
+	if (xtk_model_vervalid(desc->version)) {
 		desc->nitem = 0;
 		for (int g = 0; g < desc->ngroup; g++) desc->nitem += desc->groups [g] > 0 ? desc->groups [g] : 0;
 		return true;
@@ -42,7 +42,7 @@ static bool list_names_copy(XtkUi *ui, XtkListDesc *desc) {
 		desc->nname = 0;
 		return true;
 	}
-	if (xtk_model_ver_valid(desc->version)) return true;
+	if (xtk_model_vervalid(desc->version)) return true;
 	char const **copy = ( char const ** ) xtk_arena_alloc(xtk_ui_arena(ui), sizeof(*copy) * ( size_t ) desc->nname);
 	if (!copy) return false;
 	for (int i = 0; i < desc->nname; i++) copy [i] = xtk_strdup(ui, desc->names [i]);
@@ -50,11 +50,25 @@ static bool list_names_copy(XtkUi *ui, XtkListDesc *desc) {
 	return true;
 }
 
+static bool list_ranges_copy(XtkUi *ui, XtkListDesc *desc) {
+	if (desc->nsel_range <= 0 || !desc->sel_ranges) {
+		desc->sel_ranges = NULL;
+		desc->nsel_range = 0;
+		return true;
+	}
+	XtkSelRange *copy
+	  = ( XtkSelRange * ) xtk_arena_alloc(xtk_ui_arena(ui), sizeof(*copy) * ( size_t ) desc->nsel_range);
+	if (!copy) return false;
+	memcpy(copy, desc->sel_ranges, sizeof(*copy) * ( size_t ) desc->nsel_range);
+	desc->sel_ranges = copy;
+	return true;
+}
+
 static XtkEl *items_host(XtkUi *ui, XtkCtrlType type, XtkListDesc desc) {
 	XtkEl *el = xtk_el_new(ui, type, NULL);
 	if (!el) return NULL;
 	if (desc.nitem < 0 || !desc.item) desc.nitem = 0;
-	if (!list_groups_copy(ui, &desc) || !list_names_copy(ui, &desc)) return NULL;
+	if (!list_groups_copy(ui, &desc) || !list_names_copy(ui, &desc) || !list_ranges_copy(ui, &desc)) return NULL;
 	if (desc.itemh < 0.0f) desc.itemh = 0.0f;
 	if (!XTK_EL_STORE(el, desc)) return NULL;
 	XTK_EL_DATA(el)->virtualized = true;
@@ -92,6 +106,13 @@ static XtkListDesc itemsview_list_desc(XtkItemsViewDesc const *desc) {
 	  .gap                  = desc->gap,
 	  .item_invoked_enabled = desc->item_invoked_enabled,
 	  .invoke               = desc->invoke,
+	  .sel_ranges           = desc->sel_ranges,
+	  .nsel_range           = desc->nsel_range,
+	  .select_ranges        = desc->select_ranges,
+	  .contentw             = desc->contentw,
+	  .scroll_x             = desc->scroll_x,
+	  .scroll_y             = desc->scroll_y,
+	  .scroll               = desc->scroll,
 	};
 	if (list.itemh <= 0.0f) list.itemh = 40.0f;
 	if (desc->layout == XTK_ITEMS_LAYOUT_STACK_V) {
@@ -130,7 +151,7 @@ XtkEl *xtk_tree(XtkUi *ui, XtkTreeDesc desc) {
 		desc.roots = NULL;
 		desc.nroot = 0;
 	}
-	else if (!xtk_model_ver_valid(desc.version)) {
+	else if (!xtk_model_vervalid(desc.version)) {
 		desc.roots = tree_nodes_dup(ui, desc.roots, desc.nroot);
 		if (!desc.roots) desc.nroot = 0;
 	}

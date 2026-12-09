@@ -126,7 +126,7 @@ static int run_reconcile(BenchMode mode, char const *name) {
 		if (!reconcile_once(&fixture, NULL)) return 1;
 
 	fixture.model.built = 0u;
-	xtk_alloc_test_reset();
+	xtk_alloc_reset();
 	XtkFrameMetrics metrics = {0};
 	uint64_t        begin   = clock_ns();
 	for (int i = 0; i < MEASURE_ITERATIONS; i++) {
@@ -139,7 +139,7 @@ static int run_reconcile(BenchMode mode, char const *name) {
 		metrics.mutations        += frame.mutations;
 	}
 	uint64_t      elapsed = clock_ns() - begin;
-	XtkAllocStats alloc   = xtk_alloc_test_stats();
+	XtkAllocStats alloc   = xtk_alloc_stats();
 	printf(
 	  "binding=%s iterations=%d elapsed_ns=%" PRIu64 " ns_per_iteration=%" PRIu64 " allocation_attempts=%" PRIu64
 	  " nodes_built=%" PRIu64 " nodes_compared=%" PRIu64 " nodes_skipped=%" PRIu64 " property_patches=%" PRIu64
@@ -155,7 +155,7 @@ int main(void) {
 	setvbuf(stdout, NULL, _IONBF, 0);
 	printf(
 	  "production_size element_handle=%zu element_header=%zu retained_node=%zu prop_patch=%zu\n", sizeof(XtkEl),
-	  sizeof(XtkElementData), sizeof(XtkNode), sizeof(XtkPropPatch)
+	  sizeof(XtkElState), sizeof(XtkNode), sizeof(XtkPropPatch)
 	);
 	if (run_reconcile(BENCH_FULL, "full")) return 1;
 	if (run_reconcile(BENCH_MEMO, "memo")) return 1;

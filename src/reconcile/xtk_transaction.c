@@ -8,11 +8,11 @@ static bool status_retriable(XtkFrameStatus status) { return status != XTK_FRAME
 
 static void txn_fail(XtkReconcileTxn *txn, XtkFrameStatus status) {
 	txn->status = status;
-	if (txn->root_plan) xtk_plan_abort_fresh(txn->root_plan);
+	if (txn->root_plan) xtk_plan_abortfresh(txn->root_plan);
 	xtk_txn_abort(&txn->xtxn);
 	txn->batch = NULL;
 	xtk_scratch_reset(txn->plans);
-	xtk_ui_abort_candidate(txn->rt->ui);
+	xtk_ui_abortcandidate(txn->rt->ui);
 	if (status_retriable(status) && txn->rt->fail_retries < XTK_RETRY_CAP) {
 		txn->rt->fail_retries++;
 		txn->rt->force = true;
@@ -20,7 +20,7 @@ static void txn_fail(XtkReconcileTxn *txn, XtkFrameStatus status) {
 }
 
 static XtkFrameStatus txn_abort(XtkReconcileTxn *txn, XtkPlanRec *root, XtkFrameStatus status) {
-	xtk_plan_abort_fresh(root);
+	xtk_plan_abortfresh(root);
 	xtk_plan_free(root);
 	txn->root_plan = NULL;
 	txn_fail(txn, status);
@@ -55,14 +55,14 @@ static XtkFrameStatus txn_commit(XtkReconcileTxn *txn, XtkPlanRec *root, XtkBatc
 		if (diag) *diag = txn->diagnostic;
 		return txn_abort(txn, root, stage_status(txn->diagnostic.stage));
 	}
-	xtk_publication_verify_result(root, result, locals, subs);
+	xtk_publication_verifyresult(root, result, locals, subs);
 	XtkFrameStatus status = txn_finish(txn, root, result);
 	xtk_batchresult_destroy(result);
 	return status;
 }
 
 static XtkFrameStatus txn_null_tree(XtkRt *rt) {
-	xtk_ui_abort_candidate(rt->ui);
+	xtk_ui_abortcandidate(rt->ui);
 	if (rt->fail_retries < XTK_RETRY_CAP) {
 		rt->fail_retries++;
 		rt->force = true;
@@ -138,7 +138,7 @@ typedef struct RegionTarget {
 static bool region_ancestor_dirty(XtkRt const *rt, XtkNode const *node) {
 	for (XtkNode const *p = node->parent; p; p = p->parent) {
 		if (!p->region_id) continue;
-		XtkRtRegion *anc = xtk_rt_region_find(rt, p->region_id);
+		XtkRtRegion *anc = xtk_rt_regionfind(rt, p->region_id);
 		if (anc && anc->dirty) return true;
 	}
 	return false;
@@ -154,7 +154,7 @@ static int region_slot_in_parent(XtkNode const *parent, XtkNode const *child) {
 static uint32_t collect_region_targets(XtkRt *rt, uint64_t const *ids, uint32_t count, RegionTarget *out) {
 	uint32_t n = 0u;
 	for (uint32_t i = 0; i < count; i++) {
-		XtkRtRegion *reg = xtk_rt_region_find(rt, ids [i]);
+		XtkRtRegion *reg = xtk_rt_regionfind(rt, ids [i]);
 		if (!reg || !reg->node || !reg->dirty || !reg->build || region_ancestor_dirty(rt, reg->node)) continue;
 		int slot = region_slot_in_parent(reg->node->parent, reg->node);
 		if (slot < 0) continue;
@@ -166,11 +166,11 @@ static uint32_t collect_region_targets(XtkRt *rt, uint64_t const *ids, uint32_t 
 static bool build_region_target(XtkRt *rt, RegionTarget *t) {
 	XtkEl *el = t->reg->build(rt->ui, t->reg->ctx);
 	if (!el || xtk_ui_failed(rt->ui)) return false;
-	XtkElementData *data = XTK_EL_DATA(el);
-	data->region_id      = t->reg->id;
-	data->region_flags   = XTK_REGION_SUB;
-	data->region_build   = t->reg->build;
-	data->region_ctx     = t->reg->ctx;
+	XtkElState *data   = XTK_EL_DATA(el);
+	data->region_id    = t->reg->id;
+	data->region_flags = XTK_REGION_SUB;
+	data->region_build = t->reg->build;
+	data->region_ctx   = t->reg->ctx;
 	if (data->key.kind == XTK_KEY_NONE && t->old->key.kind != XTK_KEY_NONE) {
 		if (t->old->key.kind == XTK_KEY_U64) xtk_keyed_u64(el, t->old->key.value.u64);
 		else xtk_keyed(rt->ui, t->old->key.value.string, el);
@@ -182,7 +182,7 @@ static bool build_region_target(XtkRt *rt, RegionTarget *t) {
 
 static XtkFrameStatus regions_fail(XtkReconcileTxn *txn, RegionTarget *targets, uint32_t n, XtkFrameStatus status) {
 	for (uint32_t i = 0; i < n; i++) {
-		xtk_plan_abort_fresh(targets [i].plan);
+		xtk_plan_abortfresh(targets [i].plan);
 		xtk_plan_free(targets [i].plan);
 	}
 	txn->root_plan = NULL;
@@ -211,7 +211,7 @@ static void resolve_region_targets(
 	if (result) xtk_publication_retire(rt, txn);
 	xtk_scratch_reset(txn->plans);
 	for (uint32_t i = 0; i < rt->dirty_region_count; i++) {
-		XtkRtRegion *reg = xtk_rt_region_find(rt, rt->dirty_regions [i]);
+		XtkRtRegion *reg = xtk_rt_regionfind(rt, rt->dirty_regions [i]);
 		if (reg) reg->dirty = false;
 	}
 	rt->dirty_region_count = 0u;
@@ -219,7 +219,7 @@ static void resolve_region_targets(
 
 static bool
 region_verify_plans(RegionTarget const *targets, uint32_t n, XtkBatchResult const *result, uint32_t l, uint32_t s) {
-	for (uint32_t i = 0; i < n; i++) xtk_publication_verify_result(targets [i].plan, result, l, s);
+	for (uint32_t i = 0; i < n; i++) xtk_publication_verifyresult(targets [i].plan, result, l, s);
 	return result != NULL;
 }
 

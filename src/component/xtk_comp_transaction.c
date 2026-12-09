@@ -71,7 +71,7 @@ XtkCompErr xtk_comp_prepmount(
 	void *props = dup_props(type, props_bytes, props_len);
 	if (type->props_size && !props) return XTK_COMPONENT_ERR_OOM;
 
-	XtkCompHost  ch   = xtk_comp_make_host(rt, host, ctx, control, content_root, impl_root);
+	XtkCompHost  ch   = xtk_comp_makehost(rt, host, ctx, control, content_root, impl_root);
 	XtkCompPrep *prep = NULL;
 	XtkCompErr   err  = type->ops.prepare_mount(&ch, control, props, &prep);
 	if (err != XTK_COMPONENT_OK || !prep) {
@@ -97,7 +97,7 @@ XtkCompErr xtk_comp_prepmount(
 XtkCompErr xtk_comp_prepupd(
   XtkCompRt *rt, XtkHost *host, XentCtx *ctx, XtkCtrl control, void const *props_bytes, uint32_t props_len
 ) {
-	XtkCompInst *in = rt ? xtk_comp_find_instance(rt, control) : NULL;
+	XtkCompInst *in = rt ? xtk_comp_findinstance(rt, control) : NULL;
 	if (!in || !in->type || !in->type->ops.prepare_update) return XTK_COMPONENT_ERR_UNSUPPORTED;
 	if (in->type->props_size && (!props_bytes || props_len != ( uint32_t ) in->type->props_size))
 		return XTK_COMPONENT_ERR_INVALID_PROPS;
@@ -106,7 +106,7 @@ XtkCompErr xtk_comp_prepupd(
 	void *props = dup_props(in->type, props_bytes, props_len);
 	if (in->type->props_size && !props) return XTK_COMPONENT_ERR_OOM;
 
-	XtkCompHost  ch   = xtk_comp_make_host(rt, host, ctx, control, in->content_root, in->impl_root);
+	XtkCompHost  ch   = xtk_comp_makehost(rt, host, ctx, control, in->content_root, in->impl_root);
 	XtkCompPrep *prep = NULL;
 	XtkCompErr   err  = in->type->ops.prepare_update(&ch, control, in->state, in->props, props, &prep);
 	if (err != XTK_COMPONENT_OK || !prep) {
@@ -169,7 +169,7 @@ static bool reserve_instances(XtkCompRt *rt, uint32_t count) {
 
 static bool commit_pending(XtkCompRt *rt, CompPending *p) {
 	if (p->kind == XTK_COMP_PENDING_MOUNT) return commit_mount(rt, p);
-	XtkCompInst *in = xtk_comp_find_instance(rt, p->control);
+	XtkCompInst *in = xtk_comp_findinstance(rt, p->control);
 	if (!in) return false;
 	commit_update(p, in);
 	return true;

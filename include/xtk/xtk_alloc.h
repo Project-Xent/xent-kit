@@ -20,8 +20,8 @@ typedef struct XtkAllocStats {
 	size_t   peak_bytes;
 } XtkAllocStats;
 
-void          xtk_alloc_test_reset(void);
-void          xtk_alloc_fail_at(uint64_t attempt);
-XtkAllocStats xtk_alloc_test_stats(void);
+void          xtk_alloc_reset(void);
+void          xtk_alloc_failat(uint64_t attempt);
+XtkAllocStats xtk_alloc_stats(void);
 
 #endif

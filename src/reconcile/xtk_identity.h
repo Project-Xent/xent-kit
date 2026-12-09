@@ -14,13 +14,13 @@ typedef enum XtkSiblingMode
 
 XtkSiblingMode xtk_sibling_mode(XtkEl const *parent);
 
-bool           xtk_identity_type_known(XtkScene const *scene, XtkCtrlId type);
-bool           xtk_identity_alloc_regions(XtkScratch *scratch, uint32_t count, uint64_t **out_slots, uint32_t *out_cap);
-XtkIdentityError xtk_identity_check_node(
+bool           xtk_identity_typeknown(XtkScene const *scene, XtkCtrlId type);
+bool           xtk_identity_allocregions(XtkScratch *scratch, uint32_t count, uint64_t **out_slots, uint32_t *out_cap);
+XtkIdentityError xtk_identity_checknode(
   XtkScene const *scene, XtkEl const *el, uint32_t depth, int const *path, uint64_t *regions, uint32_t region_capacity,
   XtkIdentityDiag *out
 );
-XtkIdentityError xtk_identity_check_siblings(
+XtkIdentityError xtk_identity_checksiblings(
   XtkScene const *scene, XtkEl const *parent, XtkScratch *scratch, uint32_t depth, int const *path, XtkIdentityDiag *out
 );
 

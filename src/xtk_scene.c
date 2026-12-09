@@ -1,3 +1,5 @@
+#include "xtk_internal.h"
+#include <xtk/xtk_alloc.h>
 #include <xtk/xtk_scene.h>
 
 #include "batch/xtk_batch_internal.h"
@@ -88,6 +90,41 @@ bool xtk_txn_set(XtkTxn *txn, XtkNodeRef target, XtkPropertyId id, XtkValue valu
 	return txn && txn->batch && xtk_batch_set(txn->batch, target, id, value, change);
 }
 
+bool xtk_txn_setbytes(
+  XtkTxn *txn, XtkNodeRef target, XtkPropertyId id, void const *data, uint32_t len, XtkChangeStamp change
+) {
+	if (!txn || !txn->batch || (len > 0u && !data)) return false;
+	return xtk_batch_set(
+	  txn->batch, target, id,
+	  (XtkValue) {
+		.kind = XTK_VALUE_BYTES, .u.bytes = {.data = ( uint8_t * ) ( uintptr_t ) data, .len = len}
+    },
+	  change
+	);
+}
+
+bool xtk_txn_setselranges(
+  XtkTxn *txn, XtkNodeRef target, XtkSelRange const *ranges, uint32_t count, XtkChangeStamp change
+) {
+	if (count > 0u && (!ranges || count > UINT32_MAX / ( uint32_t ) sizeof(XtkSelRange))) return false;
+	return xtk_txn_setbytes(
+	  txn, target, XTK_PROP_SELECTED_RANGES, ranges, count * ( uint32_t ) sizeof(XtkSelRange), change
+	);
+}
+
+bool xtk_txn_setdl(XtkTxn *txn, XtkNodeRef target, XentDl const *dl, XtkChangeStamp change) {
+	if (!txn || !txn->batch) return false;
+	if (!dl) return xtk_txn_setbytes(txn, target, XTK_PROP_CANVAS_DL, NULL, 0u, change);
+	size_t need = xent_dl_encode(dl, NULL, 0u);
+	if (need == 0u || need > UINT32_MAX) return false;
+	uint8_t *buf = ( uint8_t * ) xtk_alloc(need);
+	if (!buf) return false;
+	size_t wrote = xent_dl_encode(dl, buf, need);
+	bool   ok    = wrote == need && xtk_txn_setbytes(txn, target, XTK_PROP_CANVAS_DL, buf, ( uint32_t ) wrote, change);
+	xtk_alloc_free(buf);
+	return ok;
+}
+
 bool xtk_txn_insert(XtkTxn *txn, XtkNodeRef parent, XtkNodeRef child, XtkNodeRef before) {
 	return txn && txn->batch && xtk_batch_insert(txn->batch, parent, child, before);
 }
@@ -165,6 +202,57 @@ bool xtk_ctrl_setstring(
     },
 	  change
 	);
+}
+
+bool xtk_ctrl_setbytes(
+  XtkScene *scene, XtkCtrl control, XtkPropertyId id, void const *data, uint32_t len, XtkChangeStamp change
+) {
+	if (data == NULL && len > 0u) return false;
+	return one_shot_set(
+	  scene, control, id,
+	  (XtkValue) {
+		.kind = XTK_VALUE_BYTES, .u.bytes = {.data = ( uint8_t * ) ( uintptr_t ) data, .len = len}
+    },
+	  change
+	);
+}
+
+bool xtk_ctrl_setselranges(
+  XtkScene *scene, XtkCtrl control, XtkSelRange const *ranges, uint32_t count, XtkChangeStamp change
+) {
+	if (count > 0u && (!ranges || count > UINT32_MAX / ( uint32_t ) sizeof(XtkSelRange))) return false;
+	return xtk_ctrl_setbytes(
+	  scene, control, XTK_PROP_SELECTED_RANGES, ranges, count * ( uint32_t ) sizeof(XtkSelRange), change
+	);
+}
+
+uint32_t xtk_ctrl_selranges(XtkScene const *scene, XtkCtrl control, XtkSelRange const **out_ranges) {
+	if (out_ranges) *out_ranges = NULL;
+	XtkValueView view = {0};
+	if (!xtk_ctrl_get(scene, control, XTK_PROP_SELECTED_RANGES, &view, NULL)) return 0u;
+	if (view.kind != XTK_VALUE_BYTES || !view.u.bytes.data || (view.u.bytes.len % sizeof(XtkSelRange)) != 0u) return 0u;
+	if (out_ranges) *out_ranges = ( XtkSelRange const * ) ( void const * ) view.u.bytes.data;
+	return view.u.bytes.len / ( uint32_t ) sizeof(XtkSelRange);
+}
+
+bool xtk_ctrl_selected(XtkScene const *scene, XtkCtrl control, int32_t index) {
+	XtkSelRange const *ranges = NULL;
+	uint32_t           count  = xtk_ctrl_selranges(scene, control, &ranges);
+	return xtk_selranges_has(ranges, count, index);
+}
+
+bool xtk_ctrl_setdl(XtkScene *scene, XtkCtrl control, XentDl const *dl, XtkChangeStamp change) {
+	if (!scene) return false;
+	XtkTxn txn;
+	if (!xtk_txn_begin(scene, &txn)) return false;
+	if (!xtk_txn_setdl(&txn, xtk_ref_existing(control), dl, change)) {
+		xtk_txn_abort(&txn);
+		return false;
+	}
+	XtkBatchResult *result = xtk_txn_commit(&txn, NULL);
+	if (!result) return false;
+	xtk_batchresult_destroy(result);
+	return true;
 }
 
 bool xtk_ctrl_get(

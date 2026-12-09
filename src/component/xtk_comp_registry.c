@@ -2,7 +2,7 @@
 
 XtkCompRt *xtk_comp_create(void) { return ( XtkCompRt * ) xtk_alloc_zero(1, sizeof(XtkCompRt)); }
 
-void       xtk_comp_free_instance(XtkCompInst *in) {
+void       xtk_comp_freeinstance(XtkCompInst *in) {
 	xtk_alloc_free(in->props);
 	in->props = NULL;
 	in->state = NULL;
@@ -12,7 +12,7 @@ void       xtk_comp_free_instance(XtkCompInst *in) {
 void xtk_comp_destroy(XtkCompRt *rt) {
 	if (!rt) return;
 	xtk_comp_abort(rt);
-	for (uint32_t i = 0; i < rt->inst_count; i++) xtk_comp_free_instance(&rt->inst [i]);
+	for (uint32_t i = 0; i < rt->inst_count; i++) xtk_comp_freeinstance(&rt->inst [i]);
 	xtk_alloc_free(rt->inst);
 	xtk_alloc_free(rt->pending);
 	xtk_alloc_free(rt);
@@ -75,34 +75,34 @@ void xtk_comp_lockproviders(XtkCompRt *rt) {
 	if (rt) rt->providers_locked = true;
 }
 
-XtkCompInst *xtk_comp_find_instance(XtkCompRt *rt, XtkCtrl control) {
+XtkCompInst *xtk_comp_findinstance(XtkCompRt *rt, XtkCtrl control) {
 	for (uint32_t i = 0; i < rt->inst_count; i++)
 		if (rt->inst [i].live && rt->inst [i].control == control) return &rt->inst [i];
 	return NULL;
 }
 
-XtkCompInst const *xtk_comp_findinst_const(XtkCompRt const *rt, XtkCtrl control) {
+XtkCompInst const *xtk_comp_findinstconst(XtkCompRt const *rt, XtkCtrl control) {
 	for (uint32_t i = 0; i < rt->inst_count; i++)
 		if (rt->inst [i].live && rt->inst [i].control == control) return &rt->inst [i];
 	return NULL;
 }
 
 bool xtk_comp_hasinst(XtkCompRt const *rt, XtkCtrl control) {
-	return rt && xtk_comp_findinst_const(rt, control) != NULL;
+	return rt && xtk_comp_findinstconst(rt, control) != NULL;
 }
 
-XtkCtrl xtk_comp_content_root(XtkCompRt const *rt, XtkCtrl control) {
-	XtkCompInst const *in = rt ? xtk_comp_findinst_const(rt, control) : NULL;
+XtkCtrl xtk_comp_contentnode(XtkCompRt const *rt, XtkCtrl control) {
+	XtkCompInst const *in = rt ? xtk_comp_findinstconst(rt, control) : NULL;
 	return in ? in->content_root : XTK_CTRL_INVALID;
 }
 
-XtkCtrl xtk_comp_impl_root(XtkCompRt const *rt, XtkCtrl control) {
-	XtkCompInst const *in = rt ? xtk_comp_findinst_const(rt, control) : NULL;
+XtkCtrl xtk_comp_implnode(XtkCompRt const *rt, XtkCtrl control) {
+	XtkCompInst const *in = rt ? xtk_comp_findinstconst(rt, control) : NULL;
 	return in ? in->impl_root : XTK_CTRL_INVALID;
 }
 
 void const *xtk_comp_props(XtkCompRt const *rt, XtkCtrl control, size_t *out_size) {
-	XtkCompInst const *in = rt ? xtk_comp_findinst_const(rt, control) : NULL;
+	XtkCompInst const *in = rt ? xtk_comp_findinstconst(rt, control) : NULL;
 	if (!in) {
 		if (out_size) *out_size = 0u;
 		return NULL;

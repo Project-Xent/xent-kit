@@ -21,7 +21,23 @@ static XtkEl *menu_flyout_el(XtkUi *ui, char const *title, XtkMenuItemDesc const
 		children [i] = menu_item_el(ui, &items [i]);
 		if (!children [i]) return NULL;
 	}
-	return xtk_el_set_children(flyout, children, count) ? flyout : NULL;
+	return xtk_el_setchildren(flyout, children, count) ? flyout : NULL;
+}
+
+XtkEl *xtk_menufly(XtkUi *ui, XtkMenuItemDesc const *items, int count) {
+	if (!ui) return NULL;
+	if (count < 0 || !items) count = 0;
+	return menu_flyout_el(ui, NULL, items, count);
+}
+
+XtkEl *xtk_context_menu(XtkUi *ui, XtkEl *target, XtkMenuItemDesc const *items, int count) {
+	if (!ui || !target) return target;
+	XtkEl *flyout = xtk_menufly(ui, items, count);
+	if (!flyout) return NULL;
+	XtkElState const *tdata = XTK_EL_DATA(target);
+	if (tdata && tdata->child_count > 0 && XTK_EL_DATA(xtk_el_child(target, 0))->key.kind != XTK_KEY_NONE)
+		xtk_keyed(ui, "__xtk_context_menu", flyout);
+	return xtk_el_appendchild(target, flyout) ? target : NULL;
 }
 
 static bool dup_string_items(XtkUi *ui, char const *const **items, int *count, XtkModelVer version) {
@@ -30,7 +46,7 @@ static bool dup_string_items(XtkUi *ui, char const *const **items, int *count, X
 		*count = 0;
 		return true;
 	}
-	if (xtk_model_ver_valid(version)) return true;
+	if (xtk_model_vervalid(version)) return true;
 	char const **copy = ( char const ** ) xtk_arena_alloc(xtk_ui_arena(ui), sizeof(char *) * ( size_t ) *count);
 	if (!copy) return false;
 	for (int i = 0; i < *count; i++) copy [i] = xtk_strdup(ui, (*items) [i]);
@@ -88,7 +104,7 @@ XtkEl *xtk_dropdown(XtkUi *ui, char const *label, XtkDropdownDesc desc) {
 	desc.items = menu_items_dup(ui, desc.items, desc.nitem);
 	if (!desc.items || !XTK_EL_STORE(el, desc)) return NULL;
 	XtkEl *flyout = menu_flyout_el(ui, NULL, desc.items, desc.nitem);
-	if (!flyout || !xtk_el_set_children(el, &flyout, 1)) return NULL;
+	if (!flyout || !xtk_el_setchildren(el, &flyout, 1)) return NULL;
 	return el;
 }
 
@@ -101,7 +117,7 @@ static XtkEl *split_el(XtkUi *ui, XtkCtrlType type, char const *label, XtkSplitD
 	if (desc.nitem > 0 && !desc.items) return NULL;
 	if (!XTK_EL_STORE(el, desc)) return NULL;
 	XtkEl *flyout = menu_flyout_el(ui, NULL, desc.items, desc.nitem);
-	if (!flyout || !xtk_el_set_children(el, &flyout, 1)) return NULL;
+	if (!flyout || !xtk_el_setchildren(el, &flyout, 1)) return NULL;
 	return el;
 }
 
@@ -144,7 +160,7 @@ static bool selector_dup_items(XtkUi *ui, XtkSelectorBarDesc *desc) {
 		desc->nitem = 0;
 		return true;
 	}
-	if (xtk_model_ver_valid(desc->version)) return true;
+	if (xtk_model_vervalid(desc->version)) return true;
 	XtkSelectorItem *items
 	  = ( XtkSelectorItem * ) xtk_arena_alloc(xtk_ui_arena(ui), sizeof(XtkSelectorItem) * ( size_t ) desc->nitem);
 	if (!items) return false;
@@ -194,7 +210,7 @@ static bool menubar_set_flyouts(XtkUi *ui, XtkEl *el, XtkMenuBarDesc const *desc
 		flyouts [i] = menu_flyout_el(ui, desc->menus [i].title, desc->menus [i].items, desc->menus [i].nitem);
 		if (!flyouts [i]) return false;
 	}
-	return xtk_el_set_children(el, flyouts, desc->nmenu);
+	return xtk_el_setchildren(el, flyouts, desc->nmenu);
 }
 
 XtkEl *xtk_menubar(XtkUi *ui, XtkMenuBarDesc desc) {

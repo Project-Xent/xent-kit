@@ -33,14 +33,14 @@ typedef struct XtkPropView {
 	uint32_t      count;
 } XtkPropView;
 
-bool xtk_prop_view_build(XtkEl const *el, XtkPropPatch *items, uint32_t capacity, bool skip_model, XtkPropView *out);
-void xtk_prop_view_destroy(XtkPropView *view);
-XtkPropState      *xtk_prop_state_copy(XtkPropView view, XtkModelVer model_ver);
-XtkPropState      *xtk_prop_state_retain(XtkPropState *state);
-void               xtk_prop_state_destroy(XtkPropState *state);
-XtkPropSlot const *xtk_prop_state_find(XtkPropState const *state, XtkPropertyId id);
-void               xtk_prop_slots_release(XtkPropSlot *slots, uint32_t count);
-void xtk_prop_state_apply_patch(XtkPropState *state, XtkPropSlot const *slots, uint32_t count, XtkModelVer model_ver);
+bool xtk_prop_viewbuild(XtkEl const *el, XtkPropPatch *items, uint32_t capacity, bool skip_model, XtkPropView *out);
+void xtk_prop_viewdestroy(XtkPropView *view);
+XtkPropState      *xtk_propstate_copy(XtkPropView view, XtkModelVer model_ver);
+XtkPropState      *xtk_propstate_retain(XtkPropState *state);
+void               xtk_propstate_destroy(XtkPropState *state);
+XtkPropSlot const *xtk_propstate_find(XtkPropState const *state, XtkPropertyId id);
+void               xtk_prop_slotsrelease(XtkPropSlot *slots, uint32_t count);
+void xtk_propstate_applypatch(XtkPropState *state, XtkPropSlot const *slots, uint32_t count, XtkModelVer model_ver);
 
 typedef struct XtkEcho {
 	XtkChangeStamp stamp;
@@ -48,11 +48,11 @@ typedef struct XtkEcho {
 	uint32_t       nforce;
 } XtkEcho;
 
-bool xtk_prop_state_diff(
+bool xtk_propstate_diff(
   XtkBatch *batch, XtkNodeRef target, XtkPropState const *old, XtkPropView next, bool skip_model, XtkEcho const *echo,
   bool *changed
 );
-bool xtk_prop_state_prepare(
+bool xtk_propstate_prepare(
   XtkPropState *old, XtkPropView next, XtkModelVer model_ver, bool skip_model, XtkArena *patch_arena,
   XtkPropState **out_new, XtkPropSlot **out_patch, uint32_t *out_count
 );

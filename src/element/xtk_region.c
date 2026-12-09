@@ -3,15 +3,15 @@
 
 #include <xtk/xtk_reconcile.h>
 
-XtkNode *xtk_ui_find_region(XtkUi const *ui, uint64_t id, uint64_t revision) {
+XtkNode *xtk_ui_findregion(XtkUi const *ui, uint64_t id, uint64_t revision) {
 	if (!ui || !ui->rt || !id) return NULL;
-	return xtk_rt_region_lookup(ui->rt, id, revision);
+	return xtk_rt_regionlookup(ui->rt, id, revision);
 }
 
 static XtkEl *region_ref(XtkUi *ui, XtkNode *node, uint64_t id, uint64_t revision, uint32_t flags) {
 	XtkEl *el = xtk_el_new(ui, node->type_id, NULL);
 	if (!el) return NULL;
-	XtkElementData *data  = XTK_EL_DATA(el);
+	XtkElState *data      = XTK_EL_DATA(el);
 	data->key             = node->key;
 	data->region_id       = id;
 	data->region_revision = revision;
@@ -24,14 +24,14 @@ XtkEl *xtk_memo_region(XtkUi *ui, uint64_t id, uint64_t revision, XtkRegionBuild
 		xtk_ui_fail(ui);
 		return NULL;
 	}
-	XtkNode *node = xtk_ui_find_region(ui, id, revision);
+	XtkNode *node = xtk_ui_findregion(ui, id, revision);
 	if (node) return region_ref(ui, node, id, revision, XTK_REGION_MEMO);
 	XtkEl *el = build(ui, ctx);
 	if (!el) {
 		xtk_ui_fail(ui);
 		return NULL;
 	}
-	XtkElementData *data  = XTK_EL_DATA(el);
+	XtkElState *data      = XTK_EL_DATA(el);
 	data->region_id       = id;
 	data->region_revision = revision;
 	data->region_flags    = XTK_REGION_MEMO;
@@ -47,7 +47,7 @@ XtkEl *xtk_sub_region(XtkUi *ui, uint64_t id, XtkRegionBuildFn build, void *ctx)
 		xtk_ui_fail(ui);
 		return NULL;
 	}
-	XtkRtRegion *reg = xtk_rt_region_reusable(ui->rt, id);
+	XtkRtRegion *reg = xtk_rt_regionreusable(ui->rt, id);
 	if (reg && reg->node && !reg->dirty && (reg->flags & XTK_REGION_SUB)) {
 		reg->build = build;
 		reg->ctx   = ctx;
@@ -58,10 +58,10 @@ XtkEl *xtk_sub_region(XtkUi *ui, uint64_t id, XtkRegionBuildFn build, void *ctx)
 		xtk_ui_fail(ui);
 		return NULL;
 	}
-	XtkElementData *data = XTK_EL_DATA(el);
-	data->region_id      = id;
-	data->region_flags   = XTK_REGION_SUB;
-	data->region_build   = build;
-	data->region_ctx     = ctx;
+	XtkElState *data   = XTK_EL_DATA(el);
+	data->region_id    = id;
+	data->region_flags = XTK_REGION_SUB;
+	data->region_build = build;
+	data->region_ctx   = ctx;
 	return el;
 }

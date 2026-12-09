@@ -28,11 +28,11 @@ bool xtk_frame_settransition(XtkScene *scene, XtkCtrl control, XtkNavTransitionK
 	return xtk_ctrl_setenum(scene, control, XTK_PROP_FRAME_TRANSITION, value, change);
 }
 
-bool xtk_frame_setis_back(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+bool xtk_frame_setisback(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_FRAME_BACK, value, change);
 }
 
-bool xtk_frame_setpage_key(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
+bool xtk_frame_setpagekey(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
 	return xtk_ctrl_seti32(scene, control, XTK_PROP_FRAME_PAGE_KEY, value, change);
 }
 

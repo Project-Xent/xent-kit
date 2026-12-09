@@ -54,7 +54,7 @@ static bool picker_emit(XtkBatch *batch, XtkNodeRef target, PickerField const *f
 #define PICKER_EMIT(batch_, target_, fields_)                                      \
 	picker_emit(batch_, target_, fields_, sizeof(fields_) / sizeof((fields_) [0]))
 
-bool xtk_encode_date_picker(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
+bool xtk_encode_datepicker(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
 	XtkDatePickerDesc const *d         = XTK_EL_DETAIL(el, XtkDatePickerDesc);
 	XtkDatePickerDesc const *o         = prev ? XTK_EL_DETAIL(prev, XtkDatePickerDesc) : NULL;
 	PickerField              fields [] = {
@@ -67,7 +67,7 @@ bool xtk_encode_date_picker(XtkBatch *batch, XtkNodeRef target, XtkEl const *pre
 	return PICKER_EMIT(batch, target, fields);
 }
 
-bool xtk_encode_time_picker(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
+bool xtk_encode_timepicker(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
 	XtkTimePickerDesc const *d         = XTK_EL_DETAIL(el, XtkTimePickerDesc);
 	XtkTimePickerDesc const *o         = prev ? XTK_EL_DETAIL(prev, XtkTimePickerDesc) : NULL;
 	int32_t                  now       = d->has_time ? d->minutes : -1;
@@ -96,7 +96,7 @@ bool xtk_encode_calendar(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, 
 	return PICKER_EMIT(batch, target, fields);
 }
 
-bool xtk_encode_color_picker(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
+bool xtk_encode_colorpicker(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
 	XtkColorPickerDesc const *d         = XTK_EL_DETAIL(el, XtkColorPickerDesc);
 	XtkColorPickerDesc const *o         = prev ? XTK_EL_DETAIL(prev, XtkColorPickerDesc) : NULL;
 	PickerField               fields [] = {

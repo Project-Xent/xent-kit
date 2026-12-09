@@ -1,5 +1,53 @@
 # Changelog
 
+## 0.4.3
+
+- added the six standard WinUI vector `Shapes` controls (`rectangle`,
+  `ellipse`, `line`, `polyline`, `polygon`, `path`) with `XtkShapeStyle`,
+  `XtkStretch`, `XtkFillRule`, `XtkLineCap`, `XtkLineJoin`, declarative
+  builders (`xtk_rectangle`, `xtk_ellipse`, `xtk_line`, `xtk_polyline`,
+  `xtk_polygon`, `xtk_path`), typed imperative APIs in `xtk_controls.h`, and
+  binding support across all five official bindings; opened the `canvas`
+  display-list drawing surface (`XTK_PROP_CANVAS_DL`, `XtkCanvasDesc` taking
+  either `XentDl const *` or revision-tagged `bytes`/`len`, `xtk_canvas`,
+  `xtk_txn_setdl` / `xtk_ctrl_setdl`, `xtk_txn_setbytes` / `xtk_ctrl_setbytes`,
+  `xtk_rt_postbytes`) with type-safe `Canvas` command recorders in every
+  binding;
+- added closed-interval multi-selection and marquee selection read/write APIs
+  (`XtkSelRange { first, last }`) for `list`, `listbox`, `gridview`, and
+  `itemsview`: `XTK_PROP_SELECTED_RANGES`, `XTK_EVENT_SELECT_RANGES`
+  (`XTK_EVENT_PAYLOAD_RANGES` carrying `(data, count, lead)`),
+  `xtk_selranges_has`, `xtk_selranges_count`, `xtk_ctrl_selranges`,
+  `xtk_ctrl_selected`, `xtk_txn_setselranges`, `xtk_ctrl_setselranges`,
+  declarative `sel_ranges` / `nsel_range` / `select_ranges` fields, and selection
+  range collection helpers in all five bindings;
+- added declarative `ContextFlyout` helpers `xtk_menufly` and `xtk_context_menu`
+  (automatically assigning sibling keys) to attach a `MenuFlyout` to arbitrary
+  containers, cards, and list rows;
+- added horizontal scroll synchronization for `colheader` and virtualized lists:
+  `XTK_PROP_CONTENT_WIDTH` (`contentw`), `XtkColHeaderProps` (`x`),
+  `XtkScrollPos` (`xtk_msg_scrollpos`), `xtk_colheader_scroll`, `contentw` /
+  `scroll_x` / `scroll_y` / `scroll` on `XtkListDesc` and `XtkGridViewDesc`,
+  and matching properties/events across the bindings;
+- replaced `_Thread_local` globals in `xtk_thread.c`, `xtk_alloc.c`, and
+  `xtk_batch_builder.c` with Win32 `FlsAlloc` / `TlsAlloc` dynamic slots on
+  Windows, eliminating static `.tls` sections and `SECREL` relocations so
+  `xent-go` can statically link `.syso` objects under `CGO_ENABLED=0`;
+- normalized multi-underscore public and generated control API names and
+  cleared all Clang 23 and MSVC warnings.
+
+### Breaking changes
+
+| Change | Migration |
+| --- | --- |
+| `xtk_channel_set_bool` / `_i32` / `_f32` / `_f64` / `_enum` / `_color` / `_resource` / `_string` renamed to `xtk_channel_setbool` / `seti32` / `setf32` / `setf64` / `setenum` / `setcolor` / `setresource` / `setstring` | Update generated and direct `XtkChannel` callers |
+| `xtk_nav_recommended_transition` renamed to `xtk_nav_transition` | Update callers |
+| `xtk_nav_header_template` renamed to `xtk_nav_headertemplate` | Update callers |
+| `xtk_rt_invalidate_region` renamed to `xtk_region_invalidate` | Update callers |
+| `xtk_alloc_test_reset` / `xtk_alloc_fail_at` / `xtk_alloc_test_stats` renamed to `xtk_alloc_reset` / `xtk_alloc_failat` / `xtk_alloc_stats` | Update allocator fault-injection tests |
+| `xtk_colheader_create` takes `XtkColHeaderProps const *` instead of `XtkLayoutProps const *` | Pass `XtkColHeaderProps` (use `.layout` for layout fields) |
+| Generated `xtk_controls.h` setters fuse multi-word properties (`xtk_progress_setborderwidth`, `xtk_dialog_setdefaultbutton`, `xtk_nav_setsettingsvisible`, `xtk_nav_setpanetitle`, `xtk_nav_setalwaysshowheader`, `xtk_nav_setbackbutton`, `xtk_nav_setbackenabled`, `xtk_frame_setisback`, `xtk_frame_setpagekey`) | Remove underscores after `set` in those generated imperative setters |
+
 ## 0.4.2
 
 - added `XTK_PROP_LANG`, declarative `xtk_lang(ui, el, lang)`, and the `lang`

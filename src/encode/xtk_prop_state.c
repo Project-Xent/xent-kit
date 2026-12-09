@@ -43,15 +43,15 @@ static uint32_t prop_view_dedup(XtkPropPatch *items, uint32_t count) {
 	return out;
 }
 
-bool xtk_prop_view_build(XtkEl const *el, XtkPropPatch *items, uint32_t capacity, bool skip_model, XtkPropView *out) {
+bool xtk_prop_viewbuild(XtkEl const *el, XtkPropPatch *items, uint32_t capacity, bool skip_model, XtkPropView *out) {
 	if (!el || !items || !capacity || !out) return false;
 	*out = (XtkPropView) {0};
 	XtkBatchOp ops [XTK_PROP_STANDARD_COUNT + 1u];
 	if (capacity > XTK_PROP_STANDARD_COUNT + 1u) capacity = XTK_PROP_STANDARD_COUNT + 1u;
 	XtkBatch capture;
-	if (!xtk_batch_capture_begin(&capture, ops, capacity)) return false;
-	bool ok = xtk_encode_props_view(&capture, xtk_ref_existing(( XtkCtrl ) 1u), el, skip_model);
-	xtk_batch_capture_end(&capture);
+	if (!xtk_batch_capturebegin(&capture, ops, capacity)) return false;
+	bool ok = xtk_encode_propsview(&capture, xtk_ref_existing(( XtkCtrl ) 1u), el, skip_model);
+	xtk_batch_captureend(&capture);
 	for (uint32_t i = 0; i < capture.count; i++) items [i] = capture.ops [i].u.set_prop.patch;
 	if (!ok) {
 		prop_view_items_destroy(items, capture.count);
@@ -63,7 +63,7 @@ bool xtk_prop_view_build(XtkEl const *el, XtkPropPatch *items, uint32_t capacity
 	return true;
 }
 
-void xtk_prop_view_destroy(XtkPropView *view) {
+void xtk_prop_viewdestroy(XtkPropView *view) {
 	if (!view) return;
 	prop_view_items_destroy(view->items, view->count);
 	*view = (XtkPropView) {0};
@@ -90,7 +90,7 @@ static void blob_release(XtkPropBlob *blob) {
 	if (blob && --blob->refcount == 0u) xtk_alloc_free(blob);
 }
 
-void xtk_prop_slots_release(XtkPropSlot *slots, uint32_t count) {
+void xtk_prop_slotsrelease(XtkPropSlot *slots, uint32_t count) {
 	if (!slots) return;
 	for (uint32_t i = 0; i < count; i++) blob_release(slots [i].blob);
 }
@@ -153,7 +153,7 @@ static size_t inline_payload_bytes(XtkPropView view) {
 	return extra;
 }
 
-XtkPropState *xtk_prop_state_copy(XtkPropView view, XtkModelVer model_ver) {
+XtkPropState *xtk_propstate_copy(XtkPropView view, XtkModelVer model_ver) {
 	if (( size_t ) view.count > (SIZE_MAX - sizeof(XtkPropState)) / sizeof(XtkPropSlot)) return NULL;
 	size_t head  = sizeof(XtkPropState) + ( size_t ) view.count * sizeof(XtkPropSlot);
 	size_t extra = inline_payload_bytes(view);
@@ -176,18 +176,18 @@ XtkPropState *xtk_prop_state_copy(XtkPropView view, XtkModelVer model_ver) {
 	return state;
 }
 
-XtkPropState *xtk_prop_state_retain(XtkPropState *state) {
+XtkPropState *xtk_propstate_retain(XtkPropState *state) {
 	if (state) state->refcount++;
 	return state;
 }
 
-void xtk_prop_state_destroy(XtkPropState *state) {
+void xtk_propstate_destroy(XtkPropState *state) {
 	if (!state || --state->refcount > 0u) return;
-	xtk_prop_slots_release(state->items, state->count);
+	xtk_prop_slotsrelease(state->items, state->count);
 	xtk_alloc_free(state);
 }
 
-XtkPropSlot const *xtk_prop_state_find(XtkPropState const *state, XtkPropertyId id) {
+XtkPropSlot const *xtk_propstate_find(XtkPropState const *state, XtkPropertyId id) {
 	if (!state || !state->count) return NULL;
 	uint32_t lo = 0u, hi = state->count;
 	while (lo < hi) {
@@ -230,12 +230,14 @@ static bool value_equal(XtkValue const *a, XtkValue const *b) {
 }
 
 static bool is_model_prop(XtkPropertyId id) {
-	return id == XTK_PROP_ITEMS || id == XTK_PROP_NAV_MODEL || id == XTK_PROP_GROUPS;
+	return id == XTK_PROP_ITEMS || id == XTK_PROP_NAV_MODEL || id == XTK_PROP_GROUPS || id == XTK_PROP_CANVAS_DL;
 }
 
 static XtkValue default_value(XtkPropertyId id, XtkValueKind kind) {
 	XtkValue value = {.kind = kind};
 	if (id == XTK_PROP_WIDTH || id == XTK_PROP_HEIGHT) value.u.f32 = NAN;
+	if (id == XTK_PROP_STROKE_WIDTH) value.u.f32 = 1.0f;
+	if (id == XTK_PROP_STROKE_MITER_LIMIT) value.u.f32 = 10.0f;
 	if (id == XTK_PROP_ENABLED || id == XTK_PROP_SETTINGS_VISIBLE || id == XTK_PROP_ALWAYS_SHOW_HEADER)
 		value.u.b = true;
 	if (kind == XTK_VALUE_STRING) {
@@ -301,7 +303,7 @@ static bool diff_drain_tails(
 	return true;
 }
 
-bool xtk_prop_state_diff(
+bool xtk_propstate_diff(
   XtkBatch *batch, XtkNodeRef target, XtkPropState const *old, XtkPropView next, bool skip_model, XtkEcho const *echo,
   bool *changed
 ) {
@@ -393,7 +395,7 @@ static bool merge_slots(
 	*out_count = k;
 	return true;
 fail:
-	xtk_prop_slots_release(out, k);
+	xtk_prop_slotsrelease(out, k);
 	return false;
 }
 
@@ -420,7 +422,7 @@ static bool stage_in_place_patch(
 	XtkPropSlot *staged
 	  = count ? ( XtkPropSlot * ) xtk_arena_alloc(patch_arena, ( size_t ) count * sizeof(*staged)) : NULL;
 	if (count && !staged) {
-		xtk_prop_slots_release(merged, count);
+		xtk_prop_slotsrelease(merged, count);
 		return false;
 	}
 	if (count) memcpy(staged, merged, ( size_t ) count * sizeof(*staged));
@@ -429,7 +431,7 @@ static bool stage_in_place_patch(
 	return true;
 }
 
-bool xtk_prop_state_prepare(
+bool xtk_propstate_prepare(
   XtkPropState *old, XtkPropView next, XtkModelVer model_ver, bool skip_model, XtkArena *patch_arena,
   XtkPropState **out_new, XtkPropSlot **out_patch, uint32_t *out_count
 ) {
@@ -444,16 +446,16 @@ bool xtk_prop_state_prepare(
 	if (in_place) return stage_in_place_patch(patch_arena, merged, count, out_patch, out_count);
 	XtkPropState *state = state_alloc_slots(merged, count, old ? old->revision + 1u : 1u, model_ver);
 	if (!state) {
-		xtk_prop_slots_release(merged, count);
+		xtk_prop_slotsrelease(merged, count);
 		return false;
 	}
 	*out_new = state;
 	return true;
 }
 
-void xtk_prop_state_apply_patch(XtkPropState *state, XtkPropSlot const *slots, uint32_t count, XtkModelVer model_ver) {
+void xtk_propstate_applypatch(XtkPropState *state, XtkPropSlot const *slots, uint32_t count, XtkModelVer model_ver) {
 	if (!state) return;
-	xtk_prop_slots_release(state->items, state->count);
+	xtk_prop_slotsrelease(state->items, state->count);
 	if (count) memcpy(state->items, slots, ( size_t ) count * sizeof(XtkPropSlot));
 	state->count     = count;
 	state->model_ver = model_ver;

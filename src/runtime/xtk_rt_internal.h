@@ -68,11 +68,11 @@ struct XtkRt {
 	XtkBatch          *batch;
 };
 
-struct XtkRtRegion *xtk_rt_region_find(struct XtkRt const *rt, uint64_t id);
-struct XtkRtRegion *xtk_rt_region_reusable(struct XtkRt const *rt, uint64_t id);
+struct XtkRtRegion *xtk_rt_regionfind(struct XtkRt const *rt, uint64_t id);
+struct XtkRtRegion *xtk_rt_regionreusable(struct XtkRt const *rt, uint64_t id);
 bool                xtk_rt_remounting(struct XtkRt const *rt, XtkCtrlId type);
-struct XtkNode     *xtk_rt_region_lookup(struct XtkRt const *rt, uint64_t id, uint64_t revision);
-bool                xtk_rt_region_register(struct XtkRt *rt, struct XtkNode *node);
-void                xtk_rt_region_remove(struct XtkRt *rt, struct XtkNode const *node);
+struct XtkNode     *xtk_rt_regionlookup(struct XtkRt const *rt, uint64_t id, uint64_t revision);
+bool                xtk_rt_regionregister(struct XtkRt *rt, struct XtkNode *node);
+void                xtk_rt_regionremove(struct XtkRt *rt, struct XtkNode const *node);
 
 #endif

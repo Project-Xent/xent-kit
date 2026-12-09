@@ -15,8 +15,8 @@ typedef struct XtkKeyedMatch {
 	int   moves_needed;
 } XtkKeyedMatch;
 
-bool xtk_plan_match_keyed(XtkNode const *old_node, XtkEl const *next_el, XtkScratch *scratch, XtkKeyedMatch *match);
+bool xtk_plan_matchkeyed(XtkNode const *old_node, XtkEl const *next_el, XtkScratch *scratch, XtkKeyedMatch *match);
 
-bool xtk_plan_same_type(XtkNode const *old_node, XtkEl const *next_el);
+bool xtk_plan_sametype(XtkNode const *old_node, XtkEl const *next_el);
 
 #endif
