@@ -178,6 +178,26 @@ bool xtk_combo_seteditable(XtkScene *scene, XtkCtrl control, bool value, XtkChan
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_IS_EDITABLE, value, change);
 }
 
+bool xtk_combo_setopen(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_OPEN, value, change);
+}
+
+bool xtk_combo_setmaxdropdownh(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
+	return xtk_ctrl_setf32(scene, control, XTK_PROP_MAX_DROPDOWN_HEIGHT, value, change);
+}
+
+bool xtk_combo_settextsearch(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_TEXT_SEARCH, value, change);
+}
+
+bool xtk_combo_setheader(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_HEADER, data, xtk_controls_textlen(data, len), change);
+}
+
+bool xtk_combo_setdescription(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_DESCRIPTION, data, xtk_controls_textlen(data, len), change);
+}
+
 bool xtk_combo_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }
@@ -200,6 +220,10 @@ XtkSubRef xtk_combo_oninvoke(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void
 
 XtkSubRef xtk_combo_onsubmit(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
 	return xtk_txn_on(txn, target, XTK_EVENT_SUBMIT_STRING, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_combo_onopen(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_OPEN, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
 }
 
 XtkSubRef xtk_combo_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {

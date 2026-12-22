@@ -190,6 +190,26 @@ bool xtk_dialog_setopen(XtkScene *scene, XtkCtrl control, bool value, XtkChangeS
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_OPEN, value, change);
 }
 
+bool xtk_dialog_setprimaryenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_PRIMARY_ENABLED, value, change);
+}
+
+bool xtk_dialog_setsecondaryenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_SECONDARY_ENABLED, value, change);
+}
+
+bool xtk_dialog_setfullsize(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_FULL_SIZE, value, change);
+}
+
+bool xtk_dialog_setclosable(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_CLOSABLE, value, change);
+}
+
+bool xtk_dialog_setdeferclose(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_DEFER_CLOSE, value, change);
+}
+
 bool xtk_dialog_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }
@@ -208,6 +228,14 @@ XtkSubRef xtk_dialog_onclose(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void
 
 XtkSubRef xtk_dialog_oninvoke(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
 	return xtk_txn_on(txn, target, XTK_EVENT_INVOKE, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_dialog_onopened(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_OPENED, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_dialog_onclosing(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_CLOSING, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
 }
 
 XtkSubRef xtk_dialog_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {

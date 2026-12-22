@@ -178,8 +178,44 @@ bool xtk_number_setstep(XtkScene *scene, XtkCtrl control, double value, XtkChang
 	return xtk_ctrl_setf64(scene, control, XTK_PROP_STEP_F64, value, change);
 }
 
-bool xtk_number_sethidespin(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
-	return xtk_ctrl_setbool(scene, control, XTK_PROP_HIDE_SPIN, value, change);
+bool xtk_number_setspin(XtkScene *scene, XtkCtrl control, XtkSpinPlacement value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_SPIN_PLACEMENT, value, change);
+}
+
+bool xtk_number_setlargestep(XtkScene *scene, XtkCtrl control, double value, XtkChangeStamp change) {
+	return xtk_ctrl_setf64(scene, control, XTK_PROP_LARGE_STEP_F64, value, change);
+}
+
+bool xtk_number_setvalidation(XtkScene *scene, XtkCtrl control, XtkNumberValidation value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_VALIDATION_MODE, value, change);
+}
+
+bool xtk_number_setwrapenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_WRAP_ENABLED, value, change);
+}
+
+bool xtk_number_setexpression(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_ACCEPTS_EXPRESSION, value, change);
+}
+
+bool xtk_number_setplaceholder(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_PLACEHOLDER, data, xtk_controls_textlen(data, len), change);
+}
+
+bool xtk_number_settextalign(XtkScene *scene, XtkCtrl control, XtkTextAlign value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_TEXT_ALIGN, value, change);
+}
+
+bool xtk_number_setheader(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_HEADER, data, xtk_controls_textlen(data, len), change);
+}
+
+bool xtk_number_setdescription(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_DESCRIPTION, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_number_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {

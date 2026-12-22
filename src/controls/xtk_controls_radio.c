@@ -1,7 +1,7 @@
 #include "xtk_controls_internal.h"
 
 XtkLocalId xtk_radio_create(XtkTxn *txn, XtkNodeRef parent, XtkToggleProps const *props) {
-	return xtk_controls_create(txn, XTK_CTRL_RADIO, parent, props, &xtk_pack_toggle);
+	return xtk_controls_create(txn, XTK_CTRL_RADIO, parent, props, &xtk_pack_radio);
 }
 
 bool xtk_radio_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
@@ -168,6 +168,14 @@ bool xtk_radio_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChang
 
 bool xtk_radio_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_CHECKED, value, change);
+}
+
+bool xtk_radio_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_CLICK_MODE, value, change);
+}
+
+bool xtk_radio_setgroupname(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_GROUP_NAME, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_radio_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {

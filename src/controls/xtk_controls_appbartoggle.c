@@ -218,6 +218,10 @@ bool xtk_appbartoggle_setorder(XtkScene *scene, XtkCtrl control, int32_t value, 
 	return xtk_ctrl_seti32(scene, control, XTK_PROP_DYNAMIC_OVERFLOW_ORDER, value, change);
 }
 
+bool xtk_appbartoggle_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_CLICK_MODE, value, change);
+}
+
 bool xtk_appbartoggle_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }

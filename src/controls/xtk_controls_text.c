@@ -170,6 +170,14 @@ bool xtk_text_setfontweight(XtkScene *scene, XtkCtrl control, XtkFontWeight valu
 	return xtk_ctrl_setenum(scene, control, XTK_PROP_FONT_WEIGHT, value, change);
 }
 
+bool xtk_text_setfontstyle(XtkScene *scene, XtkCtrl control, XtkFontStyle value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_FONT_STYLE, value, change);
+}
+
+bool xtk_text_setdecorations(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
+	return xtk_ctrl_seti32(scene, control, XTK_PROP_TEXT_DECORATIONS, value, change);
+}
+
 bool xtk_text_settextalign(XtkScene *scene, XtkCtrl control, XtkTextAlign value, XtkChangeStamp change) {
 	return xtk_ctrl_setenum(scene, control, XTK_PROP_TEXT_ALIGN, value, change);
 }

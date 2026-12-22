@@ -218,6 +218,30 @@ bool xtk_scroll_sety(XtkScene *scene, XtkCtrl control, float value, XtkChangeSta
 	return xtk_ctrl_setf32(scene, control, XTK_PROP_SCROLL_Y, value, change);
 }
 
+bool xtk_scroll_sethbar(XtkScene *scene, XtkCtrl control, XtkScrollBarVis value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_H_SCROLLBAR_VIS, value, change);
+}
+
+bool xtk_scroll_setvbar(XtkScene *scene, XtkCtrl control, XtkScrollBarVis value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_V_SCROLLBAR_VIS, value, change);
+}
+
+bool xtk_scroll_sethmode(XtkScene *scene, XtkCtrl control, XtkScrollMode value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_H_SCROLL_MODE, value, change);
+}
+
+bool xtk_scroll_setvmode(XtkScene *scene, XtkCtrl control, XtkScrollMode value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_V_SCROLL_MODE, value, change);
+}
+
+bool xtk_scroll_sethanchor(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
+	return xtk_ctrl_setf32(scene, control, XTK_PROP_H_ANCHOR_RATIO, value, change);
+}
+
+bool xtk_scroll_setvanchor(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
+	return xtk_ctrl_setf32(scene, control, XTK_PROP_V_ANCHOR_RATIO, value, change);
+}
+
 bool xtk_scroll_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }
@@ -232,6 +256,10 @@ bool xtk_scroll_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, Xtk
 
 XtkSubRef xtk_scroll_onscroll(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
 	return xtk_txn_on(txn, target, XTK_EVENT_SCROLL, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_scroll_onscrollend(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_SCROLL_COMPLETED, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
 }
 
 XtkSubRef xtk_scroll_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {

@@ -516,6 +516,12 @@ static bool encode_stack(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, 
 	    || value_enum(batch, target, XTK_PROP_FLOW_DIRECTION, ( uint32_t ) stack->flow);
 }
 
+static bool
+encode_field(XtkBatch *batch, XtkNodeRef target, bool has_prev, char const *const old [2], char const *const now [2]) {
+	return (!str_prop_changed(old [0], has_prev, now [0]) || value_string(batch, target, XTK_PROP_HEADER, now [0]))
+	    && (!str_prop_changed(old [1], has_prev, now [1]) || value_string(batch, target, XTK_PROP_DESCRIPTION, now [1]));
+}
+
 typedef struct InputFields {
 	char const *content;
 	bool        disabled;
@@ -543,13 +549,52 @@ static bool encode_dragdrop(XtkBatch *batch, XtkNodeRef target, XtkEl const *pre
 	    && encode_string_change(batch, target, XTK_PROP_DRAG_FILES, true, old->drag_files, dnd->drag_files);
 }
 
-static bool encode_textbox_mode(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
-	if (XTK_EL_DATA(el)->type != XTK_CTRL_TEXTBOX) return true;
+static bool encode_password_mode(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
 	XtkTextBoxDesc const *desc = XTK_EL_DETAIL(el, XtkTextBoxDesc);
 	XtkTextBoxDesc const  none = {0};
 	XtkTextBoxDesc const *was  = prev ? XTK_EL_DETAIL(prev, XtkTextBoxDesc) : &none;
-	return encode_bool_change(batch, target, XTK_PROP_MULTILINE, true, was->multiline, desc->multiline)
-	    && encode_bool_change(batch, target, XTK_PROP_READ_ONLY, true, was->readonly, desc->readonly);
+	if (str_prop_changed(was->password_char, prev != NULL, desc->password_char)
+	    && !value_string(batch, target, XTK_PROP_PASSWORD_CHAR, desc->password_char))
+		return false;
+	ScalarField const fields [] = {
+	  {XTK_PROP_MAX_LENGTH,  SCALAR_I32,  was->max_length != desc->max_length, {.i32 = desc->max_length}         },
+	  {XTK_PROP_REVEAL_MODE, SCALAR_ENUM, was->reveal != desc->reveal,         {.u32 = ( uint32_t ) desc->reveal}},
+	};
+	return encode_scalar_fields(batch, target, fields, 2u);
+}
+
+static bool encode_textbox_selection(
+  XtkBatch *batch, XtkNodeRef target, bool has_prev, XtkTextBoxDesc const *was, XtkTextBoxDesc const *desc
+) {
+	if (desc->selection.tag == 0) return true;
+	ScalarField const fields [] = {
+	  {XTK_PROP_SELECTION_START,  SCALAR_I32, !has_prev || was->sel_start != desc->sel_start,   {.i32 = desc->sel_start}},
+	  {XTK_PROP_SELECTION_LENGTH, SCALAR_I32, !has_prev || was->sel_length != desc->sel_length,
+	   {.i32 = desc->sel_length}                                                                                        },
+	};
+	return encode_scalar_fields(batch, target, fields, 2u);
+}
+
+static bool encode_textbox_mode(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
+	XtkCtrlType type = XTK_EL_DATA(el)->type;
+	if (type == XTK_CTRL_SUGGEST) return true;
+	XtkTextBoxDesc const *desc    = XTK_EL_DETAIL(el, XtkTextBoxDesc);
+	XtkTextBoxDesc const  none    = {0};
+	XtkTextBoxDesc const *was     = prev ? XTK_EL_DETAIL(prev, XtkTextBoxDesc) : &none;
+	char const *const     old [2] = {was->header, was->description};
+	char const *const     now [2] = {desc->header, desc->description};
+	if (!encode_field(batch, target, prev != NULL, old, now)) return false;
+	if (type == XTK_CTRL_PASSWORD) return encode_password_mode(batch, target, prev, el);
+	ScalarField const fields [] = {
+	  {XTK_PROP_MULTILINE,        SCALAR_BOOL, was->multiline != desc->multiline,   {.b = desc->multiline}            },
+	  {XTK_PROP_READ_ONLY,        SCALAR_BOOL, was->readonly != desc->readonly,     {.b = desc->readonly}             },
+	  {XTK_PROP_TEXT_WRAP,        SCALAR_BOOL, was->wrap != desc->wrap,             {.b = desc->wrap}                 },
+	  {XTK_PROP_MAX_LENGTH,       SCALAR_I32,  was->max_length != desc->max_length, {.i32 = desc->max_length}         },
+	  {XTK_PROP_TEXT_ALIGN,       SCALAR_ENUM, was->align != desc->align,           {.u32 = ( uint32_t ) desc->align} },
+	  {XTK_PROP_CHARACTER_CASING, SCALAR_ENUM, was->casing != desc->casing,         {.u32 = ( uint32_t ) desc->casing}},
+	};
+	return encode_scalar_fields(batch, target, fields, 6u)
+	    && encode_textbox_selection(batch, target, prev != NULL, was, desc);
 }
 
 static bool encode_input(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
@@ -566,6 +611,7 @@ static bool encode_input(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, 
 static bool encode_text(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
 	if (XTK_EL_DATA(el)->type == XTK_CTRL_IMAGE) return true;
 	if (XTK_EL_DATA(el)->type == XTK_CTRL_RATING) return true;
+	if (XTK_EL_DATA(el)->type == XTK_CTRL_COMBO) return true;
 	if (XTK_EL_DATA(el)->type == XTK_CTRL_TEXTBOX
 	    || XTK_EL_DATA(el)->type == XTK_CTRL_PASSWORD
 	    || XTK_EL_DATA(el)->type == XTK_CTRL_SUGGEST)
@@ -587,23 +633,76 @@ static bool encode_check_state(XtkBatch *batch, XtkNodeRef target, XtkEl const *
 	    || value_bool(batch, target, XTK_PROP_INDETERMINATE, desc->indeterminate);
 }
 
+static bool
+encode_click_mode(XtkBatch *batch, XtkNodeRef target, bool has_prev, XtkClickMode old_mode, XtkClickMode mode) {
+	if (has_prev ? old_mode == mode : mode == XTK_CLICK_RELEASE) return true;
+	return value_enum(batch, target, XTK_PROP_CLICK_MODE, ( uint32_t ) mode);
+}
+
+static bool encode_switch_text(
+  XtkBatch *batch, XtkNodeRef target, XtkPropertyId id, char const *old, char const *value, char const *fallback
+) {
+	if (old == value || (old && value && streq(old, value))) return true;
+	return value_string(batch, target, id, value ? value : fallback);
+}
+
+static bool encode_toggle_extra(
+  XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el, XtkToggleDesc const *desc,
+  XtkToggleDesc const *old
+) {
+	if (XTK_EL_DATA(el)->type == XTK_CTRL_RADIO) {
+		return encode_string_change(
+		  batch, target, XTK_PROP_GROUP_NAME, prev != NULL, old ? old->group_name : NULL, desc->group_name
+		);
+	}
+	if (XTK_EL_DATA(el)->type != XTK_CTRL_SWITCH) return true;
+	if (!encode_string_change(batch, target, XTK_PROP_HEADER, prev != NULL, old ? old->header : NULL, desc->header))
+		return false;
+	return encode_switch_text(batch, target, XTK_PROP_ON_CONTENT, old ? old->on_content : NULL, desc->on_content, "On")
+	    && encode_switch_text(
+		  batch, target, XTK_PROP_OFF_CONTENT, old ? old->off_content : NULL, desc->off_content, "Off"
+		);
+}
+
 static bool encode_toggle(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
 	if (XTK_EL_DATA(el)->type != XTK_CTRL_CHECKBOX
 	    && XTK_EL_DATA(el)->type != XTK_CTRL_RADIO
 	    && XTK_EL_DATA(el)->type != XTK_CTRL_SWITCH)
 		return true;
-	if ((!prev || XTK_EL_DETAIL(prev, XtkToggleDesc)->checked != XTK_EL_DETAIL(el, XtkToggleDesc)->checked)
-	    && !value_bool(batch, target, XTK_PROP_CHECKED, XTK_EL_DETAIL(el, XtkToggleDesc)->checked))
+	XtkToggleDesc const *desc = XTK_EL_DETAIL(el, XtkToggleDesc);
+	XtkToggleDesc const *old  = prev ? XTK_EL_DETAIL(prev, XtkToggleDesc) : NULL;
+	if ((!old || old->checked != desc->checked) && !value_bool(batch, target, XTK_PROP_CHECKED, desc->checked))
 		return false;
 	if (!encode_check_state(batch, target, prev, el)) return false;
-	return (prev && XTK_EL_DETAIL(prev, XtkToggleDesc)->disabled == XTK_EL_DETAIL(el, XtkToggleDesc)->disabled)
-	    || value_bool(batch, target, XTK_PROP_ENABLED, !XTK_EL_DETAIL(el, XtkToggleDesc)->disabled);
+	if (!encode_click_mode(batch, target, old != NULL, old ? old->click_mode : XTK_CLICK_RELEASE, desc->click_mode))
+		return false;
+	if (!encode_toggle_extra(batch, target, prev, el, desc, old)) return false;
+	return (old && old->disabled == desc->disabled) || value_bool(batch, target, XTK_PROP_ENABLED, !desc->disabled);
 }
 
 static bool
 encode_icon_change(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, char const *old_icon, char const *icon) {
 	if ((!prev || !streq(old_icon, icon)) && icon && !value_string(batch, target, XTK_PROP_ICON, icon)) return false;
 	return !(prev && !icon && old_icon) || value_string(batch, target, XTK_PROP_ICON, "");
+}
+
+static int32_t repeat_delay(XtkButtonDesc const *button) {
+	return button && button->has_delay ? button->delay_ms : XTK_REPEAT_DELAY_DEFAULT;
+}
+
+static int32_t repeat_interval(XtkButtonDesc const *button) {
+	return button && button->interval_ms ? button->interval_ms : XTK_REPEAT_INTERVAL_DEFAULT;
+}
+
+static bool encode_repeat_timing(
+  XtkBatch *batch, XtkNodeRef target, XtkEl const *el, XtkButtonDesc const *button, XtkButtonDesc const *old
+) {
+	if (XTK_EL_DATA(el)->type != XTK_CTRL_REPEAT) return true;
+	if (repeat_delay(old) != repeat_delay(button)
+	    && !value_i32(batch, target, XTK_PROP_REPEAT_DELAY, repeat_delay(button)))
+		return false;
+	return repeat_interval(old) == repeat_interval(button)
+	    || value_i32(batch, target, XTK_PROP_REPEAT_INTERVAL, repeat_interval(button));
 }
 
 static bool encode_plain_button(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
@@ -617,6 +716,9 @@ static bool encode_plain_button(XtkBatch *batch, XtkNodeRef target, XtkEl const 
 	if ((!prev || old->style != button->style)
 	    && !value_enum(batch, target, XTK_PROP_BUTTON_STYLE, ( uint32_t ) button->style))
 		return false;
+	if (!encode_click_mode(batch, target, old != NULL, old ? old->click_mode : XTK_CLICK_RELEASE, button->click_mode))
+		return false;
+	if (!encode_repeat_timing(batch, target, el, button, old)) return false;
 	return (prev && old_en == enabled) || value_bool(batch, target, XTK_PROP_ENABLED, enabled);
 }
 
@@ -658,6 +760,8 @@ static bool encode_link(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, X
 	XtkHyperlinkDesc const *desc = XTK_EL_DETAIL(el, XtkHyperlinkDesc);
 	XtkHyperlinkDesc const *old  = prev ? XTK_EL_DETAIL(prev, XtkHyperlinkDesc) : NULL;
 	if (!encode_string_change(batch, target, XTK_PROP_URL, old != NULL, old ? old->url : NULL, desc->url)) return false;
+	if (!encode_click_mode(batch, target, old != NULL, old ? old->click_mode : XTK_CLICK_RELEASE, desc->click_mode))
+		return false;
 	return encode_bool_change(
 	  batch, target, XTK_PROP_ENABLED, old != NULL, old ? !old->disabled : true, !desc->disabled
 	);
@@ -665,11 +769,75 @@ static bool encode_link(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, X
 
 static bool encode_menu_item(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
 	if (XTK_EL_DATA(el)->type != XTK_CTRL_MENUITEM) return true;
-	XtkMenuItemDetail const *item = XTK_EL_DETAIL(el, XtkMenuItemDetail);
-	XtkMenuItemDetail const *old  = prev ? XTK_EL_DETAIL(prev, XtkMenuItemDetail) : NULL;
-	if ((!old || old->disabled != item->disabled) && !value_bool(batch, target, XTK_PROP_ENABLED, !item->disabled))
+	XtkMenuItemDetail const *item       = XTK_EL_DETAIL(el, XtkMenuItemDetail);
+	XtkMenuItemDetail const *old        = prev ? XTK_EL_DETAIL(prev, XtkMenuItemDetail) : NULL;
+	ScalarField              scalars [] = {
+	  {XTK_PROP_ENABLED,        SCALAR_BOOL, !old || old->disabled != item->disabled,             {.b = !item->disabled}},
+	  {XTK_PROP_MENU_ITEM_KIND, SCALAR_ENUM, old ? old->kind != item->kind : item->kind != 0,
+	   {.u32 = ( uint32_t ) item->kind}                                                                                 },
+	  {XTK_PROP_CHECKED,        SCALAR_BOOL, old ? old->checked != item->checked : item->checked, {.b = item->checked}  },
+	};
+	if (!encode_scalar_fields(batch, target, scalars, 3u)) return false;
+	StringField strings [] = {
+	  {XTK_PROP_GROUP_NAME,       old ? old->group_name : NULL, item->group_name},
+	  {XTK_PROP_ACCELERATOR_TEXT, old ? old->accel : NULL,      item->accel     },
+	};
+	return encode_string_fields(batch, target, old != NULL, strings, 2u)
+	    && encode_icon_change(batch, target, prev, old ? old->icon : NULL, item->icon);
+}
+
+static bool encode_menufly(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
+	XtkMenuFlyoutDesc const *desc = XTK_EL_DETAIL(el, XtkMenuFlyoutDesc);
+	if (!desc) return true;
+	XtkMenuFlyoutDesc const *old = prev ? XTK_EL_DETAIL(prev, XtkMenuFlyoutDesc) : NULL;
+	uint32_t place     = desc->has_placement ? ( uint32_t ) desc->placement : ( uint32_t ) XTK_FLYOUT_PLACE_AUTO;
+	uint32_t old_place = old && old->has_placement ? ( uint32_t ) old->placement : ( uint32_t ) XTK_FLYOUT_PLACE_AUTO;
+	bool     open_chg  = desc->has_open && (!old || !old->has_open || old->open != desc->open);
+	ScalarField scalars [] = {
+	  {XTK_PROP_OPEN,            SCALAR_BOOL, open_chg,                                                                {.b = desc->open}},
+	  {XTK_PROP_PLACEMENT,       SCALAR_ENUM, old ? old_place != place : desc->has_placement,                          {.u32 = place}   },
+	  {XTK_PROP_SHOW_MODE,       SCALAR_ENUM, old ? old->show_mode != desc->show_mode : desc->show_mode != 0,
+	   {.u32 = ( uint32_t ) desc->show_mode}                                                                                            },
+	  {XTK_PROP_OVERLAY_MODE,    SCALAR_ENUM, old ? old->overlay_mode != desc->overlay_mode : desc->overlay_mode != 0,
+	   {.u32 = ( uint32_t ) desc->overlay_mode}                                                                                         },
+	  {XTK_PROP_OPEN_CLOSE_ANIM, SCALAR_BOOL,
+	   old ? old->no_open_close_anim != desc->no_open_close_anim : desc->no_open_close_anim,
+	   {.b = !desc->no_open_close_anim}                                                                                                 },
+	};
+	return encode_scalar_fields(batch, target, scalars, 5u);
+}
+
+static bool encode_tooltip(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
+	XtkTooltipDesc const *desc = XTK_EL_DETAIL(el, XtkTooltipDesc);
+	if (!desc) return true;
+	XtkTooltipDesc const *old        = prev ? XTK_EL_DETAIL(prev, XtkTooltipDesc) : NULL;
+	ScalarField           scalars [] = {
+	  {XTK_PROP_ENABLED, SCALAR_BOOL, old ? old->disabled != desc->disabled : desc->disabled, {.b = !desc->disabled}},
+	  {XTK_PROP_PLACEMENT, SCALAR_ENUM, !old || old->placement != desc->placement,
+	   {.u32 = ( uint32_t ) desc->placement}},
+	  {XTK_PROP_OFFSET_X, SCALAR_F32, old ? !feq(old->offset_x, desc->offset_x) : desc->offset_x != 0.0f,
+	   {.f32 = desc->offset_x}},
+	  {XTK_PROP_OFFSET_Y, SCALAR_F32, old ? !feq(old->offset_y, desc->offset_y) : desc->offset_y != 0.0f,
+	   {.f32 = desc->offset_y}},
+	};
+	if (!encode_scalar_fields(batch, target, scalars, 4u)) return false;
+	return encode_string_change(
+	  batch, target, XTK_PROP_TARGET_ID, old != NULL, old ? old->target_id : NULL, desc->target_id
+	);
+}
+
+static bool
+encode_slider_extra(XtkBatch *batch, XtkNodeRef target, XtkSliderDesc const *old, XtkSliderDesc const *slider) {
+	if ((old ? old->reversed != slider->reversed : slider->reversed)
+	    && !value_bool(batch, target, XTK_PROP_DIRECTION_REVERSED, slider->reversed))
 		return false;
-	return encode_icon_change(batch, target, prev, old ? old->icon : NULL, item->icon);
+	if ((old ? old->no_thumb_tooltip != slider->no_thumb_tooltip : slider->no_thumb_tooltip)
+	    && !value_bool(batch, target, XTK_PROP_THUMB_TOOLTIP, !slider->no_thumb_tooltip))
+		return false;
+	if ((old ? old->vtip != slider->vtip : slider->vtip != 0)
+	    && !value_enum(batch, target, XTK_PROP_VERTICAL_TIP_PLACEMENT, ( uint32_t ) slider->vtip))
+		return false;
+	return encode_string_change(batch, target, XTK_PROP_HEADER, old != NULL, old ? old->header : NULL, slider->header);
 }
 
 static bool encode_slider(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
@@ -697,7 +865,8 @@ static bool encode_slider(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev,
 	  {XTK_PROP_RANGE_START,     SCALAR_F32,  !old || old->range_start != slider->range_start,       {.f32 = slider->range_start}},
 	  {XTK_PROP_RANGE_END,       SCALAR_F32,  !old || old->range_end != slider->range_end,           {.f32 = slider->range_end}  },
 	};
-	return encode_scalar_fields(batch, target, fields, sizeof(fields) / sizeof(fields [0]));
+	return encode_scalar_fields(batch, target, fields, sizeof(fields) / sizeof(fields [0]))
+	    && encode_slider_extra(batch, target, old, slider);
 }
 
 static bool encode_scroll_bar(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
@@ -718,6 +887,10 @@ static bool encode_scroll_bar(XtkBatch *batch, XtkNodeRef target, XtkEl const *p
 	return encode_scalar_fields(batch, target, fields, sizeof(fields) / sizeof(fields [0]));
 }
 
+static XentInsets colitem_pad(XtkColItemDesc const *col) {
+	return col && col->has_padding ? col->padding : (XentInsets) {8.0f, 0.0f, 8.0f, 0.0f};
+}
+
 static bool encode_colitem(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
 	XtkColItemDesc const *col       = XTK_EL_DETAIL(el, XtkColItemDesc);
 	XtkColItemDesc const *old       = prev ? XTK_EL_DETAIL(prev, XtkColItemDesc) : NULL;
@@ -730,7 +903,17 @@ static bool encode_colitem(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev
 	  {XTK_PROP_ENABLED,        SCALAR_BOOL, !old || old->unsortable != col->unsortable, {.b = !col->unsortable}         },
 	  {XTK_PROP_RESIZABLE,      SCALAR_BOOL, !old || old->fixed != col->fixed,           {.b = !col->fixed}              },
 	};
-	return encode_scalar_fields(batch, target, fields, sizeof(fields) / sizeof(fields [0]));
+	if (!encode_scalar_fields(batch, target, fields, sizeof(fields) / sizeof(fields [0]))) return false;
+	if (!col->has_padding && (!old || !old->has_padding)) return true;
+	XentInsets np   = colitem_pad(col);
+	XentInsets op   = colitem_pad(old);
+	F32Field   p [] = {
+	  {XTK_PROP_PADDING_LEFT,   op.left,   np.left,   true},
+	  {XTK_PROP_PADDING_TOP,    op.top,    np.top,    true},
+	  {XTK_PROP_PADDING_RIGHT,  op.right,  np.right,  true},
+	  {XTK_PROP_PADDING_BOTTOM, op.bottom, np.bottom, true},
+	};
+	return encode_f32_fields(batch, target, old != NULL && old->has_padding, p, 4u);
 }
 
 static bool encode_commandbar(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
@@ -741,6 +924,7 @@ static bool encode_commandbar(XtkBatch *batch, XtkNodeRef target, XtkEl const *p
 	  {XTK_PROP_IS_STICKY,                  SCALAR_BOOL, !old || old->sticky != bar->sticky,     {.b = bar->sticky}             },
 	  {XTK_PROP_DYNAMIC_OVERFLOW,           SCALAR_BOOL, !old || old->dynamic != bar->dynamic,   {.b = bar->dynamic}            },
 	  {XTK_PROP_ENABLED,                    SCALAR_BOOL, !old || old->disabled != bar->disabled, {.b = !bar->disabled}          },
+	  {XTK_PROP_FLAT,                       SCALAR_BOOL, !old || old->flat != bar->flat,         {.b = bar->flat}               },
 	  {XTK_PROP_CLOSED_DISPLAY_MODE,        SCALAR_ENUM, !old || old->mode != bar->mode,         {.u32 = ( uint32_t ) bar->mode}},
 	  {XTK_PROP_DEFAULT_LABEL_POSITION,     SCALAR_ENUM, !old || old->labels != bar->labels,
 	   {.u32 = ( uint32_t ) bar->labels}                                                                                        },
@@ -750,15 +934,35 @@ static bool encode_commandbar(XtkBatch *batch, XtkNodeRef target, XtkEl const *p
 	return encode_scalar_fields(batch, target, fields, sizeof(fields) / sizeof(fields [0]));
 }
 
+static bool encode_appbarelement(XtkBatch *batch, XtkNodeRef target, XtkAppBarDesc const *old, XtkAppBarDesc const *d) {
+	ScalarField fields [] = {
+	  {XTK_PROP_SECONDARY,              SCALAR_BOOL, !old || old->secondary != d->secondary, {.b = d->secondary}},
+	  {XTK_PROP_DYNAMIC_OVERFLOW_ORDER, SCALAR_I32,  !old || old->order != d->order,         {.i32 = d->order}  },
+	  {XTK_PROP_ENABLED,                SCALAR_BOOL, !old || old->disabled != d->disabled,   {.b = !d->disabled}},
+	};
+	if (!encode_scalar_fields(batch, target, fields, 3u)) return false;
+	if (!d->has_padding && (!old || !old->has_padding)) return true;
+	XentInsets np   = d->has_padding ? d->padding : (XentInsets) {0};
+	XentInsets op   = old && old->has_padding ? old->padding : (XentInsets) {0};
+	F32Field   p [] = {
+	  {XTK_PROP_PADDING_LEFT,   op.left,   np.left,   true},
+	  {XTK_PROP_PADDING_TOP,    op.top,    np.top,    true},
+	  {XTK_PROP_PADDING_RIGHT,  op.right,  np.right,  true},
+	  {XTK_PROP_PADDING_BOTTOM, op.bottom, np.bottom, true},
+	};
+	return encode_f32_fields(batch, target, old != NULL && old->has_padding, p, 4u);
+}
+
 static bool encode_appbar(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
-	XtkAppBarDesc const *d          = XTK_EL_DETAIL(el, XtkAppBarDesc);
-	XtkAppBarDesc const *old        = prev ? XTK_EL_DETAIL(prev, XtkAppBarDesc) : NULL;
-	StringField          strings [] = {
+	XtkAppBarDesc const *d   = XTK_EL_DETAIL(el, XtkAppBarDesc);
+	XtkAppBarDesc const *old = prev ? XTK_EL_DETAIL(prev, XtkAppBarDesc) : NULL;
+	XtkCtrlType          t   = XTK_EL_DATA(el)->type;
+	if (t == XTK_CTRL_APPBARELEMENT) return encode_appbarelement(batch, target, old, d);
+	StringField strings [] = {
 	  {XTK_PROP_ICON,             old ? old->icon : NULL,  d->icon },
 	  {XTK_PROP_ACCELERATOR_TEXT, old ? old->accel : NULL, d->accel},
 	};
-	if (XTK_EL_DATA(el)->type != XTK_CTRL_APPBARSEP && !encode_string_fields(batch, target, old != NULL, strings, 2u))
-		return false;
+	if (t != XTK_CTRL_APPBARSEP && !encode_string_fields(batch, target, old != NULL, strings, 2u)) return false;
 	ScalarField fields [] = {
 	  {XTK_PROP_SECONDARY,              SCALAR_BOOL, !old || old->secondary != d->secondary,             {.b = d->secondary}},
 	  {XTK_PROP_DYNAMIC_OVERFLOW_ORDER, SCALAR_I32,  !old || old->order != d->order,                     {.i32 = d->order}  },
@@ -767,10 +971,10 @@ static bool encode_appbar(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev,
 	   {.u32 = d->label_collapsed ? XTK_ELEMENT_LABEL_COLLAPSED : XTK_ELEMENT_LABEL_DEFAULT}                                },
 	  {XTK_PROP_CHECKED,                SCALAR_BOOL, !old || old->checked != d->checked,                 {.b = d->checked}  },
 	};
-	uint32_t n = XTK_EL_DATA(el)->type == XTK_CTRL_APPBARSEP    ? 2u
-	           : XTK_EL_DATA(el)->type == XTK_CTRL_APPBARTOGGLE ? 5u
-	                                                            : 4u;
-	return encode_scalar_fields(batch, target, fields, n);
+	uint32_t n = t == XTK_CTRL_APPBARSEP ? 2u : t == XTK_CTRL_APPBARTOGGLE ? 5u : 4u;
+	if (!encode_scalar_fields(batch, target, fields, n)) return false;
+	if (t == XTK_CTRL_APPBARSEP) return true;
+	return encode_click_mode(batch, target, old != NULL, old ? old->click_mode : XTK_CLICK_RELEASE, d->click_mode);
 }
 
 static bool
@@ -807,18 +1011,31 @@ static bool encode_progress(XtkBatch *batch, XtkNodeRef target, XtkEl const *pre
 	    || value_bool(batch, target, XTK_PROP_PROGRESS_ACTIVE, !progress->inactive);
 }
 
+static bool f64_same(double a, double b) { return a == b || (isnan(a) && isnan(b)); }
+
 static bool encode_number(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
 	XtkNumberDesc const *desc      = XTK_EL_DETAIL(el, XtkNumberDesc);
 	XtkNumberDesc const *old       = prev ? XTK_EL_DETAIL(prev, XtkNumberDesc) : NULL;
 	ScalarField          fields [] = {
-	  {XTK_PROP_MIN_F64,   SCALAR_F64,  !old || old->min != desc->min,             {.f64 = desc->min}    },
-	  {XTK_PROP_MAX_F64,   SCALAR_F64,  !old || old->max != desc->max,             {.f64 = desc->max}    },
-	  {XTK_PROP_STEP_F64,  SCALAR_F64,  !old || old->step != desc->step,           {.f64 = desc->step}   },
-	  {XTK_PROP_VALUE_F64, SCALAR_F64,  !old || old->value != desc->value,         {.f64 = desc->value}  },
-	  {XTK_PROP_ENABLED,   SCALAR_BOOL, !old || old->disabled != desc->disabled,   {.b = !desc->disabled}},
-	  {XTK_PROP_HIDE_SPIN, SCALAR_BOOL, !old || old->hide_spin != desc->hide_spin, {.b = desc->hide_spin}},
+	  {XTK_PROP_MIN_F64, SCALAR_F64, !old || old->min != desc->min, {.f64 = desc->min}},
+	  {XTK_PROP_MAX_F64, SCALAR_F64, !old || old->max != desc->max, {.f64 = desc->max}},
+	  {XTK_PROP_STEP_F64, SCALAR_F64, !old || old->step != desc->step, {.f64 = desc->step}},
+	  {XTK_PROP_VALUE_F64, SCALAR_F64, !old || !f64_same(old->value, desc->value), {.f64 = desc->value}},
+	  {XTK_PROP_ENABLED, SCALAR_BOOL, !old || old->disabled != desc->disabled, {.b = !desc->disabled}},
+	  {XTK_PROP_SPIN_PLACEMENT, SCALAR_ENUM, !old || old->spin != desc->spin, {.u32 = ( uint32_t ) desc->spin}},
+	  {XTK_PROP_LARGE_STEP_F64, SCALAR_F64, !old || old->large_step != desc->large_step, {.f64 = desc->large_step}},
+	  {XTK_PROP_VALIDATION_MODE, SCALAR_ENUM, !old || old->validation != desc->validation,
+	   {.u32 = ( uint32_t ) desc->validation}},
+	  {XTK_PROP_WRAP_ENABLED, SCALAR_BOOL, !old || old->wrap != desc->wrap, {.b = desc->wrap}},
+	  {XTK_PROP_ACCEPTS_EXPRESSION, SCALAR_BOOL, !old || old->expression != desc->expression, {.b = desc->expression}},
+	  {XTK_PROP_TEXT_ALIGN, SCALAR_ENUM, !old || old->align != desc->align, {.u32 = ( uint32_t ) desc->align}},
 	};
-	return encode_scalar_fields(batch, target, fields, sizeof(fields) / sizeof(fields [0]));
+	if (!encode_scalar_fields(batch, target, fields, sizeof(fields) / sizeof(fields [0]))) return false;
+	char const *const was [2] = {old ? old->header : NULL, old ? old->description : NULL};
+	char const *const now [2] = {desc->header, desc->description};
+	return encode_field(batch, target, prev != NULL, was, now)
+	    && (!str_prop_changed(old ? old->placeholder : NULL, prev != NULL, desc->placeholder)
+	        || value_string(batch, target, XTK_PROP_PLACEHOLDER, desc->placeholder));
 }
 
 static bool encode_image(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
@@ -853,11 +1070,13 @@ static bool encode_text_font(XtkBatch *batch, XtkNodeRef target, XtkTextDesc con
 	    && !value_string(batch, target, XTK_PROP_FONT_FAMILY, text->font_family))
 		return false;
 	ScalarField const fields [] = {
-	  {XTK_PROP_FONT_SIZE,   SCALAR_F32,  was->size != text->size,           {.f32 = text->size > 0.0f ? text->size : 0.0f}},
-	  {XTK_PROP_FONT_WEIGHT, SCALAR_ENUM, was->weight != text->weight,       {.u32 = ( uint32_t ) text->weight}            },
-	  {XTK_PROP_TEXT_ALIGN,  SCALAR_ENUM, !old || was->align != text->align, {.u32 = ( uint32_t ) text->align}             },
+	  {XTK_PROP_FONT_SIZE,        SCALAR_F32,  was->size != text->size,               {.f32 = text->size > 0.0f ? text->size : 0.0f}},
+	  {XTK_PROP_FONT_WEIGHT,      SCALAR_ENUM, was->weight != text->weight,           {.u32 = ( uint32_t ) text->weight}            },
+	  {XTK_PROP_FONT_STYLE,       SCALAR_ENUM, was->font_style != text->font_style,   {.u32 = ( uint32_t ) text->font_style}        },
+	  {XTK_PROP_TEXT_DECORATIONS, SCALAR_I32,  was->decorations != text->decorations, {.i32 = text->decorations}                    },
+	  {XTK_PROP_TEXT_ALIGN,       SCALAR_ENUM, !old || was->align != text->align,     {.u32 = ( uint32_t ) text->align}             },
 	};
-	if (!encode_scalar_fields(batch, target, fields, 3u)) return false;
+	if (!encode_scalar_fields(batch, target, fields, 5u)) return false;
 	return (old && was->color.rgba == text->color.rgba) || value_color(batch, target, XTK_PROP_FOREGROUND, text->color);
 }
 
@@ -885,9 +1104,37 @@ static bool encode_list_item(XtkBatch *batch, XtkNodeRef target, XtkEl const *pr
 	    || value_bool(batch, target, XTK_PROP_SELECTED, XTK_EL_DETAIL(el, XtkListItemDesc)->selected);
 }
 
+static bool
+scroll_emit_enum(XtkBatch *batch, XtkNodeRef target, XtkPropertyId id, bool has_prev, uint32_t old_v, uint32_t new_v) {
+	if (has_prev ? old_v == new_v : new_v == 0u) return true;
+	return value_enum(batch, target, id, new_v);
+}
+
+static bool
+scroll_emit_f32(XtkBatch *batch, XtkNodeRef target, XtkPropertyId id, bool has_prev, float old_v, float new_v) {
+	if (has_prev ? feq(old_v, new_v) : new_v == 0.0f) return true;
+	return value_f32(batch, target, id, new_v);
+}
+
 static bool encode_scroll(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
-	( void ) prev;
 	XtkScrollDesc const *scroll = &XTK_EL_DETAIL(el, XtkScrollDetail)->scroll;
+	XtkScrollDesc const *old    = prev ? &XTK_EL_DETAIL(prev, XtkScrollDetail)->scroll : NULL;
+	bool                 hp     = old != NULL;
+	if (!scroll_emit_enum(
+		  batch, target, XTK_PROP_H_SCROLLBAR_VIS, hp, hp ? ( uint32_t ) old->hbar : 0u, ( uint32_t ) scroll->hbar
+		)
+	    || !scroll_emit_enum(
+		  batch, target, XTK_PROP_V_SCROLLBAR_VIS, hp, hp ? ( uint32_t ) old->vbar : 0u, ( uint32_t ) scroll->vbar
+		)
+	    || !scroll_emit_enum(
+		  batch, target, XTK_PROP_H_SCROLL_MODE, hp, hp ? ( uint32_t ) old->hmode : 0u, ( uint32_t ) scroll->hmode
+		)
+	    || !scroll_emit_enum(
+		  batch, target, XTK_PROP_V_SCROLL_MODE, hp, hp ? ( uint32_t ) old->vmode : 0u, ( uint32_t ) scroll->vmode
+		)
+	    || !scroll_emit_f32(batch, target, XTK_PROP_H_ANCHOR_RATIO, hp, hp ? old->hanchor : 0.0f, scroll->hanchor)
+	    || !scroll_emit_f32(batch, target, XTK_PROP_V_ANCHOR_RATIO, hp, hp ? old->vanchor : 0.0f, scroll->vanchor))
+		return false;
 	if (!scroll->scroll.tag) return true;
 	return value_f32(batch, target, XTK_PROP_SCROLL_X, scroll->x)
 	    && value_f32(batch, target, XTK_PROP_SCROLL_Y, scroll->y);
@@ -947,6 +1194,12 @@ static bool list_scroll_emit(
 	return !chg || value_f32(batch, target, prop, cur_v);
 }
 
+static bool same_cache_length(XtkListDesc const *old, XtkListDesc const *desc) {
+	if (!old) return !desc->has_cache_length;
+	return old->has_cache_length == desc->has_cache_length
+	    && (!desc->has_cache_length || feq(old->cache_length, desc->cache_length));
+}
+
 static bool
 encode_list_host_opt(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el, bool skip_model) {
 	if (!xtk_ctrl_islist(XTK_EL_DATA(el)->type)) return true;
@@ -960,6 +1213,13 @@ encode_list_host_opt(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkE
 	  {XTK_PROP_ITEM_WIDTH, SCALAR_F32, !old || old->itemw != desc->itemw, {.f32 = desc->itemw}},
 	  {XTK_PROP_COLUMN_COUNT, SCALAR_I32, !old || old->ncol != desc->ncol, {.i32 = desc->ncol}},
 	  {XTK_PROP_RECTANGLE_SELECTION, SCALAR_BOOL, was->rect_select != desc->rect_select, {.b = desc->rect_select}},
+	  {XTK_PROP_MULTI_CHECKBOX, SCALAR_BOOL,
+	   !old ? !desc->no_multi_checkbox : old->no_multi_checkbox != desc->no_multi_checkbox,
+	   {.b = !desc->no_multi_checkbox}},
+	  {XTK_PROP_SELECTION_FOLLOWS_FOCUS, SCALAR_BOOL,
+	   !old ? !desc->no_follow_focus : old->no_follow_focus != desc->no_follow_focus, {.b = !desc->no_follow_focus}},
+	  {XTK_PROP_CACHE_LENGTH, SCALAR_F32, !same_cache_length(old, desc),
+	   {.f32 = desc->has_cache_length ? desc->cache_length : NAN}},
 	  {XTK_PROP_CONTENT_WIDTH, SCALAR_F32, old ? !feq(old->contentw, desc->contentw) : desc->contentw > 0.0f,
 	   {.f32 = desc->contentw}},
 	};
@@ -1008,18 +1268,29 @@ static bool encode_expander(XtkBatch *batch, XtkNodeRef target, XtkEl const *pre
 	if ((!old || old->w != desc->w) && !value_f32(batch, target, XTK_PROP_WIDTH, desc->w)) return false;
 	if ((!old || old->contenth != desc->contenth) && !value_f32(batch, target, XTK_PROP_CONTENT_HEIGHT, desc->contenth))
 		return false;
+	if ((old ? old->direction != desc->direction : desc->direction != 0)
+	    && !value_enum(batch, target, XTK_PROP_EXPAND_DIRECTION, ( uint32_t ) desc->direction))
+		return false;
 	return (old && old->expanded == desc->expanded) || value_bool(batch, target, XTK_PROP_EXPANDED, desc->expanded);
 }
 
 static bool encode_info_bar(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
-	XtkInfoBarDesc const *desc = XTK_EL_DETAIL(el, XtkInfoBarDesc);
-	XtkInfoBarDesc const *old  = prev ? XTK_EL_DETAIL(prev, XtkInfoBarDesc) : NULL;
-	if ((!old || !streq(old->message, desc->message)) && !value_string(batch, target, XTK_PROP_MESSAGE, desc->message))
-		return false;
-	if ((!old || old->severity != desc->severity)
-	    && !value_enum(batch, target, XTK_PROP_SEVERITY, ( uint32_t ) desc->severity))
-		return false;
-	return (old && old->closable == desc->closable) || value_bool(batch, target, XTK_PROP_CLOSABLE, desc->closable);
+	XtkInfoBarDesc const *desc       = XTK_EL_DETAIL(el, XtkInfoBarDesc);
+	XtkInfoBarDesc const *old        = prev ? XTK_EL_DETAIL(prev, XtkInfoBarDesc) : NULL;
+	StringField           strings [] = {
+	  {XTK_PROP_MESSAGE,     old ? old->message : NULL,     desc->message    },
+	  {XTK_PROP_ICON,        old ? old->icon : NULL,        desc->icon       },
+	  {XTK_PROP_ACTION_TEXT, old ? old->action_text : NULL, desc->action_text},
+	};
+	if (!encode_string_fields(batch, target, old != NULL, strings, 3u)) return false;
+	ScalarField scalars [] = {
+	  {XTK_PROP_SEVERITY,     SCALAR_ENUM, !old || old->severity != desc->severity,                   {.u32 = ( uint32_t ) desc->severity}},
+	  {XTK_PROP_CLOSABLE,     SCALAR_BOOL, !old || old->closable != desc->closable,                   {.b = desc->closable}               },
+	  {XTK_PROP_ICON_VISIBLE, SCALAR_BOOL, old ? old->hide_icon != desc->hide_icon : desc->hide_icon,
+	   {.b = !desc->hide_icon}                                                                                                            },
+	  {XTK_PROP_OPEN,         SCALAR_BOOL, !old || old->closed != desc->closed,                       {.b = !desc->closed}                },
+	};
+	return encode_scalar_fields(batch, target, scalars, 4u);
 }
 
 static bool encode_dialog(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
@@ -1032,11 +1303,21 @@ static bool encode_dialog(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev,
 	};
 	if (!encode_string_fields(batch, target, old != NULL, strings, 3u)) return false;
 	ScalarField scalars [] = {
-	  {XTK_PROP_WIDTH,                 SCALAR_F32,  !old || old->w != desc->w,                           {.f32 = desc->w}       },
-	  {XTK_PROP_CONTENT_HEIGHT,        SCALAR_F32,  !old || old->contenth != desc->contenth,             {.f32 = desc->contenth}},
+	  {XTK_PROP_WIDTH,                 SCALAR_F32,  !old || old->w != desc->w,                                          {.f32 = desc->w}       },
+	  {XTK_PROP_CONTENT_HEIGHT,        SCALAR_F32,  !old || old->contenth != desc->contenth,                            {.f32 = desc->contenth}},
 	  {XTK_PROP_DIALOG_DEFAULT_BUTTON, SCALAR_ENUM, !old || old->default_button != desc->default_button,
-	   {.u32 = ( uint32_t ) desc->default_button}                                                                               },
-	  {XTK_PROP_OPEN,                  SCALAR_BOOL, !old || old->open != desc->open,                     {.b = desc->open}      },
+	   {.u32 = ( uint32_t ) desc->default_button}                                                                                              },
+	  {XTK_PROP_PRIMARY_ENABLED,       SCALAR_BOOL, old ? old->no_primary != desc->no_primary : desc->no_primary,
+	   {.b = !desc->no_primary}                                                                                                                },
+	  {XTK_PROP_SECONDARY_ENABLED,     SCALAR_BOOL, old ? old->no_secondary != desc->no_secondary : desc->no_secondary,
+	   {.b = !desc->no_secondary}                                                                                                              },
+	  {XTK_PROP_FULL_SIZE,             SCALAR_BOOL, old ? old->full_size != desc->full_size : desc->full_size,
+	   {.b = desc->full_size}                                                                                                                  },
+	  {XTK_PROP_CLOSABLE,              SCALAR_BOOL, old ? old->cancel_close != desc->cancel_close : desc->cancel_close,
+	   {.b = !desc->cancel_close}                                                                                                              },
+	  {XTK_PROP_DEFER_CLOSE,           SCALAR_BOOL, old ? old->defer_close != desc->defer_close : desc->defer_close,
+	   {.b = desc->defer_close}                                                                                                                },
+	  {XTK_PROP_OPEN,                  SCALAR_BOOL, !old || old->open != desc->open,                                    {.b = desc->open}      },
 	};
 	return encode_scalar_fields(batch, target, scalars, sizeof(scalars) / sizeof(scalars [0]));
 }
@@ -1052,17 +1333,22 @@ static bool encode_teaching_tip(XtkBatch *batch, XtkNodeRef target, XtkEl const 
 	};
 	if (!encode_string_fields(batch, target, old != NULL, strings, 4u)) return false;
 	ScalarField scalars [] = {
-	  {XTK_PROP_PLACEMENT,        SCALAR_ENUM, !old || old->placement != desc->placement,
-	   {.u32 = ( uint32_t ) desc->placement}                                                                                            },
-	  {XTK_PROP_TAIL_VISIBILITY,  SCALAR_ENUM, !old || old->tail != desc->tail,                         {.u32 = ( uint32_t ) desc->tail}},
-	  {XTK_PROP_ACTION_ACCENT,    SCALAR_BOOL, !old || old->action_accent != desc->action_accent,
-	   {.b = desc->action_accent}                                                                                                       },
-	  {XTK_PROP_UNTARGETED,       SCALAR_BOOL, !old || old->untargeted != desc->untargeted,             {.b = desc->untargeted}         },
-	  {XTK_PROP_LIGHT_DISMISS,    SCALAR_BOOL, !old || old->light_dismiss != desc->light_dismiss,
-	   {.b = desc->light_dismiss}                                                                                                       },
-	  {XTK_PROP_PLACEMENT_MARGIN, SCALAR_F32,  !old || old->placement_margin != desc->placement_margin,
-	   {.f32 = desc->placement_margin}                                                                                                  },
-	  {XTK_PROP_OPEN,             SCALAR_BOOL, !old || old->open != desc->open,                         {.b = desc->open}               },
+	  {XTK_PROP_PLACEMENT,         SCALAR_ENUM, !old || old->placement != desc->placement,
+	   {.u32 = ( uint32_t ) desc->placement}                                                                                                           },
+	  {XTK_PROP_TAIL_VISIBILITY,   SCALAR_ENUM, !old || old->tail != desc->tail,                                       {.u32 = ( uint32_t ) desc->tail}},
+	  {XTK_PROP_ACTION_ACCENT,     SCALAR_BOOL, !old || old->action_accent != desc->action_accent,
+	   {.b = desc->action_accent}                                                                                                                      },
+	  {XTK_PROP_UNTARGETED,        SCALAR_BOOL, !old || old->untargeted != desc->untargeted,                           {.b = desc->untargeted}         },
+	  {XTK_PROP_LIGHT_DISMISS,     SCALAR_BOOL, !old || old->light_dismiss != desc->light_dismiss,
+	   {.b = desc->light_dismiss}                                                                                                                      },
+	  {XTK_PROP_PLACEMENT_MARGIN,  SCALAR_F32,  !old || old->placement_margin != desc->placement_margin,
+	   {.f32 = desc->placement_margin}                                                                                                                 },
+	  {XTK_PROP_CONSTRAIN_TO_ROOT, SCALAR_BOOL, old ? old->unconstrained != desc->unconstrained : desc->unconstrained,
+	   {.b = !desc->unconstrained}                                                                                                                     },
+	  {XTK_PROP_HERO_PLACEMENT,    SCALAR_ENUM,
+	   old ? old->hero_placement != desc->hero_placement : desc->hero_placement != 0,
+	   {.u32 = ( uint32_t ) desc->hero_placement}                                                                                                      },
+	  {XTK_PROP_OPEN,              SCALAR_BOOL, !old || old->open != desc->open,                                       {.b = desc->open}               },
 	};
 	return encode_scalar_fields(batch, target, scalars, sizeof(scalars) / sizeof(scalars [0]));
 }
@@ -1187,6 +1473,17 @@ static bool encode_combo_opt(XtkBatch *batch, XtkNodeRef target, XtkEl const *pr
 	if ((!prev || old->sel != combo->sel) && !value_i32(batch, target, XTK_PROP_SELECTED_INDEX, combo->sel))
 		return false;
 	if (!encode_combo_edit(batch, target, old, combo)) return false;
+	ScalarField const fields [] = {
+	  {XTK_PROP_MAX_DROPDOWN_HEIGHT, SCALAR_F32,  !old || old->max_dropdown_h != combo->max_dropdown_h,
+	   {.f32 = combo->max_dropdown_h}                                                                                              },
+	  {XTK_PROP_TEXT_SEARCH,         SCALAR_BOOL, !old || old->no_text_search != combo->no_text_search,
+	   {.b = !combo->no_text_search}                                                                                               },
+	  {XTK_PROP_OPEN,                SCALAR_BOOL, combo->on_open.tag != 0 && (!old || old->open != combo->open), {.b = combo->open}},
+	};
+	if (!encode_scalar_fields(batch, target, fields, 3u)) return false;
+	char const *const was [2] = {old ? old->header : NULL, old ? old->description : NULL};
+	char const *const now [2] = {combo->header, combo->description};
+	if (!encode_field(batch, target, prev != NULL, was, now)) return false;
 	return (prev && streq(XTK_EL_DATA(prev)->text, XTK_EL_DATA(el)->text))
 	    || value_string(batch, target, XTK_PROP_PLACEHOLDER, XTK_EL_DATA(el)->text);
 }
@@ -1231,7 +1528,18 @@ encode_suggest_opt(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl 
 	if ((!old || !streq(old->query_icon, desc->query_icon))
 	    && !value_string(batch, target, XTK_PROP_ICON, desc->query_icon))
 		return false;
-	return (old && old->disabled == desc->disabled) || value_bool(batch, target, XTK_PROP_ENABLED, !desc->disabled);
+	char const *const was [2] = {old ? old->header : NULL, old ? old->description : NULL};
+	char const *const now [2] = {desc->header, desc->description};
+	if (!encode_field(batch, target, prev != NULL, was, now)) return false;
+	ScalarField const fields [] = {
+	  {XTK_PROP_ENABLED,               SCALAR_BOOL, !old || old->disabled != desc->disabled,                       {.b = !desc->disabled}},
+	  {XTK_PROP_MAX_SUGGESTION_HEIGHT, SCALAR_F32,  !old || old->max_list_h != desc->max_list_h,
+	   {.f32 = desc->max_list_h}                                                                                                         },
+	  {XTK_PROP_UPDATE_TEXT_ON_SELECT, SCALAR_BOOL, !old || old->keep_text_on_select != desc->keep_text_on_select,
+	   {.b = !desc->keep_text_on_select}                                                                                                 },
+	  {XTK_PROP_OPEN,                  SCALAR_BOOL, desc->on_open.tag != 0 && (!old || old->open != desc->open),   {.b = desc->open}     },
+	};
+	return encode_scalar_fields(batch, target, fields, 4u);
 }
 
 static bool encode_suggest(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
@@ -1256,12 +1564,31 @@ static bool tab_desc_equal(XtkTabViewDesc const *a, XtkTabViewDesc const *b) {
 	return true;
 }
 
+static bool tab_same_closable(XtkTabViewDesc const *old, XtkTabViewDesc const *desc) {
+	int n = old && old->ntab > desc->ntab ? old->ntab : desc->ntab;
+	for (int i = 0; i < n; i++) {
+		bool was = old && i < old->ntab && old->tabs [i].not_closable;
+		if (was != (i < desc->ntab && desc->tabs [i].not_closable)) return false;
+	}
+	return true;
+}
+
 static bool encode_tabs_opt(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el, bool skip_model) {
 	XtkTabViewDesc const *desc = XTK_EL_DETAIL(el, XtkTabViewDesc);
 	XtkTabViewDesc const *old  = prev ? XTK_EL_DETAIL(prev, XtkTabViewDesc) : NULL;
 	if (!should_skip_model(prev, skip_model)
 	    && (!old || !tab_desc_equal(old, desc))
 	    && !xtk_items_tabs(batch, target, desc->tabs, desc->ntab))
+		return false;
+	if (!tab_same_closable(old, desc) && !xtk_items_tabclosable(batch, target, desc->tabs, desc->ntab)) return false;
+	if ((!old || old->width_mode != desc->width_mode)
+	    && !value_enum(batch, target, XTK_PROP_TAB_WIDTH_MODE, ( uint32_t ) desc->width_mode))
+		return false;
+	if ((!old || old->close_overlay != desc->close_overlay)
+	    && !value_enum(batch, target, XTK_PROP_CLOSE_OVERLAY_MODE, ( uint32_t ) desc->close_overlay))
+		return false;
+	if ((!old ? desc->no_reorder : old->no_reorder != desc->no_reorder)
+	    && !value_bool(batch, target, XTK_PROP_CAN_REORDER, !desc->no_reorder))
 		return false;
 	if ((!old || old->ntab != desc->ntab) && !value_i32(batch, target, XTK_PROP_ITEM_COUNT, desc->ntab)) return false;
 	bool add_visible     = desc->add.tag != 0;
@@ -1290,7 +1617,50 @@ static bool encode_pips(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, X
 		  desc->vertical ? ( uint32_t ) XTK_STACK_COLUMN : ( uint32_t ) XTK_STACK_ROW
 		))
 		return false;
-	return (old && old->nav == desc->nav) || value_enum(batch, target, XTK_PROP_NAV_VISIBILITY, ( uint32_t ) desc->nav);
+	if ((!old || old->nav != desc->nav) && !value_enum(batch, target, XTK_PROP_NAV_VISIBILITY, ( uint32_t ) desc->nav))
+		return false;
+	if ((old ? old->prev != desc->prev : desc->prev != 0)
+	    && !value_enum(batch, target, XTK_PROP_PREV_VISIBILITY, ( uint32_t ) desc->prev))
+		return false;
+	if ((old ? old->next != desc->next : desc->next != 0)
+	    && !value_enum(batch, target, XTK_PROP_NEXT_VISIBILITY, ( uint32_t ) desc->next))
+		return false;
+	return (old && old->wrap == desc->wrap) || value_enum(batch, target, XTK_PROP_WRAP_MODE, ( uint32_t ) desc->wrap);
+}
+
+static bool
+encode_rating_extra(XtkBatch *batch, XtkNodeRef target, XtkRatingDesc const *old, XtkRatingDesc const *desc) {
+	static struct {
+		XtkPropertyId id;
+		size_t        at;
+	} const texts [] = {
+	  {XTK_PROP_TEXT,                           offsetof(XtkRatingDesc, caption)                },
+	  {XTK_PROP_RATING_GLYPH,                   offsetof(XtkRatingDesc, glyph)                  },
+	  {XTK_PROP_RATING_UNSET_GLYPH,             offsetof(XtkRatingDesc, unset_glyph)            },
+	  {XTK_PROP_RATING_PLACEHOLDER_GLYPH,       offsetof(XtkRatingDesc, placeholder_glyph)      },
+	  {XTK_PROP_RATING_HOVER_GLYPH,             offsetof(XtkRatingDesc, hover_glyph)            },
+	  {XTK_PROP_RATING_HOVER_PLACEHOLDER_GLYPH, offsetof(XtkRatingDesc, hover_placeholder_glyph)},
+	  {XTK_PROP_RATING_DISABLED_GLYPH,          offsetof(XtkRatingDesc, disabled_glyph)         },
+	}, images [] = {
+	  {XTK_PROP_RATING_IMAGE,                   offsetof(XtkRatingDesc, image)                  },
+	  {XTK_PROP_RATING_UNSET_IMAGE,             offsetof(XtkRatingDesc, unset_image)            },
+	  {XTK_PROP_RATING_PLACEHOLDER_IMAGE,       offsetof(XtkRatingDesc, placeholder_image)      },
+	  {XTK_PROP_RATING_HOVER_IMAGE,             offsetof(XtkRatingDesc, hover_image)            },
+	  {XTK_PROP_RATING_HOVER_PLACEHOLDER_IMAGE, offsetof(XtkRatingDesc, hover_placeholder_image)},
+	  {XTK_PROP_RATING_DISABLED_IMAGE,          offsetof(XtkRatingDesc, disabled_image)         },
+	};
+
+	for (size_t i = 0; i < sizeof(texts) / sizeof(texts [0]); i++) {
+		char const *was = old ? *( char const *const * ) (( char const * ) old + texts [i].at) : NULL;
+		char const *now = *( char const *const * ) (( char const * ) desc + texts [i].at);
+		if (!encode_string_change(batch, target, texts [i].id, old != NULL, was, now)) return false;
+	}
+	for (size_t i = 0; i < sizeof(images) / sizeof(images [0]); i++) {
+		XtkResource was = old ? *( XtkResource const * ) (( char const * ) old + images [i].at) : XTK_RESOURCE_INVALID;
+		XtkResource now = *( XtkResource const * ) (( char const * ) desc + images [i].at);
+		if (was != now && !value_resource(batch, target, images [i].id, now)) return false;
+	}
+	return true;
 }
 
 static bool encode_rating(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
@@ -1310,18 +1680,19 @@ static bool encode_rating(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev,
 	   {.b = desc->is_clear_enabled}                                                                                              },
 	  {XTK_PROP_READ_ONLY,       SCALAR_BOOL, !old || old->is_read_only != desc->is_read_only,           {.b = desc->is_read_only}},
 	};
-	if (!encode_scalar_fields(batch, target, scalars, sizeof(scalars) / sizeof(scalars [0]))) return false;
-	return encode_string_change(batch, target, XTK_PROP_TEXT, old != NULL, old ? old->caption : NULL, desc->caption);
+	return encode_scalar_fields(batch, target, scalars, sizeof(scalars) / sizeof(scalars [0]))
+	    && encode_rating_extra(batch, target, old, desc);
 }
 
 static bool encode_tree_item(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
 	if (XTK_EL_DATA(el)->type != XTK_CTRL_TREEITEM) return true;
-	if ((!prev || XTK_EL_DETAIL(prev, XtkListItemDesc)->expanded != XTK_EL_DETAIL(el, XtkListItemDesc)->expanded)
-	    && !value_bool(batch, target, XTK_PROP_EXPANDED, XTK_EL_DETAIL(el, XtkListItemDesc)->expanded))
+	XtkListItemDesc const *cur = XTK_EL_DETAIL(el, XtkListItemDesc);
+	if (!cur) return true;
+	XtkListItemDesc const *old = prev ? XTK_EL_DETAIL(prev, XtkListItemDesc) : NULL;
+	if ((!old || old->expanded != cur->expanded) && !value_bool(batch, target, XTK_PROP_EXPANDED, cur->expanded))
 		return false;
-	return !((!prev || !streq(XTK_EL_DETAIL(prev, XtkListItemDesc)->icon, XTK_EL_DETAIL(el, XtkListItemDesc)->icon))
-	         && XTK_EL_DETAIL(el, XtkListItemDesc)->icon)
-	    || value_string(batch, target, XTK_PROP_ICON, XTK_EL_DETAIL(el, XtkListItemDesc)->icon);
+	return !((!old || !streq(old->icon, cur->icon)) && cur->icon)
+	    || value_string(batch, target, XTK_PROP_ICON, cur->icon);
 }
 
 static bool tree_nodes_equal(XtkTreeNodeDesc const *a, XtkTreeNodeDesc const *b, int32_t count) {
@@ -1333,6 +1704,10 @@ static bool tree_nodes_equal(XtkTreeNodeDesc const *a, XtkTreeNodeDesc const *b,
 		    || a [i].expanded != b [i].expanded
 		    || a [i].disabled != b [i].disabled
 		    || a [i].checked != b [i].checked
+		    || a [i].header != b [i].header
+		    || a [i].unrealized != b [i].unrealized
+		    || !streq(a [i].expanded_glyph, b [i].expanded_glyph)
+		    || !streq(a [i].collapsed_glyph, b [i].collapsed_glyph)
 		    || a [i].child_count != b [i].child_count
 		    || !tree_nodes_equal(a [i].children, b [i].children, a [i].child_count))
 			return false;
@@ -1343,25 +1718,62 @@ static bool tree_desc_equal(XtkTreeDesc const *a, XtkTreeDesc const *b) {
 	return a && b && a->nroot == b->nroot && tree_nodes_equal(a->roots, b->roots, a->nroot);
 }
 
-static bool encode_tree_selection(XtkBatch *batch, XtkNodeRef target, XtkTreeDesc const *old, XtkTreeDesc const *desc) {
+static bool tree_scroll_emit(
+  XtkBatch *batch, XtkNodeRef target, XtkTreeDesc const *old, XtkTreeDesc const *desc, XtkPropertyId prop, float prev_v,
+  float cur_v
+) {
+	if (isnan(cur_v)) return true;
+	bool chg = desc->scroll.tag != 0 || (old ? !feq(prev_v, cur_v) : cur_v != 0.0f);
+	return !chg || value_f32(batch, target, prop, cur_v);
+}
+
+static bool encode_tree_selection(
+  XtkBatch *batch, XtkNodeRef target, XtkTreeDesc const *old, XtkTreeDesc const *desc, bool model_changed
+) {
 	if (desc->sel_mode != XTK_TREE_SELECT_SINGLE) return true;
-	bool same = old ? old->sel == desc->sel && old->sel_mode == desc->sel_mode : desc->sel == 0;
+	bool same = !model_changed && (old ? old->sel == desc->sel && old->sel_mode == desc->sel_mode : desc->sel == 0);
 	return same || value_i32(batch, target, XTK_PROP_SELECTED_INDEX, desc->sel > 0 ? desc->sel - 1 : -1);
+}
+
+static bool encode_tree_scalars(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
+	XtkTreeDesc const *desc       = XTK_EL_DETAIL(el, XtkTreeDesc);
+	XtkTreeDesc const *old        = prev ? XTK_EL_DETAIL(prev, XtkTreeDesc) : NULL;
+	float              h          = desc->rowh > 0.0f ? desc->rowh : 32.0f;
+	float              old_h      = old && old->rowh > 0.0f ? old->rowh : 32.0f;
+	bool               virt       = XTK_EL_DATA(el)->virtualized;
+	bool               old_v      = prev && XTK_EL_DATA(prev)->virtualized;
+	float              old_cw     = old ? old->contentw : 0.0f;
+	ScalarField        scalars [] = {
+	  {XTK_PROP_ITEM_HEIGHT, SCALAR_F32, !old || old_h != h, {.f32 = h}},
+	  {XTK_PROP_SELECTION_MODE, SCALAR_ENUM, !old || old->sel_mode != desc->sel_mode,
+	   {.u32 = ( uint32_t ) desc->sel_mode}},
+	  {XTK_PROP_COLUMN_COUNT, SCALAR_I32, old ? old->cells != desc->cells : desc->cells > 0, {.i32 = desc->cells}},
+	  {XTK_PROP_REALIZED_FIRST, SCALAR_I32,
+	   virt && (!old_v || XTK_EL_DATA(prev)->virtual_first != XTK_EL_DATA(el)->virtual_first),
+	   {.i32 = XTK_EL_DATA(el)->virtual_first}},
+	  {XTK_PROP_CONTENT_WIDTH, SCALAR_F32, old ? !feq(old_cw, desc->contentw) : desc->contentw > 0.0f,
+	   {.f32 = desc->contentw}},
+	};
+	if (!encode_scalar_fields(batch, target, scalars, sizeof(scalars) / sizeof(scalars [0]))) return false;
+	StringField strings [] = {
+	  {XTK_PROP_EXPANDED_GLYPH,  old ? old->expanded_glyph : NULL,  desc->expanded_glyph },
+	  {XTK_PROP_COLLAPSED_GLYPH, old ? old->collapsed_glyph : NULL, desc->collapsed_glyph},
+	};
+	return encode_string_fields(batch, target, old != NULL, strings, 2u);
 }
 
 static bool
 encode_tree_view_opt(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el, bool skip_model) {
-	XtkTreeDesc const *desc  = XTK_EL_DETAIL(el, XtkTreeDesc);
-	XtkTreeDesc const *old   = prev ? XTK_EL_DETAIL(prev, XtkTreeDesc) : NULL;
-	float              h     = desc->rowh > 0.0f ? desc->rowh : 32.0f;
-	float              old_h = old && old->rowh > 0.0f ? old->rowh : 32.0f;
-	if ((!prev || old_h != h) && !value_f32(batch, target, XTK_PROP_ITEM_HEIGHT, h)) return false;
-	if ((!prev || old->sel_mode != desc->sel_mode)
-	    && !value_enum(batch, target, XTK_PROP_SELECTION_MODE, ( uint32_t ) desc->sel_mode))
+	XtkTreeDesc const *desc = XTK_EL_DETAIL(el, XtkTreeDesc);
+	XtkTreeDesc const *old  = prev ? XTK_EL_DETAIL(prev, XtkTreeDesc) : NULL;
+	if (!encode_tree_scalars(batch, target, prev, el)) return false;
+	bool model_changed = !should_skip_model(prev, skip_model) && !tree_desc_equal(old, desc);
+	if (model_changed && !xtk_items_tree(batch, target, desc)) return false;
+	if (!tree_scroll_emit(batch, target, old, desc, XTK_PROP_SCROLL_X, old ? old->scroll_x : 0.0f, desc->scroll_x))
 		return false;
-	if (!should_skip_model(prev, skip_model) && !tree_desc_equal(old, desc) && !xtk_items_tree(batch, target, desc))
+	if (!tree_scroll_emit(batch, target, old, desc, XTK_PROP_SCROLL_Y, old ? old->scroll_y : 0.0f, desc->scroll_y))
 		return false;
-	return encode_tree_selection(batch, target, old, desc);
+	return encode_tree_selection(batch, target, old, desc, model_changed && old != NULL);
 }
 
 static bool encode_tree_view(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
@@ -1431,8 +1843,9 @@ static bool encode_split_view(XtkBatch *batch, XtkNodeRef target, XtkEl const *p
 	EnumField               enums [] = {
 	  {XTK_PROP_DISPLAY_MODE,   old ? ( uint32_t ) old->display_mode : 0u,   ( uint32_t ) desc->display_mode  },
 	  {XTK_PROP_PANE_PLACEMENT, old ? ( uint32_t ) old->pane_placement : 0u, ( uint32_t ) desc->pane_placement},
+	  {XTK_PROP_OVERLAY_MODE,   old ? ( uint32_t ) old->overlay_mode : 0u,   ( uint32_t ) desc->overlay_mode  },
 	};
-	if (!encode_enum_fields(batch, target, old != NULL, enums, 2u)) return false;
+	if (!encode_enum_fields(batch, target, old != NULL, enums, 3u)) return false;
 	F32Field fields [] = {
 	  {XTK_PROP_OPEN_PANE_LENGTH,    old ? old->open_pane_length : 0.0f,    desc->open_pane_length,    true},
 	  {XTK_PROP_COMPACT_PANE_LENGTH, old ? old->compact_pane_length : 0.0f, desc->compact_pane_length, true},
@@ -1441,57 +1854,90 @@ static bool encode_split_view(XtkBatch *batch, XtkNodeRef target, XtkEl const *p
 	return encode_bool_change(batch, target, XTK_PROP_OPEN, old != NULL, old ? old->pane_open : false, desc->pane_open);
 }
 
-static bool encode_title_bar(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
-	if (XTK_EL_DATA(el)->type != XTK_CTRL_TITLEBAR) return true;
-	XtkTitleBarDesc const *desc = XTK_EL_DETAIL(el, XtkTitleBarDesc);
-	XtkTitleBarDesc const *old  = prev ? XTK_EL_DETAIL(prev, XtkTitleBarDesc) : NULL;
-	if (!encode_string_change(batch, target, XTK_PROP_ICON, old != NULL, old ? old->icon : NULL, desc->icon)
-	    || !encode_string_change(
-		  batch, target, XTK_PROP_SUBTITLE, old != NULL, old ? old->subtitle : NULL, desc->subtitle
-		)
-	    || !encode_bool_change(
-		  batch, target, XTK_PROP_SHOW_BACK, old != NULL, old ? old->show_back : false, desc->show_back
-		)
-	    || !encode_bool_change(
+static bool
+encode_title_bar_flags(XtkBatch *batch, XtkNodeRef target, XtkTitleBarDesc const *old, XtkTitleBarDesc const *desc) {
+	return encode_bool_change(
+			 batch, target, XTK_PROP_SHOW_BACK, old != NULL, old ? old->show_back : false, desc->show_back
+		   )
+	    && encode_bool_change(
 		  batch, target, XTK_PROP_BACK_DISABLED, old != NULL, old ? old->back_disabled : false, desc->back_disabled
 		)
-	    || !encode_bool_change(
+	    && encode_bool_change(
 		  batch, target, XTK_PROP_SHOW_PANE_TOGGLE, old != NULL, old ? old->show_pane_toggle : false,
 		  desc->show_pane_toggle
 		)
-	    || !encode_bool_change(
+	    && encode_bool_change(
 		  batch, target, XTK_PROP_INTEGRATE_WINDOW, old != NULL, old ? old->integrate_window : false,
 		  desc->integrate_window
-		))
-		return false;
+		);
+}
+
+static bool encode_title_bar(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
+	if (XTK_EL_DATA(el)->type != XTK_CTRL_TITLEBAR) return true;
+	XtkTitleBarDesc const *desc  = XTK_EL_DETAIL(el, XtkTitleBarDesc);
+	XtkTitleBarDesc const *old   = prev ? XTK_EL_DETAIL(prev, XtkTitleBarDesc) : NULL;
+	bool                   image = old ? old->icon_image != desc->icon_image : desc->icon_image != 0;
+	if (image && !value_resource(batch, target, XTK_PROP_IMAGE_SOURCE, desc->icon_image)) return false;
+	return encode_string_change(batch, target, XTK_PROP_ICON, old != NULL, old ? old->icon : NULL, desc->icon)
+	    && encode_string_change(
+		  batch, target, XTK_PROP_SUBTITLE, old != NULL, old ? old->subtitle : NULL, desc->subtitle
+		)
+	    && encode_title_bar_flags(batch, target, old, desc);
+}
+
+static bool nav_item_equal(XtkNavItemDesc const *a, XtkNavItemDesc const *b) {
+	if (a->kind != b->kind || !streq(a->icon, b->icon) || !streq(a->label, b->label)) return false;
+	if (a->unrealized != b->unrealized || a->expanded != b->expanded || a->has_badge != b->has_badge) return false;
+	if (!a->has_badge) return true;
+	return a->badge_mode == b->badge_mode && a->badge_value == b->badge_value && streq(a->badge_icon, b->badge_icon);
+}
+
+static bool nav_desc_equal(XtkNavDesc const *a, XtkNavDesc const *b) {
+	if (!a || !b || a->nitem != b->nitem || a->window_title_bar != b->window_title_bar) return false;
+	if (!streq(a->app_title, b->app_title)) return false;
+	if (a->nitem <= 0) return true;
+	if (!a->items || !b->items) return false;
+	for (int i = 0; i < a->nitem; i++)
+		if (!nav_item_equal(&a->items [i], &b->items [i])) return false;
 	return true;
 }
 
-static bool encode_nav_chrome(XtkBatch *batch, XtkNodeRef target, XtkNavDesc const *old, XtkNavDesc const *desc) {
-	if (old->hide_settings != desc->hide_settings
-	    && !value_bool(batch, target, XTK_PROP_SETTINGS_VISIBLE, !desc->hide_settings))
-		return false;
-	if (old->hide_header != desc->hide_header
-	    && !value_bool(batch, target, XTK_PROP_ALWAYS_SHOW_HEADER, !desc->hide_header))
-		return false;
-	if (old->back_button != desc->back_button
-	    && !value_enum(batch, target, XTK_PROP_NAV_BACK_BUTTON, desc->back_button))
-		return false;
-	if (old->back_enabled != desc->back_enabled
-	    && !value_bool(batch, target, XTK_PROP_NAV_BACK_ENABLED, desc->back_enabled))
-		return false;
-	return encode_string_change(batch, target, XTK_PROP_PANE_TITLE, true, old->pane_title, desc->pane_title);
+static bool
+encode_nav_chrome(XtkBatch *batch, XtkNodeRef target, bool has_old, XtkNavDesc const *old, XtkNavDesc const *desc) {
+	ScalarField scalars [] = {
+	  {XTK_PROP_SETTINGS_VISIBLE,        SCALAR_BOOL, old->hide_settings != desc->hide_settings,                     {.b = !desc->hide_settings}},
+	  {XTK_PROP_ALWAYS_SHOW_HEADER,      SCALAR_BOOL, old->hide_header != desc->hide_header,                         {.b = !desc->hide_header}  },
+	  {XTK_PROP_NAV_BACK_BUTTON,         SCALAR_ENUM, old->back_button != desc->back_button,
+	   {.u32 = ( uint32_t ) desc->back_button}                                                                                                  },
+	  {XTK_PROP_NAV_BACK_ENABLED,        SCALAR_BOOL, old->back_enabled != desc->back_enabled,                       {.b = desc->back_enabled}  },
+	  {XTK_PROP_SHOW_PANE_TOGGLE,        SCALAR_BOOL, old->hide_pane_toggle != desc->hide_pane_toggle,
+	   {.b = !desc->hide_pane_toggle}                                                                                                           },
+	  {XTK_PROP_SELECTION_FOLLOWS_FOCUS, SCALAR_BOOL, old->selection_follows_focus != desc->selection_follows_focus,
+	   {.b = desc->selection_follows_focus}                                                                                                     },
+	};
+	if (!encode_scalar_fields(batch, target, scalars, sizeof(scalars) / sizeof(scalars [0]))) return false;
+	F32Field fields [] = {
+	  {XTK_PROP_OPEN_PANE_LENGTH,    old->open_pane_length,    desc->open_pane_length,    true},
+	  {XTK_PROP_COMPACT_PANE_LENGTH, old->compact_pane_length, desc->compact_pane_length, true},
+	  {XTK_PROP_COMPACT_THRESHOLD,   old->compact_threshold,   desc->compact_threshold,   true},
+	  {XTK_PROP_EXPANDED_THRESHOLD,  old->expanded_threshold,  desc->expanded_threshold,  true},
+	};
+	return encode_f32_fields(batch, target, has_old, fields, 4u)
+	    && encode_string_change(batch, target, XTK_PROP_PANE_TITLE, true, old->pane_title, desc->pane_title);
 }
 
 static bool encode_nav_opt(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el, bool skip_model) {
-	XtkNavDesc const *desc = XTK_EL_DETAIL(el, XtkNavDesc);
-	XtkNavDesc const *old  = prev ? XTK_EL_DETAIL(prev, XtkNavDesc) : &(XtkNavDesc) {.sel = -1};
-	if (!prev && !skip_model && !xtk_items_nav(batch, target, desc)) return false;
+	XtkNavDesc const *desc          = XTK_EL_DETAIL(el, XtkNavDesc);
+	XtkNavDesc const *old           = prev ? XTK_EL_DETAIL(prev, XtkNavDesc) : &(XtkNavDesc) {.sel = -1};
+	bool              model_changed = !should_skip_model(prev, skip_model) && (!prev || !nav_desc_equal(old, desc));
+	if (model_changed && !xtk_items_nav(batch, target, desc)) return false;
 	if (old->pane_mode != desc->pane_mode
 	    && !value_enum(batch, target, XTK_PROP_DISPLAY_MODE, ( uint32_t ) desc->pane_mode))
 		return false;
-	if ((!prev || old->sel != desc->sel) && !value_i32(batch, target, XTK_PROP_SELECTED_INDEX, desc->sel)) return false;
-	return encode_nav_chrome(batch, target, old, desc);
+	if ((!prev || model_changed || old->sel != desc->sel)
+	    && !value_i32(batch, target, XTK_PROP_SELECTED_INDEX, desc->sel))
+		return false;
+	return encode_nav_chrome(batch, target, prev != NULL, old, desc);
 }
 
 static bool encode_nav(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
@@ -1709,73 +2155,77 @@ static bool encode_frame(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, 
 static bool
 encode_element_props_opt(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el, bool skip_model) {
 	static EncodeStep const specialized [XTK_CTRL_TYPE_COUNT] = {
-	  [XTK_CTRL_BUTTON]       = encode_button,
-	  [XTK_CTRL_REPEAT]       = encode_button,
-	  [XTK_CTRL_SPLIT]        = encode_button,
-	  [XTK_CTRL_TOGGLESPLIT]  = encode_button,
-	  [XTK_CTRL_DROPDOWN]     = encode_button,
-	  [XTK_CTRL_LINK]         = encode_link,
-	  [XTK_CTRL_MENUITEM]     = encode_menu_item,
-	  [XTK_CTRL_CHECKBOX]     = encode_toggle,
-	  [XTK_CTRL_RADIO]        = encode_toggle,
-	  [XTK_CTRL_SWITCH]       = encode_toggle,
-	  [XTK_CTRL_SLIDER]       = encode_slider,
-	  [XTK_CTRL_SCROLLBAR]    = encode_scroll_bar,
-	  [XTK_CTRL_COLHEADER]    = encode_colheader,
-	  [XTK_CTRL_COLITEM]      = encode_colitem,
-	  [XTK_CTRL_COMMANDBAR]   = encode_commandbar,
-	  [XTK_CTRL_APPBARBUTTON] = encode_appbar,
-	  [XTK_CTRL_APPBARTOGGLE] = encode_appbar,
-	  [XTK_CTRL_APPBARSEP]    = encode_appbar,
-	  [XTK_CTRL_SCROLL]       = encode_scroll,
-	  [XTK_CTRL_NUMBER]       = encode_number,
-	  [XTK_CTRL_IMAGE]        = encode_image,
-	  [XTK_CTRL_BADGE]        = encode_badge,
-	  [XTK_CTRL_PROGRESS]     = encode_progress,
-	  [XTK_CTRL_PROGRESSRING] = encode_progress,
-	  [XTK_CTRL_TEXT]         = encode_text_style,
-	  [XTK_CTRL_LISTITEM]     = encode_list_item,
-	  [XTK_CTRL_LIST]         = encode_list_host,
-	  [XTK_CTRL_LISTBOX]      = encode_list_host,
-	  [XTK_CTRL_GRIDVIEW]     = encode_list_host,
-	  [XTK_CTRL_REPEATER]     = encode_list_host,
-	  [XTK_CTRL_ITEMSVIEW]    = encode_list_host,
-	  [XTK_CTRL_EXPANDER]     = encode_expander,
-	  [XTK_CTRL_INFOBAR]      = encode_info_bar,
-	  [XTK_CTRL_DIALOG]       = encode_dialog,
-	  [XTK_CTRL_TEACHTIP]     = encode_teaching_tip,
-	  [XTK_CTRL_REFRESH]      = encode_refresh,
-	  [XTK_CTRL_SUGGEST]      = encode_suggest,
-	  [XTK_CTRL_FLIP]         = encode_flip,
-	  [XTK_CTRL_TABS]         = encode_tabs,
-	  [XTK_CTRL_PIPS]         = encode_pips,
-	  [XTK_CTRL_RADIOGROUP]   = encode_radio_buttons,
-	  [XTK_CTRL_COMBO]        = encode_combo,
-	  [XTK_CTRL_LOOPING]      = encode_looping,
-	  [XTK_CTRL_SELECTOR]     = encode_selector_bar,
-	  [XTK_CTRL_BREADCRUMB]   = encode_breadcrumb,
-	  [XTK_CTRL_RATING]       = encode_rating,
-	  [XTK_CTRL_TREEITEM]     = encode_tree_item,
-	  [XTK_CTRL_TREE]         = encode_tree_view,
-	  [XTK_CTRL_AVATAR]       = encode_person_picture,
-	  [XTK_CTRL_PAGER]        = encode_pager,
-	  [XTK_CTRL_SPLITVIEW]    = encode_split_view,
-	  [XTK_CTRL_TITLEBAR]     = encode_title_bar,
-	  [XTK_CTRL_NAV]          = encode_nav,
-	  [XTK_CTRL_DATEPICKER]   = xtk_encode_datepicker,
-	  [XTK_CTRL_TIMEPICKER]   = xtk_encode_timepicker,
-	  [XTK_CTRL_CALENDAR]     = xtk_encode_calendar,
-	  [XTK_CTRL_COLORPICKER]  = xtk_encode_colorpicker,
-	  [XTK_CTRL_CONTAINER]    = encode_dragdrop,
-	  [XTK_CTRL_CANVAS]       = encode_canvas,
-	  [XTK_CTRL_FRAME]        = encode_frame,
-	  [XTK_CTRL_FONTICON]     = encode_fonticon,
-	  [XTK_CTRL_RECTANGLE]    = encode_shape_rect,
-	  [XTK_CTRL_ELLIPSE]      = encode_shape_ellipse,
-	  [XTK_CTRL_LINE]         = encode_shape_line,
-	  [XTK_CTRL_POLYLINE]     = encode_shape_poly,
-	  [XTK_CTRL_POLYGON]      = encode_shape_poly,
-	  [XTK_CTRL_PATH]         = encode_shape_path,
+	  [XTK_CTRL_BUTTON]        = encode_button,
+	  [XTK_CTRL_REPEAT]        = encode_button,
+	  [XTK_CTRL_SPLIT]         = encode_button,
+	  [XTK_CTRL_TOGGLESPLIT]   = encode_button,
+	  [XTK_CTRL_DROPDOWN]      = encode_button,
+	  [XTK_CTRL_LINK]          = encode_link,
+	  [XTK_CTRL_MENUITEM]      = encode_menu_item,
+	  [XTK_CTRL_FLYOUT]        = encode_menufly,
+	  [XTK_CTRL_MENUFLY]       = encode_menufly,
+	  [XTK_CTRL_TOOLTIP]       = encode_tooltip,
+	  [XTK_CTRL_CHECKBOX]      = encode_toggle,
+	  [XTK_CTRL_RADIO]         = encode_toggle,
+	  [XTK_CTRL_SWITCH]        = encode_toggle,
+	  [XTK_CTRL_SLIDER]        = encode_slider,
+	  [XTK_CTRL_SCROLLBAR]     = encode_scroll_bar,
+	  [XTK_CTRL_COLHEADER]     = encode_colheader,
+	  [XTK_CTRL_COLITEM]       = encode_colitem,
+	  [XTK_CTRL_COMMANDBAR]    = encode_commandbar,
+	  [XTK_CTRL_APPBARBUTTON]  = encode_appbar,
+	  [XTK_CTRL_APPBARTOGGLE]  = encode_appbar,
+	  [XTK_CTRL_APPBARSEP]     = encode_appbar,
+	  [XTK_CTRL_APPBARELEMENT] = encode_appbar,
+	  [XTK_CTRL_SCROLL]        = encode_scroll,
+	  [XTK_CTRL_NUMBER]        = encode_number,
+	  [XTK_CTRL_IMAGE]         = encode_image,
+	  [XTK_CTRL_BADGE]         = encode_badge,
+	  [XTK_CTRL_PROGRESS]      = encode_progress,
+	  [XTK_CTRL_PROGRESSRING]  = encode_progress,
+	  [XTK_CTRL_TEXT]          = encode_text_style,
+	  [XTK_CTRL_LISTITEM]      = encode_list_item,
+	  [XTK_CTRL_LIST]          = encode_list_host,
+	  [XTK_CTRL_LISTBOX]       = encode_list_host,
+	  [XTK_CTRL_GRIDVIEW]      = encode_list_host,
+	  [XTK_CTRL_REPEATER]      = encode_list_host,
+	  [XTK_CTRL_ITEMSVIEW]     = encode_list_host,
+	  [XTK_CTRL_EXPANDER]      = encode_expander,
+	  [XTK_CTRL_INFOBAR]       = encode_info_bar,
+	  [XTK_CTRL_DIALOG]        = encode_dialog,
+	  [XTK_CTRL_TEACHTIP]      = encode_teaching_tip,
+	  [XTK_CTRL_REFRESH]       = encode_refresh,
+	  [XTK_CTRL_SUGGEST]       = encode_suggest,
+	  [XTK_CTRL_FLIP]          = encode_flip,
+	  [XTK_CTRL_TABS]          = encode_tabs,
+	  [XTK_CTRL_PIPS]          = encode_pips,
+	  [XTK_CTRL_RADIOGROUP]    = encode_radio_buttons,
+	  [XTK_CTRL_COMBO]         = encode_combo,
+	  [XTK_CTRL_LOOPING]       = encode_looping,
+	  [XTK_CTRL_SELECTOR]      = encode_selector_bar,
+	  [XTK_CTRL_BREADCRUMB]    = encode_breadcrumb,
+	  [XTK_CTRL_RATING]        = encode_rating,
+	  [XTK_CTRL_TREEITEM]      = encode_tree_item,
+	  [XTK_CTRL_TREE]          = encode_tree_view,
+	  [XTK_CTRL_AVATAR]        = encode_person_picture,
+	  [XTK_CTRL_PAGER]         = encode_pager,
+	  [XTK_CTRL_SPLITVIEW]     = encode_split_view,
+	  [XTK_CTRL_TITLEBAR]      = encode_title_bar,
+	  [XTK_CTRL_NAV]           = encode_nav,
+	  [XTK_CTRL_DATEPICKER]    = xtk_encode_datepicker,
+	  [XTK_CTRL_TIMEPICKER]    = xtk_encode_timepicker,
+	  [XTK_CTRL_CALENDAR]      = xtk_encode_calendar,
+	  [XTK_CTRL_COLORPICKER]   = xtk_encode_colorpicker,
+	  [XTK_CTRL_CONTAINER]     = encode_dragdrop,
+	  [XTK_CTRL_CANVAS]        = encode_canvas,
+	  [XTK_CTRL_FRAME]         = encode_frame,
+	  [XTK_CTRL_FONTICON]      = encode_fonticon,
+	  [XTK_CTRL_RECTANGLE]     = encode_shape_rect,
+	  [XTK_CTRL_ELLIPSE]       = encode_shape_ellipse,
+	  [XTK_CTRL_LINE]          = encode_shape_line,
+	  [XTK_CTRL_POLYLINE]      = encode_shape_poly,
+	  [XTK_CTRL_POLYGON]       = encode_shape_poly,
+	  [XTK_CTRL_PATH]          = encode_shape_path,
 	};
 	if (!encode_common(batch, target, prev, el)) return false;
 	if (!encode_stack(batch, target, prev, el)) return false;

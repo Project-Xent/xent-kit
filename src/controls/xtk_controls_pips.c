@@ -178,6 +178,18 @@ bool xtk_pips_setnav(XtkScene *scene, XtkCtrl control, XtkPipsNavVis value, XtkC
 	return xtk_ctrl_setenum(scene, control, XTK_PROP_NAV_VISIBILITY, value, change);
 }
 
+bool xtk_pips_setwrap(XtkScene *scene, XtkCtrl control, XtkPipsWrap value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_WRAP_MODE, value, change);
+}
+
+bool xtk_pips_setprevvis(XtkScene *scene, XtkCtrl control, XtkPipsNavVis value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_PREV_VISIBILITY, value, change);
+}
+
+bool xtk_pips_setnextvis(XtkScene *scene, XtkCtrl control, XtkPipsNavVis value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_NEXT_VISIBILITY, value, change);
+}
+
 bool xtk_pips_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }

@@ -190,6 +190,42 @@ bool xtk_datepicker_setmaxyear(XtkScene *scene, XtkCtrl control, int32_t value, 
 	return xtk_ctrl_seti32(scene, control, XTK_PROP_MAX_YEAR, value, change);
 }
 
+bool xtk_datepicker_setdayvisible(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_DAY_VISIBLE, value, change);
+}
+
+bool xtk_datepicker_setmonthvisible(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_MONTH_VISIBLE, value, change);
+}
+
+bool xtk_datepicker_setyearvisible(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_YEAR_VISIBLE, value, change);
+}
+
+bool xtk_datepicker_setdayformat(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_DAY_FORMAT, data, xtk_controls_textlen(data, len), change);
+}
+
+bool xtk_datepicker_setmonthformat(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_MONTH_FORMAT, data, xtk_controls_textlen(data, len), change);
+}
+
+bool xtk_datepicker_setyearformat(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_YEAR_FORMAT, data, xtk_controls_textlen(data, len), change);
+}
+
+bool xtk_datepicker_setcalendarid(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_CALENDAR_ID, data, xtk_controls_textlen(data, len), change);
+}
+
 bool xtk_datepicker_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }

@@ -190,6 +190,70 @@ bool xtk_rating_setreadonly(XtkScene *scene, XtkCtrl control, bool value, XtkCha
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_READ_ONLY, value, change);
 }
 
+bool xtk_rating_setglyph(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_RATING_GLYPH, data, xtk_controls_textlen(data, len), change);
+}
+
+bool xtk_rating_setunsetglyph(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(
+	  scene, control, XTK_PROP_RATING_UNSET_GLYPH, data, xtk_controls_textlen(data, len), change
+	);
+}
+
+bool xtk_rating_setimage(XtkScene *scene, XtkCtrl control, XtkResource value, XtkChangeStamp change) {
+	return xtk_ctrl_setresource(scene, control, XTK_PROP_RATING_IMAGE, value, change);
+}
+
+bool xtk_rating_setunsetimage(XtkScene *scene, XtkCtrl control, XtkResource value, XtkChangeStamp change) {
+	return xtk_ctrl_setresource(scene, control, XTK_PROP_RATING_UNSET_IMAGE, value, change);
+}
+
+bool xtk_rating_setplaceholderglyph(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+) {
+	return xtk_ctrl_setstring(
+	  scene, control, XTK_PROP_RATING_PLACEHOLDER_GLYPH, data, xtk_controls_textlen(data, len), change
+	);
+}
+
+bool xtk_rating_setplaceholderimage(XtkScene *scene, XtkCtrl control, XtkResource value, XtkChangeStamp change) {
+	return xtk_ctrl_setresource(scene, control, XTK_PROP_RATING_PLACEHOLDER_IMAGE, value, change);
+}
+
+bool xtk_rating_sethoverglyph(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(
+	  scene, control, XTK_PROP_RATING_HOVER_GLYPH, data, xtk_controls_textlen(data, len), change
+	);
+}
+
+bool xtk_rating_sethoverimage(XtkScene *scene, XtkCtrl control, XtkResource value, XtkChangeStamp change) {
+	return xtk_ctrl_setresource(scene, control, XTK_PROP_RATING_HOVER_IMAGE, value, change);
+}
+
+bool xtk_rating_sethoverplaceholderglyph(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+) {
+	return xtk_ctrl_setstring(
+	  scene, control, XTK_PROP_RATING_HOVER_PLACEHOLDER_GLYPH, data, xtk_controls_textlen(data, len), change
+	);
+}
+
+bool xtk_rating_sethoverplaceholderimage(XtkScene *scene, XtkCtrl control, XtkResource value, XtkChangeStamp change) {
+	return xtk_ctrl_setresource(scene, control, XTK_PROP_RATING_HOVER_PLACEHOLDER_IMAGE, value, change);
+}
+
+bool xtk_rating_setdisabledglyph(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+) {
+	return xtk_ctrl_setstring(
+	  scene, control, XTK_PROP_RATING_DISABLED_GLYPH, data, xtk_controls_textlen(data, len), change
+	);
+}
+
+bool xtk_rating_setdisabledimage(XtkScene *scene, XtkCtrl control, XtkResource value, XtkChangeStamp change) {
+	return xtk_ctrl_setresource(scene, control, XTK_PROP_RATING_DISABLED_IMAGE, value, change);
+}
+
 bool xtk_rating_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }

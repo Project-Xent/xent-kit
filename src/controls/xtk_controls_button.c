@@ -174,6 +174,10 @@ bool xtk_button_setstyle(XtkScene *scene, XtkCtrl control, XtkButtonStyle value,
 	return xtk_ctrl_setenum(scene, control, XTK_PROP_BUTTON_STYLE, value, change);
 }
 
+bool xtk_button_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_CLICK_MODE, value, change);
+}
+
 bool xtk_button_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }

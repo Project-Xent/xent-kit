@@ -170,6 +170,34 @@ bool xtk_flyout_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChan
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_ENABLED, value, change);
 }
 
+bool xtk_flyout_setplacement(XtkScene *scene, XtkCtrl control, XtkFlyoutPlacement value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_PLACEMENT, value, change);
+}
+
+bool xtk_flyout_setshowmode(XtkScene *scene, XtkCtrl control, XtkFlyoutShowMode value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_SHOW_MODE, value, change);
+}
+
+bool xtk_flyout_setoverlaymode(XtkScene *scene, XtkCtrl control, XtkLightDismissOverlay value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_OVERLAY_MODE, value, change);
+}
+
+bool xtk_flyout_setopenanim(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_OPEN_CLOSE_ANIM, value, change);
+}
+
+bool xtk_flyout_setoffsetx(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
+	return xtk_ctrl_setf32(scene, control, XTK_PROP_OFFSET_X, value, change);
+}
+
+bool xtk_flyout_setoffsety(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
+	return xtk_ctrl_setf32(scene, control, XTK_PROP_OFFSET_Y, value, change);
+}
+
+bool xtk_flyout_settargetid(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_TARGET_ID, data, xtk_controls_textlen(data, len), change);
+}
+
 bool xtk_flyout_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }
@@ -180,6 +208,22 @@ bool xtk_flyout_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, Xtk
 
 bool xtk_flyout_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change) {
 	return xtk_ctrl_setenum(scene, control, XTK_PROP_TAB_NAV, value, change);
+}
+
+XtkSubRef xtk_flyout_onopening(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_OPENING, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_flyout_onopened(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_OPENED, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_flyout_onclosing(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_CLOSING, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_flyout_onclosed(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_CLOSED, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
 }
 
 XtkSubRef xtk_flyout_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {

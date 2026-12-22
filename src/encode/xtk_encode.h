@@ -46,6 +46,7 @@ bool        xtk_encode_colorpicker(XtkBatch *batch, XtkNodeRef target, XtkEl con
 bool        xtk_items_strings(XtkBatch *batch, XtkNodeRef target, char const *const *items, int count);
 bool        xtk_items_selector(XtkBatch *batch, XtkNodeRef target, XtkSelectorItem const *items, int count);
 bool        xtk_items_tabs(XtkBatch *batch, XtkNodeRef target, XtkTabDesc const *tabs, int count);
+bool        xtk_items_tabclosable(XtkBatch *batch, XtkNodeRef target, XtkTabDesc const *tabs, int count);
 bool        xtk_items_tree(XtkBatch *batch, XtkNodeRef target, XtkTreeDesc const *tree);
 bool        xtk_items_nav(XtkBatch *batch, XtkNodeRef target, XtkNavDesc const *nav);
 

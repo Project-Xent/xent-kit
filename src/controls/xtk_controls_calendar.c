@@ -178,6 +178,10 @@ bool xtk_calendar_setmode(XtkScene *scene, XtkCtrl control, XtkCalendarMode valu
 	return xtk_ctrl_setenum(scene, control, XTK_PROP_SELECTION_MODE, value, change);
 }
 
+bool xtk_calendar_setdisplay(XtkScene *scene, XtkCtrl control, XtkCalendarDisplayMode value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_DISPLAY_MODE, value, change);
+}
+
 bool xtk_calendar_setmindate(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
 	return xtk_ctrl_seti32(scene, control, XTK_PROP_MIN_DATE, value, change);
 }
@@ -188,6 +192,30 @@ bool xtk_calendar_setmaxdate(XtkScene *scene, XtkCtrl control, int32_t value, Xt
 
 bool xtk_calendar_setfirstday(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
 	return xtk_ctrl_seti32(scene, control, XTK_PROP_FIRST_DAY, value, change);
+}
+
+bool xtk_calendar_setweeks(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
+	return xtk_ctrl_seti32(scene, control, XTK_PROP_WEEKS_IN_VIEW, value, change);
+}
+
+bool xtk_calendar_setoutofscope(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_OUT_OF_SCOPE_ENABLED, value, change);
+}
+
+bool xtk_calendar_settodayhighlighted(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_TODAY_HIGHLIGHTED, value, change);
+}
+
+bool xtk_calendar_setgrouplabel(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_GROUP_LABEL_VISIBLE, value, change);
+}
+
+bool xtk_calendar_setdayofweekformat(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+) {
+	return xtk_ctrl_setstring(
+	  scene, control, XTK_PROP_DAY_OF_WEEK_FORMAT, data, xtk_controls_textlen(data, len), change
+	);
 }
 
 bool xtk_calendar_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
@@ -204,6 +232,14 @@ bool xtk_calendar_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, X
 
 XtkSubRef xtk_calendar_ondate(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
 	return xtk_txn_on(txn, target, XTK_EVENT_DATE_SELECT, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_calendar_ondisplaychanged(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_DISPLAY_CHANGED, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_calendar_onrealize(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_REALIZE, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
 }
 
 XtkSubRef xtk_calendar_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {

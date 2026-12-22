@@ -31,8 +31,6 @@ XtkEl *xtk_dialog(XtkUi *ui, char const *title, XtkDialogDesc desc, XtkEl *child
 	desc.primary   = xtk_strdup(ui, desc.primary);
 	desc.secondary = xtk_strdup(ui, desc.secondary);
 	desc.close     = xtk_strdup(ui, desc.close);
-	if (desc.w <= 0.0f) desc.w = 400.0f;
-	if (desc.contenth <= 0.0f) desc.contenth = 120.0f;
 	if (!XTK_EL_STORE(el, desc)) return NULL;
 	xtk_el_adopt(ui, el, children);
 	return el;
@@ -48,4 +46,18 @@ XtkEl *xtk_teachtip(XtkUi *ui, char const *title, XtkTeachingTipDesc desc, XtkEl
 	if (!XTK_EL_STORE(el, desc)) return NULL;
 	xtk_el_adopt(ui, el, children);
 	return el;
+}
+
+XtkEl *xtk_teachtip_hero(XtkUi *ui, XtkEl *child) { return child ? xtk_nav_slot(ui, XTK_TIP_SLOT_HERO, child) : NULL; }
+
+XtkEl *xtk_flyout(XtkUi *ui, XtkEl *target, XtkFlyoutDesc desc, XtkEl *children []) {
+	if (!ui) return target;
+	XtkEl *fly = xtk_el_new(ui, XTK_CTRL_FLYOUT, NULL);
+	if (!fly || !XTK_EL_STORE(fly, desc)) return NULL;
+	xtk_el_adopt(ui, fly, children);
+	if (!target) return fly;
+	XtkElState const *tdata = XTK_EL_DATA(target);
+	if (tdata && tdata->child_count > 0 && XTK_EL_DATA(xtk_el_child(target, 0))->key.kind != XTK_KEY_NONE)
+		xtk_keyed(ui, "__xtk_flyout", fly);
+	return xtk_el_appendchild(target, fly) ? target : NULL;
 }

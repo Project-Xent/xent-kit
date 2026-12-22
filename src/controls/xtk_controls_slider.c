@@ -214,6 +214,22 @@ bool xtk_slider_setrangeend(XtkScene *scene, XtkCtrl control, float value, XtkCh
 	return xtk_ctrl_setf32(scene, control, XTK_PROP_RANGE_END, value, change);
 }
 
+bool xtk_slider_setreversed(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_DIRECTION_REVERSED, value, change);
+}
+
+bool xtk_slider_setthumbtip(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_THUMB_TOOLTIP, value, change);
+}
+
+bool xtk_slider_setvtip(XtkScene *scene, XtkCtrl control, XtkVerticalTipPlacement value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_VERTICAL_TIP_PLACEMENT, value, change);
+}
+
+bool xtk_slider_setheader(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_HEADER, data, xtk_controls_textlen(data, len), change);
+}
+
 bool xtk_slider_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }
@@ -232,6 +248,14 @@ XtkSubRef xtk_slider_onchange(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, voi
 
 XtkSubRef xtk_slider_onrange(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
 	return xtk_txn_on(txn, target, XTK_EVENT_CHANGE_RANGE, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_slider_onthumbstart(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_THUMB_DRAG_START, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_slider_onthumbend(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_THUMB_DRAG_END, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
 }
 
 XtkSubRef xtk_slider_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {

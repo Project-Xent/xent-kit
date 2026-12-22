@@ -182,6 +182,10 @@ bool xtk_titlebar_seticon(XtkScene *scene, XtkCtrl control, char const *data, ui
 	return xtk_ctrl_setstring(scene, control, XTK_PROP_ICON, data, xtk_controls_textlen(data, len), change);
 }
 
+bool xtk_titlebar_seticonimage(XtkScene *scene, XtkCtrl control, XtkResource value, XtkChangeStamp change) {
+	return xtk_ctrl_setresource(scene, control, XTK_PROP_IMAGE_SOURCE, value, change);
+}
+
 bool xtk_titlebar_setshowback(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_SHOW_BACK, value, change);
 }

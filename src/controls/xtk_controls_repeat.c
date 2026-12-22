@@ -1,7 +1,7 @@
 #include "xtk_controls_internal.h"
 
 XtkLocalId xtk_repeat_create(XtkTxn *txn, XtkNodeRef parent, XtkButtonProps const *props) {
-	return xtk_controls_create(txn, XTK_CTRL_REPEAT, parent, props, &xtk_pack_button);
+	return xtk_controls_create(txn, XTK_CTRL_REPEAT, parent, props, &xtk_pack_repeat);
 }
 
 bool xtk_repeat_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
@@ -172,6 +172,18 @@ bool xtk_repeat_seticon(XtkScene *scene, XtkCtrl control, char const *data, uint
 
 bool xtk_repeat_setstyle(XtkScene *scene, XtkCtrl control, XtkButtonStyle value, XtkChangeStamp change) {
 	return xtk_ctrl_setenum(scene, control, XTK_PROP_BUTTON_STYLE, value, change);
+}
+
+bool xtk_repeat_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_CLICK_MODE, value, change);
+}
+
+bool xtk_repeat_setdelay(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
+	return xtk_ctrl_seti32(scene, control, XTK_PROP_REPEAT_DELAY, value, change);
+}
+
+bool xtk_repeat_setinterval(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
+	return xtk_ctrl_seti32(scene, control, XTK_PROP_REPEAT_INTERVAL, value, change);
 }
 
 bool xtk_repeat_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {

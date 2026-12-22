@@ -198,6 +198,18 @@ bool xtk_listbox_setrectsel(XtkScene *scene, XtkCtrl control, bool value, XtkCha
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_RECTANGLE_SELECTION, value, change);
 }
 
+bool xtk_listbox_setmulticheck(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_MULTI_CHECKBOX, value, change);
+}
+
+bool xtk_listbox_setfollowfocus(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_SELECTION_FOLLOWS_FOCUS, value, change);
+}
+
+bool xtk_listbox_setcachelen(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
+	return xtk_ctrl_setf32(scene, control, XTK_PROP_CACHE_LENGTH, value, change);
+}
+
 bool xtk_listbox_setcontentw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
 	return xtk_ctrl_setf32(scene, control, XTK_PROP_CONTENT_WIDTH, value, change);
 }

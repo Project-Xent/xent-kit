@@ -8,7 +8,8 @@ enum
 {
 	NAV_MAGIC       = 0x56414e58u,
 	NAV_HEADER_SIZE = 32u,
-	NAV_ITEM_SIZE   = 28u,
+	NAV_ITEM_SIZE   = 44u,
+	NAV_ITEM_FLAGS  = XTK_NAV_ITEM_UNREALIZED | XTK_NAV_ITEM_EXPANDED | XTK_NAV_ITEM_HAS_BADGE,
 };
 
 static uint32_t load_u32(uint8_t const *p) {
@@ -30,11 +31,15 @@ static bool size_add(uint32_t *size, size_t add) {
 
 static bool add_string_size(uint32_t *size, char const *text) { return !text || size_add(size, strlen(text) + 1u); }
 
+static bool nav_can_parent(uint32_t kind) { return kind == XTK_NAV_ITEM || kind == XTK_NAV_FOOTER; }
+
 static bool nav_item_size(XtkNavItemDesc const *item, int *parent, int index, uint32_t *size) {
-	if (( unsigned ) item->kind > XTK_NAV_FOOTER_HEADER) return false;
+	if (( unsigned ) item->kind > XTK_NAV_FOOTER_HEADER || ( unsigned ) item->badge_mode > XTK_BADGE_ICON) return false;
 	if (item->kind == XTK_NAV_CHILD && *parent < 0) return false;
-	if (item->kind == XTK_NAV_ITEM) *parent = index;
-	return add_string_size(size, item->icon) && add_string_size(size, item->label);
+	if (nav_can_parent(( uint32_t ) item->kind)) *parent = index;
+	return add_string_size(size, item->icon)
+	    && add_string_size(size, item->label)
+	    && add_string_size(size, item->has_badge ? item->badge_icon : NULL);
 }
 
 uint32_t xtk_navmodel_size(XtkNavDesc const *desc) {
@@ -63,6 +68,33 @@ static uint32_t title_bar_flags(uint8_t mode) {
 	return mode ? XTK_NAV_MODEL_WINDOW_TITLE_BAR : 0u;
 }
 
+static uint32_t nav_item_flags(XtkNavItemDesc const *item) {
+	uint32_t f = 0u;
+	if (item->unrealized) f |= XTK_NAV_ITEM_UNREALIZED;
+	if (item->expanded) f |= XTK_NAV_ITEM_EXPANDED;
+	if (item->has_badge) f |= XTK_NAV_ITEM_HAS_BADGE;
+	return f;
+}
+
+static void write_nav_item(uint8_t *data, uint8_t *wire, uint32_t *cursor, XtkNavItemDesc const *item, int parent) {
+	uint32_t offset;
+	uint32_t length;
+	store_u32(wire, ( uint32_t ) item->kind);
+	store_u32(wire + 4u, item->kind == XTK_NAV_CHILD ? ( uint32_t ) parent : UINT32_MAX);
+	write_string(data, cursor, item->icon, &offset, &length);
+	store_u32(wire + 8u, offset);
+	store_u32(wire + 12u, length);
+	write_string(data, cursor, item->label, &offset, &length);
+	store_u32(wire + 16u, offset);
+	store_u32(wire + 20u, length);
+	store_u32(wire + 24u, nav_item_flags(item));
+	store_u32(wire + 28u, ( uint32_t ) item->badge_mode);
+	store_u32(wire + 32u, ( uint32_t ) item->badge_value);
+	write_string(data, cursor, item->has_badge ? item->badge_icon : NULL, &offset, &length);
+	store_u32(wire + 36u, offset);
+	store_u32(wire + 40u, length);
+}
+
 bool xtk_navmodel_write(XtkNavDesc const *desc, void *buffer, uint32_t size) {
 	uint32_t required = xtk_navmodel_size(desc);
 	if (!required || !buffer || size != required) return false;
@@ -82,16 +114,8 @@ bool xtk_navmodel_write(XtkNavDesc const *desc, void *buffer, uint32_t size) {
 	int parent = -1;
 	for (int i = 0; i < desc->nitem; i++) {
 		XtkNavItemDesc const *item = &desc->items [i];
-		if (item->kind == XTK_NAV_ITEM) parent = i;
-		uint8_t *wire = data + NAV_HEADER_SIZE + ( uint32_t ) i * NAV_ITEM_SIZE;
-		store_u32(wire, ( uint32_t ) item->kind);
-		store_u32(wire + 4u, item->kind == XTK_NAV_CHILD ? ( uint32_t ) parent : UINT32_MAX);
-		write_string(data, &cursor, item->icon, &offset, &length);
-		store_u32(wire + 8u, offset);
-		store_u32(wire + 12u, length);
-		write_string(data, &cursor, item->label, &offset, &length);
-		store_u32(wire + 16u, offset);
-		store_u32(wire + 20u, length);
+		if (nav_can_parent(( uint32_t ) item->kind)) parent = i;
+		write_nav_item(data, data + NAV_HEADER_SIZE + ( uint32_t ) i * NAV_ITEM_SIZE, &cursor, item, parent);
 	}
 	return cursor == size;
 }
@@ -138,16 +162,28 @@ bool xtk_navmodel_item(XtkNavModelView const *model, uint32_t index, XtkNavModel
 	uint8_t const *wire   = model->data + NAV_HEADER_SIZE + index * NAV_ITEM_SIZE;
 	uint32_t       kind   = load_u32(wire);
 	int32_t        parent = ( int32_t ) load_u32(wire + 4u);
-	if (kind > XTK_NAV_FOOTER_HEADER || load_u32(wire + 24u) != 0u) return false;
+	uint32_t       flags  = load_u32(wire + 24u);
+	uint32_t       bmode  = load_u32(wire + 28u);
+	if (kind > XTK_NAV_FOOTER_HEADER || (flags & ~NAV_ITEM_FLAGS) != 0u || bmode > XTK_BADGE_ICON) return false;
 	if (kind == XTK_NAV_CHILD && (parent < 0 || ( uint32_t ) parent >= index)) return false;
 	if (kind == XTK_NAV_CHILD
-	    && load_u32(model->data + NAV_HEADER_SIZE + ( uint32_t ) parent * NAV_ITEM_SIZE) != XTK_NAV_ITEM)
+	    && !nav_can_parent(load_u32(model->data + NAV_HEADER_SIZE + ( uint32_t ) parent * NAV_ITEM_SIZE)))
 		return false;
 	if (kind != XTK_NAV_CHILD && parent != -1) return false;
 	char const *icon;
 	char const *label;
+	char const *bicon;
 	if (!read_string(model->data, model->size, floor, load_u32(wire + 8u), load_u32(wire + 12u), &icon)) return false;
 	if (!read_string(model->data, model->size, floor, load_u32(wire + 16u), load_u32(wire + 20u), &label)) return false;
-	*out = (XtkNavModelItemView) {.kind = ( XtkNavKind ) kind, .parent = parent, .icon = icon, .label = label};
+	if (!read_string(model->data, model->size, floor, load_u32(wire + 36u), load_u32(wire + 40u), &bicon)) return false;
+	*out = (XtkNavModelItemView) {
+	  .kind        = ( XtkNavKind ) kind,
+	  .parent      = parent,
+	  .icon        = icon,
+	  .label       = label,
+	  .flags       = flags,
+	  .badge_mode  = ( XtkBadgeMode ) bmode,
+	  .badge_value = ( int32_t ) load_u32(wire + 32u),
+	  .badge_icon  = bicon};
 	return true;
 }

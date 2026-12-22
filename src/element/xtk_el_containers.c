@@ -1,4 +1,5 @@
 #include "xtk_internal.h"
+#include "xtk/xtk_alloc.h"
 
 #include <math.h>
 #include <string.h>
@@ -71,6 +72,12 @@ XtkEl *xtk_colitem(XtkUi *ui, char const *label, XtkColItemDesc desc) {
 	return XTK_EL_STORE(el, desc) ? el : NULL;
 }
 
+XtkEl *xtk_colitem_content(XtkUi *ui, char const *label, XtkColItemDesc desc, XtkEl *child) {
+	XtkEl *el = xtk_colitem(ui, label, desc);
+	if (el && child) xtk_el_adopt(ui, el, xtk_kids(child));
+	return el;
+}
+
 XtkEl *xtk_commandbar(XtkUi *ui, XtkCommandBarDesc desc, XtkEl *children []) {
 	XtkEl *el = xtk_el_new(ui, XTK_CTRL_COMMANDBAR, NULL);
 	if (!el || !XTK_EL_STORE(el, desc)) return NULL;
@@ -87,7 +94,15 @@ static XtkEl *appbar(XtkUi *ui, XtkCtrlType type, char const *label, XtkAppBarDe
 }
 
 XtkEl *xtk_appbarbutton(XtkUi *ui, char const *label, XtkAppBarDesc desc) {
-	return appbar(ui, XTK_CTRL_APPBARBUTTON, label, desc);
+	XtkMenuItemDesc const *items = desc.items;
+	int                    nitem = desc.nitem;
+	XtkMenuFlyoutDesc      fdesc = desc.flyout;
+	desc.items                   = NULL;
+	desc.nitem                   = 0;
+	XtkEl *el                    = appbar(ui, XTK_CTRL_APPBARBUTTON, label, desc);
+	if (!el || nitem <= 0 || !items) return el;
+	XtkEl *flyout = xtk_menufly_ex(ui, items, nitem, fdesc);
+	return flyout && xtk_el_setchildren(el, &flyout, 1) ? el : NULL;
 }
 
 XtkEl *xtk_appbartoggle(XtkUi *ui, char const *label, XtkAppBarDesc desc) {
@@ -95,6 +110,12 @@ XtkEl *xtk_appbartoggle(XtkUi *ui, char const *label, XtkAppBarDesc desc) {
 }
 
 XtkEl *xtk_appbarsep(XtkUi *ui, XtkAppBarDesc desc) { return appbar(ui, XTK_CTRL_APPBARSEP, NULL, desc); }
+
+XtkEl *xtk_appbarelement(XtkUi *ui, XtkAppBarDesc desc, XtkEl *child) {
+	XtkEl *el = appbar(ui, XTK_CTRL_APPBARELEMENT, NULL, desc);
+	if (el && child) xtk_el_adopt(ui, el, xtk_kids(child));
+	return el;
+}
 
 XtkEl *xtk_expander(XtkUi *ui, char const *header, XtkExpanderDesc desc, XtkEl *children []) {
 	XtkEl *el = xtk_el_new(ui, XTK_CTRL_EXPANDER, header);
@@ -115,9 +136,10 @@ static bool nav_dup_items(XtkUi *ui, XtkNavDesc *desc) {
 	  = ( XtkNavItemDesc * ) xtk_arena_alloc(xtk_ui_arena(ui), sizeof(XtkNavItemDesc) * ( size_t ) desc->nitem);
 	if (!items) return false;
 	for (int i = 0; i < desc->nitem; i++) {
-		items [i]       = desc->items [i];
-		items [i].icon  = xtk_strdup(ui, items [i].icon);
-		items [i].label = xtk_strdup(ui, items [i].label);
+		items [i]            = desc->items [i];
+		items [i].icon       = xtk_strdup(ui, items [i].icon);
+		items [i].label      = xtk_strdup(ui, items [i].label);
+		items [i].badge_icon = items [i].has_badge ? xtk_strdup(ui, items [i].badge_icon) : NULL;
 	}
 	desc->items = items;
 	return true;
@@ -167,4 +189,69 @@ XtkNavTransitionKind xtk_nav_transition(int prev_index, int next_index, XtkNavPa
 	if (mode != XTK_NAV_PANE_TOP || prev_index < 0 || next_index < 0 || prev_index == next_index)
 		return XTK_NAV_TRANSITION_ENTRANCE;
 	return next_index > prev_index ? XTK_NAV_TRANSITION_SLIDE_RIGHT : XTK_NAV_TRANSITION_SLIDE_LEFT;
+}
+
+static bool framestack_push(XtkFrameStack *stack, XtkFrameEntry entry) {
+	int32_t at = stack->count > 0 ? stack->current + 1 : 0;
+	if (at >= stack->capacity) {
+		if (stack->capacity > INT32_MAX / 2) return false;
+		int32_t        capacity = stack->capacity > 0 ? stack->capacity * 2 : 16;
+		XtkFrameEntry *entries  = xtk_alloc_resize(stack->entries, sizeof(*entries) * ( size_t ) capacity);
+		if (!entries) return false;
+		stack->entries  = entries;
+		stack->capacity = capacity;
+	}
+	stack->entries [at] = entry;
+	stack->current      = at;
+	stack->count        = at + 1;
+	stack->is_back      = false;
+	return true;
+}
+
+bool xtk_framestack_init(XtkFrameStack *stack, int32_t initial_key) {
+	if (!stack) return false;
+	*stack = (XtkFrameStack) {0};
+	return framestack_push(stack, (XtkFrameEntry) {.page_key = initial_key, .transition = XTK_NAV_TRANSITION_SUPPRESS});
+}
+
+void xtk_framestack_free(XtkFrameStack *stack) {
+	if (!stack) return;
+	xtk_alloc_free(stack->entries);
+	*stack = (XtkFrameStack) {0};
+}
+
+bool xtk_framestack_navigate(XtkFrameStack *stack, int32_t page_key, XtkNavTransitionKind transition) {
+	if (!stack || (stack->count > 0 && stack->entries [stack->current].page_key == page_key)) return false;
+	return framestack_push(stack, (XtkFrameEntry) {.page_key = page_key, .transition = transition});
+}
+
+bool xtk_framestack_goback(XtkFrameStack *stack) {
+	if (!xtk_framestack_cangoback(stack)) return false;
+	XtkNavTransitionKind transition              = stack->entries [stack->current].transition;
+	stack->entries [--stack->current].transition = transition;
+	stack->is_back                               = true;
+	return true;
+}
+
+bool xtk_framestack_goforward(XtkFrameStack *stack) {
+	if (!xtk_framestack_cangoforward(stack)) return false;
+	stack->current++;
+	stack->is_back = false;
+	return true;
+}
+
+bool    xtk_framestack_cangoback(XtkFrameStack const *stack) { return xtk_framestack_backdepth(stack) > 0; }
+
+bool    xtk_framestack_cangoforward(XtkFrameStack const *stack) { return xtk_framestack_forwarddepth(stack) > 0; }
+
+int32_t xtk_framestack_backdepth(XtkFrameStack const *stack) { return stack ? stack->current : 0; }
+
+int32_t xtk_framestack_forwarddepth(XtkFrameStack const *stack) {
+	return stack && stack->count > 0 ? stack->count - 1 - stack->current : 0;
+}
+
+XtkFrameDesc xtk_framestack_desc(XtkFrameStack const *stack) {
+	if (!stack || stack->count == 0) return (XtkFrameDesc) {.transition = XTK_NAV_TRANSITION_SUPPRESS};
+	XtkFrameEntry current = stack->entries [stack->current];
+	return (XtkFrameDesc) {.transition = current.transition, .is_back = stack->is_back, .page_key = current.page_key};
 }

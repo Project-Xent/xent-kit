@@ -178,6 +178,10 @@ bool xtk_expander_setcontenth(XtkScene *scene, XtkCtrl control, float value, Xtk
 	return xtk_ctrl_setf32(scene, control, XTK_PROP_CONTENT_HEIGHT, value, change);
 }
 
+bool xtk_expander_setdirection(XtkScene *scene, XtkCtrl control, XtkExpandDirection value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_EXPAND_DIRECTION, value, change);
+}
+
 bool xtk_expander_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }
@@ -192,6 +196,14 @@ bool xtk_expander_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, X
 
 XtkSubRef xtk_expander_ontoggle(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
 	return xtk_txn_on(txn, target, XTK_EVENT_TOGGLE, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_expander_onexpanding(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_EXPANDING, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_expander_oncollapsed(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_COLLAPSED, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
 }
 
 XtkSubRef xtk_expander_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {

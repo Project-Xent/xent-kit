@@ -1,7 +1,7 @@
 #include "xtk_controls_internal.h"
 
 XtkLocalId xtk_switch_create(XtkTxn *txn, XtkNodeRef parent, XtkToggleProps const *props) {
-	return xtk_controls_create(txn, XTK_CTRL_SWITCH, parent, props, &xtk_pack_toggle);
+	return xtk_controls_create(txn, XTK_CTRL_SWITCH, parent, props, &xtk_pack_switch);
 }
 
 bool xtk_switch_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
@@ -168,6 +168,22 @@ bool xtk_switch_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChan
 
 bool xtk_switch_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_CHECKED, value, change);
+}
+
+bool xtk_switch_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_CLICK_MODE, value, change);
+}
+
+bool xtk_switch_setheader(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_HEADER, data, xtk_controls_textlen(data, len), change);
+}
+
+bool xtk_switch_setoncontent(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_ON_CONTENT, data, xtk_controls_textlen(data, len), change);
+}
+
+bool xtk_switch_setoffcontent(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_OFF_CONTENT, data, xtk_controls_textlen(data, len), change);
 }
 
 bool xtk_switch_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {

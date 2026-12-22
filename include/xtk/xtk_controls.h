@@ -322,6 +322,12 @@ typedef struct XtkScrollProps {
 	XentFlexWrap      wrap;
 	float             x;
 	float             y;
+	XtkScrollBarVis   hbar;
+	XtkScrollBarVis   vbar;
+	XtkScrollMode     hmode;
+	XtkScrollMode     vmode;
+	float             hanchor;
+	float             vanchor;
 	bool              tabstop;
 	int32_t           tabindex;
 	XtkTabNav         tabnav;
@@ -379,9 +385,15 @@ typedef struct XtkScrollProps {
 #define XTK_SCROLL_WRAP_MASK        (1ull << 49u)
 #define XTK_SCROLL_X_MASK           (1ull << 50u)
 #define XTK_SCROLL_Y_MASK           (1ull << 51u)
-#define XTK_SCROLL_TABSTOP_MASK     (1ull << 52u)
-#define XTK_SCROLL_TABINDEX_MASK    (1ull << 53u)
-#define XTK_SCROLL_TABNAV_MASK      (1ull << 54u)
+#define XTK_SCROLL_HBAR_MASK        (1ull << 52u)
+#define XTK_SCROLL_VBAR_MASK        (1ull << 53u)
+#define XTK_SCROLL_HMODE_MASK       (1ull << 54u)
+#define XTK_SCROLL_VMODE_MASK       (1ull << 55u)
+#define XTK_SCROLL_HANCHOR_MASK     (1ull << 56u)
+#define XTK_SCROLL_VANCHOR_MASK     (1ull << 57u)
+#define XTK_SCROLL_TABSTOP_MASK     (1ull << 58u)
+#define XTK_SCROLL_TABINDEX_MASK    (1ull << 59u)
+#define XTK_SCROLL_TABNAV_MASK      (1ull << 60u)
 
 typedef struct XtkTextProps {
 	uint64_t        set;
@@ -444,6 +456,8 @@ typedef struct XtkTextProps {
 	uint32_t        lang_len;
 	float           fontsize;
 	XtkFontWeight   fontweight;
+	XtkFontStyle    fontstyle;
+	int32_t         decorations;
 	XtkTextAlign    textalign;
 	XtkColor        fg;
 	int32_t         maxlines;
@@ -497,16 +511,18 @@ typedef struct XtkTextProps {
 #define XTK_TEXT_LANG_MASK        (1ull << 37u)
 #define XTK_TEXT_FONTSIZE_MASK    (1ull << 38u)
 #define XTK_TEXT_FONTWEIGHT_MASK  (1ull << 39u)
-#define XTK_TEXT_TEXTALIGN_MASK   (1ull << 40u)
-#define XTK_TEXT_FG_MASK          (1ull << 41u)
-#define XTK_TEXT_MAXLINES_MASK    (1ull << 42u)
-#define XTK_TEXT_TRIM_MASK        (1ull << 43u)
-#define XTK_TEXT_TEXTWRAP_MASK    (1ull << 44u)
-#define XTK_TEXT_SELECTABLE_MASK  (1ull << 45u)
-#define XTK_TEXT_FONTFAMILY_MASK  (1ull << 46u)
-#define XTK_TEXT_TABSTOP_MASK     (1ull << 47u)
-#define XTK_TEXT_TABINDEX_MASK    (1ull << 48u)
-#define XTK_TEXT_TABNAV_MASK      (1ull << 49u)
+#define XTK_TEXT_FONTSTYLE_MASK   (1ull << 40u)
+#define XTK_TEXT_DECORATIONS_MASK (1ull << 41u)
+#define XTK_TEXT_TEXTALIGN_MASK   (1ull << 42u)
+#define XTK_TEXT_FG_MASK          (1ull << 43u)
+#define XTK_TEXT_MAXLINES_MASK    (1ull << 44u)
+#define XTK_TEXT_TRIM_MASK        (1ull << 45u)
+#define XTK_TEXT_TEXTWRAP_MASK    (1ull << 46u)
+#define XTK_TEXT_SELECTABLE_MASK  (1ull << 47u)
+#define XTK_TEXT_FONTFAMILY_MASK  (1ull << 48u)
+#define XTK_TEXT_TABSTOP_MASK     (1ull << 49u)
+#define XTK_TEXT_TABINDEX_MASK    (1ull << 50u)
+#define XTK_TEXT_TABNAV_MASK      (1ull << 51u)
 
 typedef struct XtkButtonProps {
 	uint64_t        set;
@@ -571,6 +587,9 @@ typedef struct XtkButtonProps {
 	char const     *icon;
 	uint32_t        icon_len;
 	XtkButtonStyle  style;
+	XtkClickMode    clickmode;
+	int32_t         delay;
+	int32_t         interval;
 	bool            tabstop;
 	int32_t         tabindex;
 	XtkTabNav       tabnav;
@@ -617,9 +636,12 @@ typedef struct XtkButtonProps {
 #define XTK_BUTTON_ENABLED_MASK     (1ull << 38u)
 #define XTK_BUTTON_ICON_MASK        (1ull << 39u)
 #define XTK_BUTTON_STYLE_MASK       (1ull << 40u)
-#define XTK_BUTTON_TABSTOP_MASK     (1ull << 41u)
-#define XTK_BUTTON_TABINDEX_MASK    (1ull << 42u)
-#define XTK_BUTTON_TABNAV_MASK      (1ull << 43u)
+#define XTK_BUTTON_CLICKMODE_MASK   (1ull << 41u)
+#define XTK_BUTTON_DELAY_MASK       (1ull << 42u)
+#define XTK_BUTTON_INTERVAL_MASK    (1ull << 43u)
+#define XTK_BUTTON_TABSTOP_MASK     (1ull << 44u)
+#define XTK_BUTTON_TABINDEX_MASK    (1ull << 45u)
+#define XTK_BUTTON_TABNAV_MASK      (1ull << 46u)
 
 typedef struct XtkToggleProps {
 	uint64_t        set;
@@ -682,6 +704,15 @@ typedef struct XtkToggleProps {
 	uint32_t        lang_len;
 	bool            enabled;
 	bool            checked;
+	XtkClickMode    clickmode;
+	char const     *groupname;
+	uint32_t        groupname_len;
+	char const     *header;
+	uint32_t        header_len;
+	char const     *oncontent;
+	uint32_t        oncontent_len;
+	char const     *offcontent;
+	uint32_t        offcontent_len;
 	bool            tabstop;
 	int32_t         tabindex;
 	XtkTabNav       tabnav;
@@ -727,9 +758,14 @@ typedef struct XtkToggleProps {
 #define XTK_TOGGLE_LANG_MASK        (1ull << 37u)
 #define XTK_TOGGLE_ENABLED_MASK     (1ull << 38u)
 #define XTK_TOGGLE_CHECKED_MASK     (1ull << 39u)
-#define XTK_TOGGLE_TABSTOP_MASK     (1ull << 40u)
-#define XTK_TOGGLE_TABINDEX_MASK    (1ull << 41u)
-#define XTK_TOGGLE_TABNAV_MASK      (1ull << 42u)
+#define XTK_TOGGLE_CLICKMODE_MASK   (1ull << 40u)
+#define XTK_TOGGLE_GROUPNAME_MASK   (1ull << 41u)
+#define XTK_TOGGLE_HEADER_MASK      (1ull << 42u)
+#define XTK_TOGGLE_ONCONTENT_MASK   (1ull << 43u)
+#define XTK_TOGGLE_OFFCONTENT_MASK  (1ull << 44u)
+#define XTK_TOGGLE_TABSTOP_MASK     (1ull << 45u)
+#define XTK_TOGGLE_TABINDEX_MASK    (1ull << 46u)
+#define XTK_TOGGLE_TABNAV_MASK      (1ull << 47u)
 
 typedef struct XtkCheckBoxProps {
 	uint64_t        set;
@@ -794,6 +830,7 @@ typedef struct XtkCheckBoxProps {
 	bool            checked;
 	bool            indeterminate;
 	bool            threestate;
+	XtkClickMode    clickmode;
 	bool            tabstop;
 	int32_t         tabindex;
 	XtkTabNav       tabnav;
@@ -841,84 +878,90 @@ typedef struct XtkCheckBoxProps {
 #define XTK_CHECKBOX_CHECKED_MASK       (1ull << 39u)
 #define XTK_CHECKBOX_INDETERMINATE_MASK (1ull << 40u)
 #define XTK_CHECKBOX_THREESTATE_MASK    (1ull << 41u)
-#define XTK_CHECKBOX_TABSTOP_MASK       (1ull << 42u)
-#define XTK_CHECKBOX_TABINDEX_MASK      (1ull << 43u)
-#define XTK_CHECKBOX_TABNAV_MASK        (1ull << 44u)
+#define XTK_CHECKBOX_CLICKMODE_MASK     (1ull << 42u)
+#define XTK_CHECKBOX_TABSTOP_MASK       (1ull << 43u)
+#define XTK_CHECKBOX_TABINDEX_MASK      (1ull << 44u)
+#define XTK_CHECKBOX_TABNAV_MASK        (1ull << 45u)
 
 typedef struct XtkSliderProps {
-	uint64_t          set;
-	XtkChangeStamp    stamp;
-	float             w;
-	float             h;
-	float             grow;
-	XentFlexAlign     self;
-	float             ml;
-	float             mt;
-	float             mr;
-	float             mb;
-	char const       *tip;
-	uint32_t          tip_len;
-	char const       *aname;
-	uint32_t          aname_len;
-	char const       *aid;
-	uint32_t          aid_len;
-	char const       *ahelp;
-	uint32_t          ahelp_len;
-	char const       *adesc;
-	uint32_t          adesc_len;
-	char const       *astatus;
-	uint32_t          astatus_len;
-	char const       *aitem;
-	uint32_t          aitem_len;
-	char const       *actype;
-	uint32_t          actype_len;
-	char const       *aaccel;
-	uint32_t          aaccel_len;
-	char const       *akey;
-	uint32_t          akey_len;
-	XtkLandmark       alandmark;
-	char const       *alandname;
-	uint32_t          alandname_len;
-	XtkLiveSetting    alive;
-	XtkHeadingLevel   aheading;
-	XtkAccessView     aview;
-	bool              arequired;
-	bool              avalid;
-	bool              aperipheral;
-	bool              adialog;
-	int32_t           apos;
-	int32_t           asize;
-	int32_t           alevel;
-	int32_t           aculture;
-	char const       *alabel;
-	uint32_t          alabel_len;
-	char const       *adescribed;
-	uint32_t          adescribed_len;
-	char const       *aflowsto;
-	uint32_t          aflowsto_len;
-	char const       *aflowsfrom;
-	uint32_t          aflowsfrom_len;
-	char const       *acontrols;
-	uint32_t          acontrols_len;
-	char const       *lang;
-	uint32_t          lang_len;
-	bool              enabled;
-	float             min;
-	float             max;
-	float             value;
-	float             step;
-	float             tick;
-	XtkTickPlacement  tickplace;
-	XtkSliderSnap     snapsto;
-	float             smallchange;
-	float             largechange;
-	XtkStackDirection dir;
-	bool              range;
-	float             rangestart;
-	float             rangeend;
-	bool              tabstop;
-	int32_t           tabindex;
-	XtkTabNav         tabnav;
+	uint64_t                set;
+	XtkChangeStamp          stamp;
+	float                   w;
+	float                   h;
+	float                   grow;
+	XentFlexAlign           self;
+	float                   ml;
+	float                   mt;
+	float                   mr;
+	float                   mb;
+	char const             *tip;
+	uint32_t                tip_len;
+	char const             *aname;
+	uint32_t                aname_len;
+	char const             *aid;
+	uint32_t                aid_len;
+	char const             *ahelp;
+	uint32_t                ahelp_len;
+	char const             *adesc;
+	uint32_t                adesc_len;
+	char const             *astatus;
+	uint32_t                astatus_len;
+	char const             *aitem;
+	uint32_t                aitem_len;
+	char const             *actype;
+	uint32_t                actype_len;
+	char const             *aaccel;
+	uint32_t                aaccel_len;
+	char const             *akey;
+	uint32_t                akey_len;
+	XtkLandmark             alandmark;
+	char const             *alandname;
+	uint32_t                alandname_len;
+	XtkLiveSetting          alive;
+	XtkHeadingLevel         aheading;
+	XtkAccessView           aview;
+	bool                    arequired;
+	bool                    avalid;
+	bool                    aperipheral;
+	bool                    adialog;
+	int32_t                 apos;
+	int32_t                 asize;
+	int32_t                 alevel;
+	int32_t                 aculture;
+	char const             *alabel;
+	uint32_t                alabel_len;
+	char const             *adescribed;
+	uint32_t                adescribed_len;
+	char const             *aflowsto;
+	uint32_t                aflowsto_len;
+	char const             *aflowsfrom;
+	uint32_t                aflowsfrom_len;
+	char const             *acontrols;
+	uint32_t                acontrols_len;
+	char const             *lang;
+	uint32_t                lang_len;
+	bool                    enabled;
+	float                   min;
+	float                   max;
+	float                   value;
+	float                   step;
+	float                   tick;
+	XtkTickPlacement        tickplace;
+	XtkSliderSnap           snapsto;
+	float                   smallchange;
+	float                   largechange;
+	XtkStackDirection       dir;
+	bool                    range;
+	float                   rangestart;
+	float                   rangeend;
+	bool                    reversed;
+	bool                    thumbtip;
+	XtkVerticalTipPlacement vtip;
+	char const             *header;
+	uint32_t                header_len;
+	bool                    tabstop;
+	int32_t                 tabindex;
+	XtkTabNav               tabnav;
 } XtkSliderProps;
 
 #define XTK_SLIDER_W_MASK           (1ull << 0u)
@@ -972,9 +1015,13 @@ typedef struct XtkSliderProps {
 #define XTK_SLIDER_RANGE_MASK       (1ull << 48u)
 #define XTK_SLIDER_RANGESTART_MASK  (1ull << 49u)
 #define XTK_SLIDER_RANGEEND_MASK    (1ull << 50u)
-#define XTK_SLIDER_TABSTOP_MASK     (1ull << 51u)
-#define XTK_SLIDER_TABINDEX_MASK    (1ull << 52u)
-#define XTK_SLIDER_TABNAV_MASK      (1ull << 53u)
+#define XTK_SLIDER_REVERSED_MASK    (1ull << 51u)
+#define XTK_SLIDER_THUMBTIP_MASK    (1ull << 52u)
+#define XTK_SLIDER_VTIP_MASK        (1ull << 53u)
+#define XTK_SLIDER_HEADER_MASK      (1ull << 54u)
+#define XTK_SLIDER_TABSTOP_MASK     (1ull << 55u)
+#define XTK_SLIDER_TABINDEX_MASK    (1ull << 56u)
+#define XTK_SLIDER_TABNAV_MASK      (1ull << 57u)
 
 typedef struct XtkInputProps {
 	uint64_t        set;
@@ -1038,54 +1085,67 @@ typedef struct XtkInputProps {
 	bool            enabled;
 	char const     *placeholder;
 	uint32_t        placeholder_len;
+	char const     *header;
+	uint32_t        header_len;
+	char const     *description;
+	uint32_t        description_len;
+	int32_t         maxlength;
+	char const     *passwordchar;
+	uint32_t        passwordchar_len;
+	XtkRevealMode   reveal;
 	bool            tabstop;
 	int32_t         tabindex;
 	XtkTabNav       tabnav;
 } XtkInputProps;
 
-#define XTK_INPUT_W_MASK           (1ull << 0u)
-#define XTK_INPUT_H_MASK           (1ull << 1u)
-#define XTK_INPUT_GROW_MASK        (1ull << 2u)
-#define XTK_INPUT_SELF_MASK        (1ull << 3u)
-#define XTK_INPUT_ML_MASK          (1ull << 4u)
-#define XTK_INPUT_MT_MASK          (1ull << 5u)
-#define XTK_INPUT_MR_MASK          (1ull << 6u)
-#define XTK_INPUT_MB_MASK          (1ull << 7u)
-#define XTK_INPUT_TEXT_MASK        (1ull << 8u)
-#define XTK_INPUT_TIP_MASK         (1ull << 9u)
-#define XTK_INPUT_ANAME_MASK       (1ull << 10u)
-#define XTK_INPUT_AID_MASK         (1ull << 11u)
-#define XTK_INPUT_AHELP_MASK       (1ull << 12u)
-#define XTK_INPUT_ADESC_MASK       (1ull << 13u)
-#define XTK_INPUT_ASTATUS_MASK     (1ull << 14u)
-#define XTK_INPUT_AITEM_MASK       (1ull << 15u)
-#define XTK_INPUT_ACTYPE_MASK      (1ull << 16u)
-#define XTK_INPUT_AACCEL_MASK      (1ull << 17u)
-#define XTK_INPUT_AKEY_MASK        (1ull << 18u)
-#define XTK_INPUT_ALANDMARK_MASK   (1ull << 19u)
-#define XTK_INPUT_ALANDNAME_MASK   (1ull << 20u)
-#define XTK_INPUT_ALIVE_MASK       (1ull << 21u)
-#define XTK_INPUT_AHEADING_MASK    (1ull << 22u)
-#define XTK_INPUT_AVIEW_MASK       (1ull << 23u)
-#define XTK_INPUT_AREQUIRED_MASK   (1ull << 24u)
-#define XTK_INPUT_AVALID_MASK      (1ull << 25u)
-#define XTK_INPUT_APERIPHERAL_MASK (1ull << 26u)
-#define XTK_INPUT_ADIALOG_MASK     (1ull << 27u)
-#define XTK_INPUT_APOS_MASK        (1ull << 28u)
-#define XTK_INPUT_ASIZE_MASK       (1ull << 29u)
-#define XTK_INPUT_ALEVEL_MASK      (1ull << 30u)
-#define XTK_INPUT_ACULTURE_MASK    (1ull << 31u)
-#define XTK_INPUT_ALABEL_MASK      (1ull << 32u)
-#define XTK_INPUT_ADESCRIBED_MASK  (1ull << 33u)
-#define XTK_INPUT_AFLOWSTO_MASK    (1ull << 34u)
-#define XTK_INPUT_AFLOWSFROM_MASK  (1ull << 35u)
-#define XTK_INPUT_ACONTROLS_MASK   (1ull << 36u)
-#define XTK_INPUT_LANG_MASK        (1ull << 37u)
-#define XTK_INPUT_ENABLED_MASK     (1ull << 38u)
-#define XTK_INPUT_PLACEHOLDER_MASK (1ull << 39u)
-#define XTK_INPUT_TABSTOP_MASK     (1ull << 40u)
-#define XTK_INPUT_TABINDEX_MASK    (1ull << 41u)
-#define XTK_INPUT_TABNAV_MASK      (1ull << 42u)
+#define XTK_INPUT_W_MASK            (1ull << 0u)
+#define XTK_INPUT_H_MASK            (1ull << 1u)
+#define XTK_INPUT_GROW_MASK         (1ull << 2u)
+#define XTK_INPUT_SELF_MASK         (1ull << 3u)
+#define XTK_INPUT_ML_MASK           (1ull << 4u)
+#define XTK_INPUT_MT_MASK           (1ull << 5u)
+#define XTK_INPUT_MR_MASK           (1ull << 6u)
+#define XTK_INPUT_MB_MASK           (1ull << 7u)
+#define XTK_INPUT_TEXT_MASK         (1ull << 8u)
+#define XTK_INPUT_TIP_MASK          (1ull << 9u)
+#define XTK_INPUT_ANAME_MASK        (1ull << 10u)
+#define XTK_INPUT_AID_MASK          (1ull << 11u)
+#define XTK_INPUT_AHELP_MASK        (1ull << 12u)
+#define XTK_INPUT_ADESC_MASK        (1ull << 13u)
+#define XTK_INPUT_ASTATUS_MASK      (1ull << 14u)
+#define XTK_INPUT_AITEM_MASK        (1ull << 15u)
+#define XTK_INPUT_ACTYPE_MASK       (1ull << 16u)
+#define XTK_INPUT_AACCEL_MASK       (1ull << 17u)
+#define XTK_INPUT_AKEY_MASK         (1ull << 18u)
+#define XTK_INPUT_ALANDMARK_MASK    (1ull << 19u)
+#define XTK_INPUT_ALANDNAME_MASK    (1ull << 20u)
+#define XTK_INPUT_ALIVE_MASK        (1ull << 21u)
+#define XTK_INPUT_AHEADING_MASK     (1ull << 22u)
+#define XTK_INPUT_AVIEW_MASK        (1ull << 23u)
+#define XTK_INPUT_AREQUIRED_MASK    (1ull << 24u)
+#define XTK_INPUT_AVALID_MASK       (1ull << 25u)
+#define XTK_INPUT_APERIPHERAL_MASK  (1ull << 26u)
+#define XTK_INPUT_ADIALOG_MASK      (1ull << 27u)
+#define XTK_INPUT_APOS_MASK         (1ull << 28u)
+#define XTK_INPUT_ASIZE_MASK        (1ull << 29u)
+#define XTK_INPUT_ALEVEL_MASK       (1ull << 30u)
+#define XTK_INPUT_ACULTURE_MASK     (1ull << 31u)
+#define XTK_INPUT_ALABEL_MASK       (1ull << 32u)
+#define XTK_INPUT_ADESCRIBED_MASK   (1ull << 33u)
+#define XTK_INPUT_AFLOWSTO_MASK     (1ull << 34u)
+#define XTK_INPUT_AFLOWSFROM_MASK   (1ull << 35u)
+#define XTK_INPUT_ACONTROLS_MASK    (1ull << 36u)
+#define XTK_INPUT_LANG_MASK         (1ull << 37u)
+#define XTK_INPUT_ENABLED_MASK      (1ull << 38u)
+#define XTK_INPUT_PLACEHOLDER_MASK  (1ull << 39u)
+#define XTK_INPUT_HEADER_MASK       (1ull << 40u)
+#define XTK_INPUT_DESCRIPTION_MASK  (1ull << 41u)
+#define XTK_INPUT_MAXLENGTH_MASK    (1ull << 42u)
+#define XTK_INPUT_PASSWORDCHAR_MASK (1ull << 43u)
+#define XTK_INPUT_REVEAL_MASK       (1ull << 44u)
+#define XTK_INPUT_TABSTOP_MASK      (1ull << 45u)
+#define XTK_INPUT_TABINDEX_MASK     (1ull << 46u)
+#define XTK_INPUT_TABNAV_MASK       (1ull << 47u)
 
 typedef struct XtkTextBoxProps {
 	uint64_t        set;
@@ -1151,6 +1211,16 @@ typedef struct XtkTextBoxProps {
 	uint32_t        placeholder_len;
 	bool            multiline;
 	bool            readonly;
+	char const     *header;
+	uint32_t        header_len;
+	char const     *description;
+	uint32_t        description_len;
+	int32_t         maxlength;
+	XtkTextAlign    textalign;
+	bool            textwrap;
+	XtkCasing       casing;
+	int32_t         selstart;
+	int32_t         sellength;
 	bool            tabstop;
 	int32_t         tabindex;
 	XtkTabNav       tabnav;
@@ -1198,9 +1268,17 @@ typedef struct XtkTextBoxProps {
 #define XTK_TEXTBOX_PLACEHOLDER_MASK (1ull << 39u)
 #define XTK_TEXTBOX_MULTILINE_MASK   (1ull << 40u)
 #define XTK_TEXTBOX_READONLY_MASK    (1ull << 41u)
-#define XTK_TEXTBOX_TABSTOP_MASK     (1ull << 42u)
-#define XTK_TEXTBOX_TABINDEX_MASK    (1ull << 43u)
-#define XTK_TEXTBOX_TABNAV_MASK      (1ull << 44u)
+#define XTK_TEXTBOX_HEADER_MASK      (1ull << 42u)
+#define XTK_TEXTBOX_DESCRIPTION_MASK (1ull << 43u)
+#define XTK_TEXTBOX_MAXLENGTH_MASK   (1ull << 44u)
+#define XTK_TEXTBOX_TEXTALIGN_MASK   (1ull << 45u)
+#define XTK_TEXTBOX_TEXTWRAP_MASK    (1ull << 46u)
+#define XTK_TEXTBOX_CASING_MASK      (1ull << 47u)
+#define XTK_TEXTBOX_SELSTART_MASK    (1ull << 48u)
+#define XTK_TEXTBOX_SELLENGTH_MASK   (1ull << 49u)
+#define XTK_TEXTBOX_TABSTOP_MASK     (1ull << 50u)
+#define XTK_TEXTBOX_TABINDEX_MASK    (1ull << 51u)
+#define XTK_TEXTBOX_TABNAV_MASK      (1ull << 52u)
 
 typedef struct XtkImageProps {
 	uint64_t        set;
@@ -1443,71 +1521,82 @@ typedef struct XtkProgressProps {
 #define XTK_PROGRESS_TABNAV_MASK        (1ull << 50u)
 
 typedef struct XtkNumberProps {
-	uint64_t        set;
-	XtkChangeStamp  stamp;
-	float           w;
-	float           h;
-	float           grow;
-	XentFlexAlign   self;
-	float           ml;
-	float           mt;
-	float           mr;
-	float           mb;
-	char const     *tip;
-	uint32_t        tip_len;
-	char const     *aname;
-	uint32_t        aname_len;
-	char const     *aid;
-	uint32_t        aid_len;
-	char const     *ahelp;
-	uint32_t        ahelp_len;
-	char const     *adesc;
-	uint32_t        adesc_len;
-	char const     *astatus;
-	uint32_t        astatus_len;
-	char const     *aitem;
-	uint32_t        aitem_len;
-	char const     *actype;
-	uint32_t        actype_len;
-	char const     *aaccel;
-	uint32_t        aaccel_len;
-	char const     *akey;
-	uint32_t        akey_len;
-	XtkLandmark     alandmark;
-	char const     *alandname;
-	uint32_t        alandname_len;
-	XtkLiveSetting  alive;
-	XtkHeadingLevel aheading;
-	XtkAccessView   aview;
-	bool            arequired;
-	bool            avalid;
-	bool            aperipheral;
-	bool            adialog;
-	int32_t         apos;
-	int32_t         asize;
-	int32_t         alevel;
-	int32_t         aculture;
-	char const     *alabel;
-	uint32_t        alabel_len;
-	char const     *adescribed;
-	uint32_t        adescribed_len;
-	char const     *aflowsto;
-	uint32_t        aflowsto_len;
-	char const     *aflowsfrom;
-	uint32_t        aflowsfrom_len;
-	char const     *acontrols;
-	uint32_t        acontrols_len;
-	char const     *lang;
-	uint32_t        lang_len;
-	bool            enabled;
-	double          value;
-	double          min;
-	double          max;
-	double          step;
-	bool            hidespin;
-	bool            tabstop;
-	int32_t         tabindex;
-	XtkTabNav       tabnav;
+	uint64_t            set;
+	XtkChangeStamp      stamp;
+	float               w;
+	float               h;
+	float               grow;
+	XentFlexAlign       self;
+	float               ml;
+	float               mt;
+	float               mr;
+	float               mb;
+	char const         *tip;
+	uint32_t            tip_len;
+	char const         *aname;
+	uint32_t            aname_len;
+	char const         *aid;
+	uint32_t            aid_len;
+	char const         *ahelp;
+	uint32_t            ahelp_len;
+	char const         *adesc;
+	uint32_t            adesc_len;
+	char const         *astatus;
+	uint32_t            astatus_len;
+	char const         *aitem;
+	uint32_t            aitem_len;
+	char const         *actype;
+	uint32_t            actype_len;
+	char const         *aaccel;
+	uint32_t            aaccel_len;
+	char const         *akey;
+	uint32_t            akey_len;
+	XtkLandmark         alandmark;
+	char const         *alandname;
+	uint32_t            alandname_len;
+	XtkLiveSetting      alive;
+	XtkHeadingLevel     aheading;
+	XtkAccessView       aview;
+	bool                arequired;
+	bool                avalid;
+	bool                aperipheral;
+	bool                adialog;
+	int32_t             apos;
+	int32_t             asize;
+	int32_t             alevel;
+	int32_t             aculture;
+	char const         *alabel;
+	uint32_t            alabel_len;
+	char const         *adescribed;
+	uint32_t            adescribed_len;
+	char const         *aflowsto;
+	uint32_t            aflowsto_len;
+	char const         *aflowsfrom;
+	uint32_t            aflowsfrom_len;
+	char const         *acontrols;
+	uint32_t            acontrols_len;
+	char const         *lang;
+	uint32_t            lang_len;
+	bool                enabled;
+	double              value;
+	double              min;
+	double              max;
+	double              step;
+	XtkSpinPlacement    spin;
+	double              largestep;
+	XtkNumberValidation validation;
+	bool                wrapenabled;
+	bool                expression;
+	char const         *placeholder;
+	uint32_t            placeholder_len;
+	XtkTextAlign        textalign;
+	char const         *header;
+	uint32_t            header_len;
+	char const         *description;
+	uint32_t            description_len;
+	bool                tabstop;
+	int32_t             tabindex;
+	XtkTabNav           tabnav;
 } XtkNumberProps;
 
 #define XTK_NUMBER_W_MASK           (1ull << 0u)
@@ -1552,10 +1641,18 @@ typedef struct XtkNumberProps {
 #define XTK_NUMBER_MIN_MASK         (1ull << 39u)
 #define XTK_NUMBER_MAX_MASK         (1ull << 40u)
 #define XTK_NUMBER_STEP_MASK        (1ull << 41u)
-#define XTK_NUMBER_HIDESPIN_MASK    (1ull << 42u)
-#define XTK_NUMBER_TABSTOP_MASK     (1ull << 43u)
-#define XTK_NUMBER_TABINDEX_MASK    (1ull << 44u)
-#define XTK_NUMBER_TABNAV_MASK      (1ull << 45u)
+#define XTK_NUMBER_SPIN_MASK        (1ull << 42u)
+#define XTK_NUMBER_LARGESTEP_MASK   (1ull << 43u)
+#define XTK_NUMBER_VALIDATION_MASK  (1ull << 44u)
+#define XTK_NUMBER_WRAPENABLED_MASK (1ull << 45u)
+#define XTK_NUMBER_EXPRESSION_MASK  (1ull << 46u)
+#define XTK_NUMBER_PLACEHOLDER_MASK (1ull << 47u)
+#define XTK_NUMBER_TEXTALIGN_MASK   (1ull << 48u)
+#define XTK_NUMBER_HEADER_MASK      (1ull << 49u)
+#define XTK_NUMBER_DESCRIPTION_MASK (1ull << 50u)
+#define XTK_NUMBER_TABSTOP_MASK     (1ull << 51u)
+#define XTK_NUMBER_TABINDEX_MASK    (1ull << 52u)
+#define XTK_NUMBER_TABNAV_MASK      (1ull << 53u)
 
 typedef struct XtkItemProps {
 	uint64_t        set;
@@ -1621,6 +1718,12 @@ typedef struct XtkItemProps {
 	bool            enabled;
 	bool            selected;
 	bool            expanded;
+	bool            checked;
+	XtkMenuItemKind menukind;
+	char const     *groupname;
+	uint32_t        groupname_len;
+	char const     *accel;
+	uint32_t        accel_len;
 	bool            tabstop;
 	int32_t         tabindex;
 	XtkTabNav       tabnav;
@@ -1668,9 +1771,13 @@ typedef struct XtkItemProps {
 #define XTK_ITEM_ENABLED_MASK     (1ull << 39u)
 #define XTK_ITEM_SELECTED_MASK    (1ull << 40u)
 #define XTK_ITEM_EXPANDED_MASK    (1ull << 41u)
-#define XTK_ITEM_TABSTOP_MASK     (1ull << 42u)
-#define XTK_ITEM_TABINDEX_MASK    (1ull << 43u)
-#define XTK_ITEM_TABNAV_MASK      (1ull << 44u)
+#define XTK_ITEM_CHECKED_MASK     (1ull << 42u)
+#define XTK_ITEM_MENUKIND_MASK    (1ull << 43u)
+#define XTK_ITEM_GROUPNAME_MASK   (1ull << 44u)
+#define XTK_ITEM_ACCEL_MASK       (1ull << 45u)
+#define XTK_ITEM_TABSTOP_MASK     (1ull << 46u)
+#define XTK_ITEM_TABINDEX_MASK    (1ull << 47u)
+#define XTK_ITEM_TABNAV_MASK      (1ull << 48u)
 
 typedef struct XtkSelectionProps {
 	uint64_t        set;
@@ -1847,6 +1954,12 @@ typedef struct XtkNavProps {
 	bool             always_show_header;
 	XtkNavBackButton back_button;
 	bool             back_enabled;
+	bool             showtoggle;
+	float            openlen;
+	float            compactlen;
+	float            compactthresh;
+	float            expandedthresh;
+	bool             followfocus;
 	bool             tabstop;
 	int32_t          tabindex;
 	XtkTabNav        tabnav;
@@ -1897,9 +2010,15 @@ typedef struct XtkNavProps {
 #define XTK_NAV_ALWAYS_SHOW_HEADER_MASK (1ull << 42u)
 #define XTK_NAV_BACK_BUTTON_MASK        (1ull << 43u)
 #define XTK_NAV_BACK_ENABLED_MASK       (1ull << 44u)
-#define XTK_NAV_TABSTOP_MASK            (1ull << 45u)
-#define XTK_NAV_TABINDEX_MASK           (1ull << 46u)
-#define XTK_NAV_TABNAV_MASK             (1ull << 47u)
+#define XTK_NAV_SHOWTOGGLE_MASK         (1ull << 45u)
+#define XTK_NAV_OPENLEN_MASK            (1ull << 46u)
+#define XTK_NAV_COMPACTLEN_MASK         (1ull << 47u)
+#define XTK_NAV_COMPACTTHRESH_MASK      (1ull << 48u)
+#define XTK_NAV_EXPANDEDTHRESH_MASK     (1ull << 49u)
+#define XTK_NAV_FOLLOWFOCUS_MASK        (1ull << 50u)
+#define XTK_NAV_TABSTOP_MASK            (1ull << 51u)
+#define XTK_NAV_TABINDEX_MASK           (1ull << 52u)
+#define XTK_NAV_TABNAV_MASK             (1ull << 53u)
 
 typedef struct XtkListProps {
 	uint64_t        set;
@@ -1967,6 +2086,9 @@ typedef struct XtkListProps {
 	XtkListSelMode  mode;
 	int32_t         first;
 	bool            rectsel;
+	bool            multicheck;
+	bool            followfocus;
+	float           cachelen;
 	float           contentw;
 	float           x;
 	float           y;
@@ -2021,12 +2143,15 @@ typedef struct XtkListProps {
 #define XTK_LIST_MODE_MASK        (1ull << 43u)
 #define XTK_LIST_FIRST_MASK       (1ull << 44u)
 #define XTK_LIST_RECTSEL_MASK     (1ull << 45u)
-#define XTK_LIST_CONTENTW_MASK    (1ull << 46u)
-#define XTK_LIST_X_MASK           (1ull << 47u)
-#define XTK_LIST_Y_MASK           (1ull << 48u)
-#define XTK_LIST_TABSTOP_MASK     (1ull << 49u)
-#define XTK_LIST_TABINDEX_MASK    (1ull << 50u)
-#define XTK_LIST_TABNAV_MASK      (1ull << 51u)
+#define XTK_LIST_MULTICHECK_MASK  (1ull << 46u)
+#define XTK_LIST_FOLLOWFOCUS_MASK (1ull << 47u)
+#define XTK_LIST_CACHELEN_MASK    (1ull << 48u)
+#define XTK_LIST_CONTENTW_MASK    (1ull << 49u)
+#define XTK_LIST_X_MASK           (1ull << 50u)
+#define XTK_LIST_Y_MASK           (1ull << 51u)
+#define XTK_LIST_TABSTOP_MASK     (1ull << 52u)
+#define XTK_LIST_TABINDEX_MASK    (1ull << 53u)
+#define XTK_LIST_TABNAV_MASK      (1ull << 54u)
 
 typedef struct XtkRadioGroupProps {
 	uint64_t        set;
@@ -2200,55 +2325,69 @@ typedef struct XtkTreeProps {
 	int32_t         sel;
 	int32_t         nitem;
 	float           itemh;
+	int32_t         first;
+	char const     *expandedglyph;
+	uint32_t        expandedglyph_len;
+	char const     *collapsedglyph;
+	uint32_t        collapsedglyph_len;
+	float           contentw;
+	float           x;
+	float           y;
 	bool            tabstop;
 	int32_t         tabindex;
 	XtkTabNav       tabnav;
 } XtkTreeProps;
 
-#define XTK_TREE_W_MASK           (1ull << 0u)
-#define XTK_TREE_H_MASK           (1ull << 1u)
-#define XTK_TREE_GROW_MASK        (1ull << 2u)
-#define XTK_TREE_SELF_MASK        (1ull << 3u)
-#define XTK_TREE_ML_MASK          (1ull << 4u)
-#define XTK_TREE_MT_MASK          (1ull << 5u)
-#define XTK_TREE_MR_MASK          (1ull << 6u)
-#define XTK_TREE_MB_MASK          (1ull << 7u)
-#define XTK_TREE_TIP_MASK         (1ull << 8u)
-#define XTK_TREE_ANAME_MASK       (1ull << 9u)
-#define XTK_TREE_AID_MASK         (1ull << 10u)
-#define XTK_TREE_AHELP_MASK       (1ull << 11u)
-#define XTK_TREE_ADESC_MASK       (1ull << 12u)
-#define XTK_TREE_ASTATUS_MASK     (1ull << 13u)
-#define XTK_TREE_AITEM_MASK       (1ull << 14u)
-#define XTK_TREE_ACTYPE_MASK      (1ull << 15u)
-#define XTK_TREE_AACCEL_MASK      (1ull << 16u)
-#define XTK_TREE_AKEY_MASK        (1ull << 17u)
-#define XTK_TREE_ALANDMARK_MASK   (1ull << 18u)
-#define XTK_TREE_ALANDNAME_MASK   (1ull << 19u)
-#define XTK_TREE_ALIVE_MASK       (1ull << 20u)
-#define XTK_TREE_AHEADING_MASK    (1ull << 21u)
-#define XTK_TREE_AVIEW_MASK       (1ull << 22u)
-#define XTK_TREE_AREQUIRED_MASK   (1ull << 23u)
-#define XTK_TREE_AVALID_MASK      (1ull << 24u)
-#define XTK_TREE_APERIPHERAL_MASK (1ull << 25u)
-#define XTK_TREE_ADIALOG_MASK     (1ull << 26u)
-#define XTK_TREE_APOS_MASK        (1ull << 27u)
-#define XTK_TREE_ASIZE_MASK       (1ull << 28u)
-#define XTK_TREE_ALEVEL_MASK      (1ull << 29u)
-#define XTK_TREE_ACULTURE_MASK    (1ull << 30u)
-#define XTK_TREE_ALABEL_MASK      (1ull << 31u)
-#define XTK_TREE_ADESCRIBED_MASK  (1ull << 32u)
-#define XTK_TREE_AFLOWSTO_MASK    (1ull << 33u)
-#define XTK_TREE_AFLOWSFROM_MASK  (1ull << 34u)
-#define XTK_TREE_ACONTROLS_MASK   (1ull << 35u)
-#define XTK_TREE_LANG_MASK        (1ull << 36u)
-#define XTK_TREE_ENABLED_MASK     (1ull << 37u)
-#define XTK_TREE_SEL_MASK         (1ull << 38u)
-#define XTK_TREE_NITEM_MASK       (1ull << 39u)
-#define XTK_TREE_ITEMH_MASK       (1ull << 40u)
-#define XTK_TREE_TABSTOP_MASK     (1ull << 41u)
-#define XTK_TREE_TABINDEX_MASK    (1ull << 42u)
-#define XTK_TREE_TABNAV_MASK      (1ull << 43u)
+#define XTK_TREE_W_MASK              (1ull << 0u)
+#define XTK_TREE_H_MASK              (1ull << 1u)
+#define XTK_TREE_GROW_MASK           (1ull << 2u)
+#define XTK_TREE_SELF_MASK           (1ull << 3u)
+#define XTK_TREE_ML_MASK             (1ull << 4u)
+#define XTK_TREE_MT_MASK             (1ull << 5u)
+#define XTK_TREE_MR_MASK             (1ull << 6u)
+#define XTK_TREE_MB_MASK             (1ull << 7u)
+#define XTK_TREE_TIP_MASK            (1ull << 8u)
+#define XTK_TREE_ANAME_MASK          (1ull << 9u)
+#define XTK_TREE_AID_MASK            (1ull << 10u)
+#define XTK_TREE_AHELP_MASK          (1ull << 11u)
+#define XTK_TREE_ADESC_MASK          (1ull << 12u)
+#define XTK_TREE_ASTATUS_MASK        (1ull << 13u)
+#define XTK_TREE_AITEM_MASK          (1ull << 14u)
+#define XTK_TREE_ACTYPE_MASK         (1ull << 15u)
+#define XTK_TREE_AACCEL_MASK         (1ull << 16u)
+#define XTK_TREE_AKEY_MASK           (1ull << 17u)
+#define XTK_TREE_ALANDMARK_MASK      (1ull << 18u)
+#define XTK_TREE_ALANDNAME_MASK      (1ull << 19u)
+#define XTK_TREE_ALIVE_MASK          (1ull << 20u)
+#define XTK_TREE_AHEADING_MASK       (1ull << 21u)
+#define XTK_TREE_AVIEW_MASK          (1ull << 22u)
+#define XTK_TREE_AREQUIRED_MASK      (1ull << 23u)
+#define XTK_TREE_AVALID_MASK         (1ull << 24u)
+#define XTK_TREE_APERIPHERAL_MASK    (1ull << 25u)
+#define XTK_TREE_ADIALOG_MASK        (1ull << 26u)
+#define XTK_TREE_APOS_MASK           (1ull << 27u)
+#define XTK_TREE_ASIZE_MASK          (1ull << 28u)
+#define XTK_TREE_ALEVEL_MASK         (1ull << 29u)
+#define XTK_TREE_ACULTURE_MASK       (1ull << 30u)
+#define XTK_TREE_ALABEL_MASK         (1ull << 31u)
+#define XTK_TREE_ADESCRIBED_MASK     (1ull << 32u)
+#define XTK_TREE_AFLOWSTO_MASK       (1ull << 33u)
+#define XTK_TREE_AFLOWSFROM_MASK     (1ull << 34u)
+#define XTK_TREE_ACONTROLS_MASK      (1ull << 35u)
+#define XTK_TREE_LANG_MASK           (1ull << 36u)
+#define XTK_TREE_ENABLED_MASK        (1ull << 37u)
+#define XTK_TREE_SEL_MASK            (1ull << 38u)
+#define XTK_TREE_NITEM_MASK          (1ull << 39u)
+#define XTK_TREE_ITEMH_MASK          (1ull << 40u)
+#define XTK_TREE_FIRST_MASK          (1ull << 41u)
+#define XTK_TREE_EXPANDEDGLYPH_MASK  (1ull << 42u)
+#define XTK_TREE_COLLAPSEDGLYPH_MASK (1ull << 43u)
+#define XTK_TREE_CONTENTW_MASK       (1ull << 44u)
+#define XTK_TREE_X_MASK              (1ull << 45u)
+#define XTK_TREE_Y_MASK              (1ull << 46u)
+#define XTK_TREE_TABSTOP_MASK        (1ull << 47u)
+#define XTK_TREE_TABINDEX_MASK       (1ull << 48u)
+#define XTK_TREE_TABNAV_MASK         (1ull << 49u)
 
 typedef struct XtkComboProps {
 	uint64_t        set;
@@ -2314,121 +2453,141 @@ typedef struct XtkComboProps {
 	char const     *text;
 	uint32_t        text_len;
 	bool            editable;
+	bool            open;
+	float           maxdropdownh;
+	bool            textsearch;
+	char const     *header;
+	uint32_t        header_len;
+	char const     *description;
+	uint32_t        description_len;
 	bool            tabstop;
 	int32_t         tabindex;
 	XtkTabNav       tabnav;
 } XtkComboProps;
 
-#define XTK_COMBO_W_MASK           (1ull << 0u)
-#define XTK_COMBO_H_MASK           (1ull << 1u)
-#define XTK_COMBO_GROW_MASK        (1ull << 2u)
-#define XTK_COMBO_SELF_MASK        (1ull << 3u)
-#define XTK_COMBO_ML_MASK          (1ull << 4u)
-#define XTK_COMBO_MT_MASK          (1ull << 5u)
-#define XTK_COMBO_MR_MASK          (1ull << 6u)
-#define XTK_COMBO_MB_MASK          (1ull << 7u)
-#define XTK_COMBO_TIP_MASK         (1ull << 8u)
-#define XTK_COMBO_ANAME_MASK       (1ull << 9u)
-#define XTK_COMBO_AID_MASK         (1ull << 10u)
-#define XTK_COMBO_AHELP_MASK       (1ull << 11u)
-#define XTK_COMBO_ADESC_MASK       (1ull << 12u)
-#define XTK_COMBO_ASTATUS_MASK     (1ull << 13u)
-#define XTK_COMBO_AITEM_MASK       (1ull << 14u)
-#define XTK_COMBO_ACTYPE_MASK      (1ull << 15u)
-#define XTK_COMBO_AACCEL_MASK      (1ull << 16u)
-#define XTK_COMBO_AKEY_MASK        (1ull << 17u)
-#define XTK_COMBO_ALANDMARK_MASK   (1ull << 18u)
-#define XTK_COMBO_ALANDNAME_MASK   (1ull << 19u)
-#define XTK_COMBO_ALIVE_MASK       (1ull << 20u)
-#define XTK_COMBO_AHEADING_MASK    (1ull << 21u)
-#define XTK_COMBO_AVIEW_MASK       (1ull << 22u)
-#define XTK_COMBO_AREQUIRED_MASK   (1ull << 23u)
-#define XTK_COMBO_AVALID_MASK      (1ull << 24u)
-#define XTK_COMBO_APERIPHERAL_MASK (1ull << 25u)
-#define XTK_COMBO_ADIALOG_MASK     (1ull << 26u)
-#define XTK_COMBO_APOS_MASK        (1ull << 27u)
-#define XTK_COMBO_ASIZE_MASK       (1ull << 28u)
-#define XTK_COMBO_ALEVEL_MASK      (1ull << 29u)
-#define XTK_COMBO_ACULTURE_MASK    (1ull << 30u)
-#define XTK_COMBO_ALABEL_MASK      (1ull << 31u)
-#define XTK_COMBO_ADESCRIBED_MASK  (1ull << 32u)
-#define XTK_COMBO_AFLOWSTO_MASK    (1ull << 33u)
-#define XTK_COMBO_AFLOWSFROM_MASK  (1ull << 34u)
-#define XTK_COMBO_ACONTROLS_MASK   (1ull << 35u)
-#define XTK_COMBO_LANG_MASK        (1ull << 36u)
-#define XTK_COMBO_ENABLED_MASK     (1ull << 37u)
-#define XTK_COMBO_PLACEHOLDER_MASK (1ull << 38u)
-#define XTK_COMBO_SEL_MASK         (1ull << 39u)
-#define XTK_COMBO_TEXT_MASK        (1ull << 40u)
-#define XTK_COMBO_EDITABLE_MASK    (1ull << 41u)
-#define XTK_COMBO_TABSTOP_MASK     (1ull << 42u)
-#define XTK_COMBO_TABINDEX_MASK    (1ull << 43u)
-#define XTK_COMBO_TABNAV_MASK      (1ull << 44u)
+#define XTK_COMBO_W_MASK            (1ull << 0u)
+#define XTK_COMBO_H_MASK            (1ull << 1u)
+#define XTK_COMBO_GROW_MASK         (1ull << 2u)
+#define XTK_COMBO_SELF_MASK         (1ull << 3u)
+#define XTK_COMBO_ML_MASK           (1ull << 4u)
+#define XTK_COMBO_MT_MASK           (1ull << 5u)
+#define XTK_COMBO_MR_MASK           (1ull << 6u)
+#define XTK_COMBO_MB_MASK           (1ull << 7u)
+#define XTK_COMBO_TIP_MASK          (1ull << 8u)
+#define XTK_COMBO_ANAME_MASK        (1ull << 9u)
+#define XTK_COMBO_AID_MASK          (1ull << 10u)
+#define XTK_COMBO_AHELP_MASK        (1ull << 11u)
+#define XTK_COMBO_ADESC_MASK        (1ull << 12u)
+#define XTK_COMBO_ASTATUS_MASK      (1ull << 13u)
+#define XTK_COMBO_AITEM_MASK        (1ull << 14u)
+#define XTK_COMBO_ACTYPE_MASK       (1ull << 15u)
+#define XTK_COMBO_AACCEL_MASK       (1ull << 16u)
+#define XTK_COMBO_AKEY_MASK         (1ull << 17u)
+#define XTK_COMBO_ALANDMARK_MASK    (1ull << 18u)
+#define XTK_COMBO_ALANDNAME_MASK    (1ull << 19u)
+#define XTK_COMBO_ALIVE_MASK        (1ull << 20u)
+#define XTK_COMBO_AHEADING_MASK     (1ull << 21u)
+#define XTK_COMBO_AVIEW_MASK        (1ull << 22u)
+#define XTK_COMBO_AREQUIRED_MASK    (1ull << 23u)
+#define XTK_COMBO_AVALID_MASK       (1ull << 24u)
+#define XTK_COMBO_APERIPHERAL_MASK  (1ull << 25u)
+#define XTK_COMBO_ADIALOG_MASK      (1ull << 26u)
+#define XTK_COMBO_APOS_MASK         (1ull << 27u)
+#define XTK_COMBO_ASIZE_MASK        (1ull << 28u)
+#define XTK_COMBO_ALEVEL_MASK       (1ull << 29u)
+#define XTK_COMBO_ACULTURE_MASK     (1ull << 30u)
+#define XTK_COMBO_ALABEL_MASK       (1ull << 31u)
+#define XTK_COMBO_ADESCRIBED_MASK   (1ull << 32u)
+#define XTK_COMBO_AFLOWSTO_MASK     (1ull << 33u)
+#define XTK_COMBO_AFLOWSFROM_MASK   (1ull << 34u)
+#define XTK_COMBO_ACONTROLS_MASK    (1ull << 35u)
+#define XTK_COMBO_LANG_MASK         (1ull << 36u)
+#define XTK_COMBO_ENABLED_MASK      (1ull << 37u)
+#define XTK_COMBO_PLACEHOLDER_MASK  (1ull << 38u)
+#define XTK_COMBO_SEL_MASK          (1ull << 39u)
+#define XTK_COMBO_TEXT_MASK         (1ull << 40u)
+#define XTK_COMBO_EDITABLE_MASK     (1ull << 41u)
+#define XTK_COMBO_OPEN_MASK         (1ull << 42u)
+#define XTK_COMBO_MAXDROPDOWNH_MASK (1ull << 43u)
+#define XTK_COMBO_TEXTSEARCH_MASK   (1ull << 44u)
+#define XTK_COMBO_HEADER_MASK       (1ull << 45u)
+#define XTK_COMBO_DESCRIPTION_MASK  (1ull << 46u)
+#define XTK_COMBO_TABSTOP_MASK      (1ull << 47u)
+#define XTK_COMBO_TABINDEX_MASK     (1ull << 48u)
+#define XTK_COMBO_TABNAV_MASK       (1ull << 49u)
 
 typedef struct XtkOverlayProps {
-	uint64_t        set;
-	XtkChangeStamp  stamp;
-	float           w;
-	float           h;
-	float           grow;
-	XentFlexAlign   self;
-	float           ml;
-	float           mt;
-	float           mr;
-	float           mb;
-	char const     *text;
-	uint32_t        text_len;
-	char const     *tip;
-	uint32_t        tip_len;
-	char const     *aname;
-	uint32_t        aname_len;
-	char const     *aid;
-	uint32_t        aid_len;
-	char const     *ahelp;
-	uint32_t        ahelp_len;
-	char const     *adesc;
-	uint32_t        adesc_len;
-	char const     *astatus;
-	uint32_t        astatus_len;
-	char const     *aitem;
-	uint32_t        aitem_len;
-	char const     *actype;
-	uint32_t        actype_len;
-	char const     *aaccel;
-	uint32_t        aaccel_len;
-	char const     *akey;
-	uint32_t        akey_len;
-	XtkLandmark     alandmark;
-	char const     *alandname;
-	uint32_t        alandname_len;
-	XtkLiveSetting  alive;
-	XtkHeadingLevel aheading;
-	XtkAccessView   aview;
-	bool            arequired;
-	bool            avalid;
-	bool            aperipheral;
-	bool            adialog;
-	int32_t         apos;
-	int32_t         asize;
-	int32_t         alevel;
-	int32_t         aculture;
-	char const     *alabel;
-	uint32_t        alabel_len;
-	char const     *adescribed;
-	uint32_t        adescribed_len;
-	char const     *aflowsto;
-	uint32_t        aflowsto_len;
-	char const     *aflowsfrom;
-	uint32_t        aflowsfrom_len;
-	char const     *acontrols;
-	uint32_t        acontrols_len;
-	char const     *lang;
-	uint32_t        lang_len;
-	bool            open;
-	bool            enabled;
-	bool            tabstop;
-	int32_t         tabindex;
-	XtkTabNav       tabnav;
+	uint64_t               set;
+	XtkChangeStamp         stamp;
+	float                  w;
+	float                  h;
+	float                  grow;
+	XentFlexAlign          self;
+	float                  ml;
+	float                  mt;
+	float                  mr;
+	float                  mb;
+	char const            *text;
+	uint32_t               text_len;
+	char const            *tip;
+	uint32_t               tip_len;
+	char const            *aname;
+	uint32_t               aname_len;
+	char const            *aid;
+	uint32_t               aid_len;
+	char const            *ahelp;
+	uint32_t               ahelp_len;
+	char const            *adesc;
+	uint32_t               adesc_len;
+	char const            *astatus;
+	uint32_t               astatus_len;
+	char const            *aitem;
+	uint32_t               aitem_len;
+	char const            *actype;
+	uint32_t               actype_len;
+	char const            *aaccel;
+	uint32_t               aaccel_len;
+	char const            *akey;
+	uint32_t               akey_len;
+	XtkLandmark            alandmark;
+	char const            *alandname;
+	uint32_t               alandname_len;
+	XtkLiveSetting         alive;
+	XtkHeadingLevel        aheading;
+	XtkAccessView          aview;
+	bool                   arequired;
+	bool                   avalid;
+	bool                   aperipheral;
+	bool                   adialog;
+	int32_t                apos;
+	int32_t                asize;
+	int32_t                alevel;
+	int32_t                aculture;
+	char const            *alabel;
+	uint32_t               alabel_len;
+	char const            *adescribed;
+	uint32_t               adescribed_len;
+	char const            *aflowsto;
+	uint32_t               aflowsto_len;
+	char const            *aflowsfrom;
+	uint32_t               aflowsfrom_len;
+	char const            *acontrols;
+	uint32_t               acontrols_len;
+	char const            *lang;
+	uint32_t               lang_len;
+	bool                   open;
+	bool                   enabled;
+	XtkFlyoutPlacement     placement;
+	XtkFlyoutShowMode      showmode;
+	XtkLightDismissOverlay overlaymode;
+	bool                   openanim;
+	float                  offsetx;
+	float                  offsety;
+	char const            *targetid;
+	uint32_t               targetid_len;
+	bool                   tabstop;
+	int32_t                tabindex;
+	XtkTabNav              tabnav;
 } XtkOverlayProps;
 
 #define XTK_OVERLAY_W_MASK           (1ull << 0u)
@@ -2471,9 +2630,16 @@ typedef struct XtkOverlayProps {
 #define XTK_OVERLAY_LANG_MASK        (1ull << 37u)
 #define XTK_OVERLAY_OPEN_MASK        (1ull << 38u)
 #define XTK_OVERLAY_ENABLED_MASK     (1ull << 39u)
-#define XTK_OVERLAY_TABSTOP_MASK     (1ull << 40u)
-#define XTK_OVERLAY_TABINDEX_MASK    (1ull << 41u)
-#define XTK_OVERLAY_TABNAV_MASK      (1ull << 42u)
+#define XTK_OVERLAY_PLACEMENT_MASK   (1ull << 40u)
+#define XTK_OVERLAY_SHOWMODE_MASK    (1ull << 41u)
+#define XTK_OVERLAY_OVERLAYMODE_MASK (1ull << 42u)
+#define XTK_OVERLAY_OPENANIM_MASK    (1ull << 43u)
+#define XTK_OVERLAY_OFFSETX_MASK     (1ull << 44u)
+#define XTK_OVERLAY_OFFSETY_MASK     (1ull << 45u)
+#define XTK_OVERLAY_TARGETID_MASK    (1ull << 46u)
+#define XTK_OVERLAY_TABSTOP_MASK     (1ull << 47u)
+#define XTK_OVERLAY_TABINDEX_MASK    (1ull << 48u)
+#define XTK_OVERLAY_TABNAV_MASK      (1ull << 49u)
 
 typedef struct XtkItemsViewProps {
 	uint64_t        set;
@@ -2540,6 +2706,9 @@ typedef struct XtkItemsViewProps {
 	int32_t         ncol;
 	XtkListSelMode  mode;
 	bool            invoked;
+	bool            multicheck;
+	bool            followfocus;
+	float           cachelen;
 	int32_t         first;
 	float           gap;
 	float           contentw;
@@ -2595,79 +2764,83 @@ typedef struct XtkItemsViewProps {
 #define XTK_ITEMSVIEW_NCOL_MASK        (1ull << 42u)
 #define XTK_ITEMSVIEW_MODE_MASK        (1ull << 43u)
 #define XTK_ITEMSVIEW_INVOKED_MASK     (1ull << 44u)
-#define XTK_ITEMSVIEW_FIRST_MASK       (1ull << 45u)
-#define XTK_ITEMSVIEW_GAP_MASK         (1ull << 46u)
-#define XTK_ITEMSVIEW_CONTENTW_MASK    (1ull << 47u)
-#define XTK_ITEMSVIEW_X_MASK           (1ull << 48u)
-#define XTK_ITEMSVIEW_Y_MASK           (1ull << 49u)
-#define XTK_ITEMSVIEW_TABSTOP_MASK     (1ull << 50u)
-#define XTK_ITEMSVIEW_TABINDEX_MASK    (1ull << 51u)
-#define XTK_ITEMSVIEW_TABNAV_MASK      (1ull << 52u)
+#define XTK_ITEMSVIEW_MULTICHECK_MASK  (1ull << 45u)
+#define XTK_ITEMSVIEW_FOLLOWFOCUS_MASK (1ull << 46u)
+#define XTK_ITEMSVIEW_CACHELEN_MASK    (1ull << 47u)
+#define XTK_ITEMSVIEW_FIRST_MASK       (1ull << 48u)
+#define XTK_ITEMSVIEW_GAP_MASK         (1ull << 49u)
+#define XTK_ITEMSVIEW_CONTENTW_MASK    (1ull << 50u)
+#define XTK_ITEMSVIEW_X_MASK           (1ull << 51u)
+#define XTK_ITEMSVIEW_Y_MASK           (1ull << 52u)
+#define XTK_ITEMSVIEW_TABSTOP_MASK     (1ull << 53u)
+#define XTK_ITEMSVIEW_TABINDEX_MASK    (1ull << 54u)
+#define XTK_ITEMSVIEW_TABNAV_MASK      (1ull << 55u)
 
 typedef struct XtkExpanderProps {
-	uint64_t        set;
-	XtkChangeStamp  stamp;
-	float           w;
-	float           h;
-	float           grow;
-	XentFlexAlign   self;
-	float           ml;
-	float           mt;
-	float           mr;
-	float           mb;
-	char const     *text;
-	uint32_t        text_len;
-	char const     *tip;
-	uint32_t        tip_len;
-	char const     *aname;
-	uint32_t        aname_len;
-	char const     *aid;
-	uint32_t        aid_len;
-	char const     *ahelp;
-	uint32_t        ahelp_len;
-	char const     *adesc;
-	uint32_t        adesc_len;
-	char const     *astatus;
-	uint32_t        astatus_len;
-	char const     *aitem;
-	uint32_t        aitem_len;
-	char const     *actype;
-	uint32_t        actype_len;
-	char const     *aaccel;
-	uint32_t        aaccel_len;
-	char const     *akey;
-	uint32_t        akey_len;
-	XtkLandmark     alandmark;
-	char const     *alandname;
-	uint32_t        alandname_len;
-	XtkLiveSetting  alive;
-	XtkHeadingLevel aheading;
-	XtkAccessView   aview;
-	bool            arequired;
-	bool            avalid;
-	bool            aperipheral;
-	bool            adialog;
-	int32_t         apos;
-	int32_t         asize;
-	int32_t         alevel;
-	int32_t         aculture;
-	char const     *alabel;
-	uint32_t        alabel_len;
-	char const     *adescribed;
-	uint32_t        adescribed_len;
-	char const     *aflowsto;
-	uint32_t        aflowsto_len;
-	char const     *aflowsfrom;
-	uint32_t        aflowsfrom_len;
-	char const     *acontrols;
-	uint32_t        acontrols_len;
-	char const     *lang;
-	uint32_t        lang_len;
-	bool            expanded;
-	float           contenth;
-	bool            tabstop;
-	int32_t         tabindex;
-	XtkTabNav       tabnav;
+	uint64_t           set;
+	XtkChangeStamp     stamp;
+	float              w;
+	float              h;
+	float              grow;
+	XentFlexAlign      self;
+	float              ml;
+	float              mt;
+	float              mr;
+	float              mb;
+	char const        *text;
+	uint32_t           text_len;
+	char const        *tip;
+	uint32_t           tip_len;
+	char const        *aname;
+	uint32_t           aname_len;
+	char const        *aid;
+	uint32_t           aid_len;
+	char const        *ahelp;
+	uint32_t           ahelp_len;
+	char const        *adesc;
+	uint32_t           adesc_len;
+	char const        *astatus;
+	uint32_t           astatus_len;
+	char const        *aitem;
+	uint32_t           aitem_len;
+	char const        *actype;
+	uint32_t           actype_len;
+	char const        *aaccel;
+	uint32_t           aaccel_len;
+	char const        *akey;
+	uint32_t           akey_len;
+	XtkLandmark        alandmark;
+	char const        *alandname;
+	uint32_t           alandname_len;
+	XtkLiveSetting     alive;
+	XtkHeadingLevel    aheading;
+	XtkAccessView      aview;
+	bool               arequired;
+	bool               avalid;
+	bool               aperipheral;
+	bool               adialog;
+	int32_t            apos;
+	int32_t            asize;
+	int32_t            alevel;
+	int32_t            aculture;
+	char const        *alabel;
+	uint32_t           alabel_len;
+	char const        *adescribed;
+	uint32_t           adescribed_len;
+	char const        *aflowsto;
+	uint32_t           aflowsto_len;
+	char const        *aflowsfrom;
+	uint32_t           aflowsfrom_len;
+	char const        *acontrols;
+	uint32_t           acontrols_len;
+	char const        *lang;
+	uint32_t           lang_len;
+	bool               expanded;
+	float              contenth;
+	XtkExpandDirection direction;
+	bool               tabstop;
+	int32_t            tabindex;
+	XtkTabNav          tabnav;
 } XtkExpanderProps;
 
 #define XTK_EXPANDER_W_MASK           (1ull << 0u)
@@ -2710,9 +2883,10 @@ typedef struct XtkExpanderProps {
 #define XTK_EXPANDER_LANG_MASK        (1ull << 37u)
 #define XTK_EXPANDER_EXPANDED_MASK    (1ull << 38u)
 #define XTK_EXPANDER_CONTENTH_MASK    (1ull << 39u)
-#define XTK_EXPANDER_TABSTOP_MASK     (1ull << 40u)
-#define XTK_EXPANDER_TABINDEX_MASK    (1ull << 41u)
-#define XTK_EXPANDER_TABNAV_MASK      (1ull << 42u)
+#define XTK_EXPANDER_DIRECTION_MASK   (1ull << 40u)
+#define XTK_EXPANDER_TABSTOP_MASK     (1ull << 41u)
+#define XTK_EXPANDER_TABINDEX_MASK    (1ull << 42u)
+#define XTK_EXPANDER_TABNAV_MASK      (1ull << 43u)
 
 typedef struct XtkInfoBarProps {
 	uint64_t           set;
@@ -2777,6 +2951,12 @@ typedef struct XtkInfoBarProps {
 	uint32_t           lang_len;
 	XtkInfoBarSeverity severity;
 	bool               closable;
+	bool               open;
+	bool               iconvisible;
+	char const        *icon;
+	uint32_t           icon_len;
+	char const        *action;
+	uint32_t           action_len;
 	bool               tabstop;
 	int32_t            tabindex;
 	XtkTabNav          tabnav;
@@ -2823,9 +3003,13 @@ typedef struct XtkInfoBarProps {
 #define XTK_INFOBAR_LANG_MASK        (1ull << 38u)
 #define XTK_INFOBAR_SEVERITY_MASK    (1ull << 39u)
 #define XTK_INFOBAR_CLOSABLE_MASK    (1ull << 40u)
-#define XTK_INFOBAR_TABSTOP_MASK     (1ull << 41u)
-#define XTK_INFOBAR_TABINDEX_MASK    (1ull << 42u)
-#define XTK_INFOBAR_TABNAV_MASK      (1ull << 43u)
+#define XTK_INFOBAR_OPEN_MASK        (1ull << 41u)
+#define XTK_INFOBAR_ICONVISIBLE_MASK (1ull << 42u)
+#define XTK_INFOBAR_ICON_MASK        (1ull << 43u)
+#define XTK_INFOBAR_ACTION_MASK      (1ull << 44u)
+#define XTK_INFOBAR_TABSTOP_MASK     (1ull << 45u)
+#define XTK_INFOBAR_TABINDEX_MASK    (1ull << 46u)
+#define XTK_INFOBAR_TABNAV_MASK      (1ull << 47u)
 
 typedef struct XtkRefreshProps {
 	uint64_t         set;
@@ -3107,6 +3291,9 @@ typedef struct XtkPipsProps {
 	XtkStackDirection dir;
 	int32_t           maxvisible;
 	XtkPipsNavVis     nav;
+	XtkPipsWrap       wrap;
+	XtkPipsNavVis     prevvis;
+	XtkPipsNavVis     nextvis;
 	bool              tabstop;
 	int32_t           tabindex;
 	XtkTabNav         tabnav;
@@ -3154,9 +3341,12 @@ typedef struct XtkPipsProps {
 #define XTK_PIPS_DIR_MASK         (1ull << 39u)
 #define XTK_PIPS_MAXVISIBLE_MASK  (1ull << 40u)
 #define XTK_PIPS_NAV_MASK         (1ull << 41u)
-#define XTK_PIPS_TABSTOP_MASK     (1ull << 42u)
-#define XTK_PIPS_TABINDEX_MASK    (1ull << 43u)
-#define XTK_PIPS_TABNAV_MASK      (1ull << 44u)
+#define XTK_PIPS_WRAP_MASK        (1ull << 42u)
+#define XTK_PIPS_PREVVIS_MASK     (1ull << 43u)
+#define XTK_PIPS_NEXTVIS_MASK     (1ull << 44u)
+#define XTK_PIPS_TABSTOP_MASK     (1ull << 45u)
+#define XTK_PIPS_TABINDEX_MASK    (1ull << 46u)
+#define XTK_PIPS_TABNAV_MASK      (1ull << 47u)
 
 typedef struct XtkSuggestProps {
 	uint64_t        set;
@@ -3222,6 +3412,13 @@ typedef struct XtkSuggestProps {
 	uint32_t        placeholder_len;
 	char const     *icon;
 	uint32_t        icon_len;
+	bool            open;
+	float           maxlist;
+	bool            updatetext;
+	char const     *header;
+	uint32_t        header_len;
+	char const     *description;
+	uint32_t        description_len;
 	bool            tabstop;
 	int32_t         tabindex;
 	XtkTabNav       tabnav;
@@ -3268,9 +3465,14 @@ typedef struct XtkSuggestProps {
 #define XTK_SUGGEST_ENABLED_MASK     (1ull << 38u)
 #define XTK_SUGGEST_PLACEHOLDER_MASK (1ull << 39u)
 #define XTK_SUGGEST_ICON_MASK        (1ull << 40u)
-#define XTK_SUGGEST_TABSTOP_MASK     (1ull << 41u)
-#define XTK_SUGGEST_TABINDEX_MASK    (1ull << 42u)
-#define XTK_SUGGEST_TABNAV_MASK      (1ull << 43u)
+#define XTK_SUGGEST_OPEN_MASK        (1ull << 41u)
+#define XTK_SUGGEST_MAXLIST_MASK     (1ull << 42u)
+#define XTK_SUGGEST_UPDATETEXT_MASK  (1ull << 43u)
+#define XTK_SUGGEST_HEADER_MASK      (1ull << 44u)
+#define XTK_SUGGEST_DESCRIPTION_MASK (1ull << 45u)
+#define XTK_SUGGEST_TABSTOP_MASK     (1ull << 46u)
+#define XTK_SUGGEST_TABINDEX_MASK    (1ull << 47u)
+#define XTK_SUGGEST_TABNAV_MASK      (1ull << 48u)
 
 typedef struct XtkBadgeProps {
 	uint64_t        set;
@@ -3453,138 +3655,150 @@ typedef struct XtkDialogProps {
 	float           contenth;
 	XtkDialogButton default_button;
 	bool            open;
+	bool            primary_enabled;
+	bool            secondary_enabled;
+	bool            full_size;
+	bool            closable;
+	bool            defer_close;
 	bool            tabstop;
 	int32_t         tabindex;
 	XtkTabNav       tabnav;
 } XtkDialogProps;
 
-#define XTK_DIALOG_W_MASK              (1ull << 0u)
-#define XTK_DIALOG_H_MASK              (1ull << 1u)
-#define XTK_DIALOG_GROW_MASK           (1ull << 2u)
-#define XTK_DIALOG_SHRINK_MASK         (1ull << 3u)
-#define XTK_DIALOG_SELF_MASK           (1ull << 4u)
-#define XTK_DIALOG_ML_MASK             (1ull << 5u)
-#define XTK_DIALOG_MT_MASK             (1ull << 6u)
-#define XTK_DIALOG_MR_MASK             (1ull << 7u)
-#define XTK_DIALOG_MB_MASK             (1ull << 8u)
-#define XTK_DIALOG_TIP_MASK            (1ull << 9u)
-#define XTK_DIALOG_ANAME_MASK          (1ull << 10u)
-#define XTK_DIALOG_AID_MASK            (1ull << 11u)
-#define XTK_DIALOG_AHELP_MASK          (1ull << 12u)
-#define XTK_DIALOG_ADESC_MASK          (1ull << 13u)
-#define XTK_DIALOG_ASTATUS_MASK        (1ull << 14u)
-#define XTK_DIALOG_AITEM_MASK          (1ull << 15u)
-#define XTK_DIALOG_ACTYPE_MASK         (1ull << 16u)
-#define XTK_DIALOG_AACCEL_MASK         (1ull << 17u)
-#define XTK_DIALOG_AKEY_MASK           (1ull << 18u)
-#define XTK_DIALOG_ALANDMARK_MASK      (1ull << 19u)
-#define XTK_DIALOG_ALANDNAME_MASK      (1ull << 20u)
-#define XTK_DIALOG_ALIVE_MASK          (1ull << 21u)
-#define XTK_DIALOG_AHEADING_MASK       (1ull << 22u)
-#define XTK_DIALOG_AVIEW_MASK          (1ull << 23u)
-#define XTK_DIALOG_AREQUIRED_MASK      (1ull << 24u)
-#define XTK_DIALOG_AVALID_MASK         (1ull << 25u)
-#define XTK_DIALOG_APERIPHERAL_MASK    (1ull << 26u)
-#define XTK_DIALOG_ADIALOG_MASK        (1ull << 27u)
-#define XTK_DIALOG_APOS_MASK           (1ull << 28u)
-#define XTK_DIALOG_ASIZE_MASK          (1ull << 29u)
-#define XTK_DIALOG_ALEVEL_MASK         (1ull << 30u)
-#define XTK_DIALOG_ACULTURE_MASK       (1ull << 31u)
-#define XTK_DIALOG_ALABEL_MASK         (1ull << 32u)
-#define XTK_DIALOG_ADESCRIBED_MASK     (1ull << 33u)
-#define XTK_DIALOG_AFLOWSTO_MASK       (1ull << 34u)
-#define XTK_DIALOG_AFLOWSFROM_MASK     (1ull << 35u)
-#define XTK_DIALOG_ACONTROLS_MASK      (1ull << 36u)
-#define XTK_DIALOG_LANG_MASK           (1ull << 37u)
-#define XTK_DIALOG_TEXT_MASK           (1ull << 38u)
-#define XTK_DIALOG_PRIMARY_MASK        (1ull << 39u)
-#define XTK_DIALOG_SECONDARY_MASK      (1ull << 40u)
-#define XTK_DIALOG_CLOSE_MASK          (1ull << 41u)
-#define XTK_DIALOG_CONTENTH_MASK       (1ull << 42u)
-#define XTK_DIALOG_DEFAULT_BUTTON_MASK (1ull << 43u)
-#define XTK_DIALOG_OPEN_MASK           (1ull << 44u)
-#define XTK_DIALOG_TABSTOP_MASK        (1ull << 45u)
-#define XTK_DIALOG_TABINDEX_MASK       (1ull << 46u)
-#define XTK_DIALOG_TABNAV_MASK         (1ull << 47u)
+#define XTK_DIALOG_W_MASK                 (1ull << 0u)
+#define XTK_DIALOG_H_MASK                 (1ull << 1u)
+#define XTK_DIALOG_GROW_MASK              (1ull << 2u)
+#define XTK_DIALOG_SHRINK_MASK            (1ull << 3u)
+#define XTK_DIALOG_SELF_MASK              (1ull << 4u)
+#define XTK_DIALOG_ML_MASK                (1ull << 5u)
+#define XTK_DIALOG_MT_MASK                (1ull << 6u)
+#define XTK_DIALOG_MR_MASK                (1ull << 7u)
+#define XTK_DIALOG_MB_MASK                (1ull << 8u)
+#define XTK_DIALOG_TIP_MASK               (1ull << 9u)
+#define XTK_DIALOG_ANAME_MASK             (1ull << 10u)
+#define XTK_DIALOG_AID_MASK               (1ull << 11u)
+#define XTK_DIALOG_AHELP_MASK             (1ull << 12u)
+#define XTK_DIALOG_ADESC_MASK             (1ull << 13u)
+#define XTK_DIALOG_ASTATUS_MASK           (1ull << 14u)
+#define XTK_DIALOG_AITEM_MASK             (1ull << 15u)
+#define XTK_DIALOG_ACTYPE_MASK            (1ull << 16u)
+#define XTK_DIALOG_AACCEL_MASK            (1ull << 17u)
+#define XTK_DIALOG_AKEY_MASK              (1ull << 18u)
+#define XTK_DIALOG_ALANDMARK_MASK         (1ull << 19u)
+#define XTK_DIALOG_ALANDNAME_MASK         (1ull << 20u)
+#define XTK_DIALOG_ALIVE_MASK             (1ull << 21u)
+#define XTK_DIALOG_AHEADING_MASK          (1ull << 22u)
+#define XTK_DIALOG_AVIEW_MASK             (1ull << 23u)
+#define XTK_DIALOG_AREQUIRED_MASK         (1ull << 24u)
+#define XTK_DIALOG_AVALID_MASK            (1ull << 25u)
+#define XTK_DIALOG_APERIPHERAL_MASK       (1ull << 26u)
+#define XTK_DIALOG_ADIALOG_MASK           (1ull << 27u)
+#define XTK_DIALOG_APOS_MASK              (1ull << 28u)
+#define XTK_DIALOG_ASIZE_MASK             (1ull << 29u)
+#define XTK_DIALOG_ALEVEL_MASK            (1ull << 30u)
+#define XTK_DIALOG_ACULTURE_MASK          (1ull << 31u)
+#define XTK_DIALOG_ALABEL_MASK            (1ull << 32u)
+#define XTK_DIALOG_ADESCRIBED_MASK        (1ull << 33u)
+#define XTK_DIALOG_AFLOWSTO_MASK          (1ull << 34u)
+#define XTK_DIALOG_AFLOWSFROM_MASK        (1ull << 35u)
+#define XTK_DIALOG_ACONTROLS_MASK         (1ull << 36u)
+#define XTK_DIALOG_LANG_MASK              (1ull << 37u)
+#define XTK_DIALOG_TEXT_MASK              (1ull << 38u)
+#define XTK_DIALOG_PRIMARY_MASK           (1ull << 39u)
+#define XTK_DIALOG_SECONDARY_MASK         (1ull << 40u)
+#define XTK_DIALOG_CLOSE_MASK             (1ull << 41u)
+#define XTK_DIALOG_CONTENTH_MASK          (1ull << 42u)
+#define XTK_DIALOG_DEFAULT_BUTTON_MASK    (1ull << 43u)
+#define XTK_DIALOG_OPEN_MASK              (1ull << 44u)
+#define XTK_DIALOG_PRIMARY_ENABLED_MASK   (1ull << 45u)
+#define XTK_DIALOG_SECONDARY_ENABLED_MASK (1ull << 46u)
+#define XTK_DIALOG_FULL_SIZE_MASK         (1ull << 47u)
+#define XTK_DIALOG_CLOSABLE_MASK          (1ull << 48u)
+#define XTK_DIALOG_DEFER_CLOSE_MASK       (1ull << 49u)
+#define XTK_DIALOG_TABSTOP_MASK           (1ull << 50u)
+#define XTK_DIALOG_TABINDEX_MASK          (1ull << 51u)
+#define XTK_DIALOG_TABNAV_MASK            (1ull << 52u)
 
 typedef struct XtkTeachingTipProps {
-	uint64_t                set;
-	XtkChangeStamp          stamp;
-	float                   w;
-	float                   h;
-	float                   grow;
-	float                   shrink;
-	XentFlexAlign           self;
-	float                   ml;
-	float                   mt;
-	float                   mr;
-	float                   mb;
-	char const             *tip;
-	uint32_t                tip_len;
-	char const             *aname;
-	uint32_t                aname_len;
-	char const             *aid;
-	uint32_t                aid_len;
-	char const             *ahelp;
-	uint32_t                ahelp_len;
-	char const             *adesc;
-	uint32_t                adesc_len;
-	char const             *astatus;
-	uint32_t                astatus_len;
-	char const             *aitem;
-	uint32_t                aitem_len;
-	char const             *actype;
-	uint32_t                actype_len;
-	char const             *aaccel;
-	uint32_t                aaccel_len;
-	char const             *akey;
-	uint32_t                akey_len;
-	XtkLandmark             alandmark;
-	char const             *alandname;
-	uint32_t                alandname_len;
-	XtkLiveSetting          alive;
-	XtkHeadingLevel         aheading;
-	XtkAccessView           aview;
-	bool                    arequired;
-	bool                    avalid;
-	bool                    aperipheral;
-	bool                    adialog;
-	int32_t                 apos;
-	int32_t                 asize;
-	int32_t                 alevel;
-	int32_t                 aculture;
-	char const             *alabel;
-	uint32_t                alabel_len;
-	char const             *adescribed;
-	uint32_t                adescribed_len;
-	char const             *aflowsto;
-	uint32_t                aflowsto_len;
-	char const             *aflowsfrom;
-	uint32_t                aflowsfrom_len;
-	char const             *acontrols;
-	uint32_t                acontrols_len;
-	char const             *lang;
-	uint32_t                lang_len;
-	char const             *text;
-	uint32_t                text_len;
-	char const             *subtitle;
-	uint32_t                subtitle_len;
-	char const             *icon;
-	uint32_t                icon_len;
-	char const             *action;
-	uint32_t                action_len;
-	bool                    actionaccent;
-	char const             *close;
-	uint32_t                close_len;
-	XtkTeachingTipPlacement placement;
-	bool                    untargeted;
-	bool                    lightdismiss;
-	XtkTeachingTipTail      tail;
-	float                   placementmargin;
-	bool                    open;
-	bool                    tabstop;
-	int32_t                 tabindex;
-	XtkTabNav               tabnav;
+	uint64_t                 set;
+	XtkChangeStamp           stamp;
+	float                    w;
+	float                    h;
+	float                    grow;
+	float                    shrink;
+	XentFlexAlign            self;
+	float                    ml;
+	float                    mt;
+	float                    mr;
+	float                    mb;
+	char const              *tip;
+	uint32_t                 tip_len;
+	char const              *aname;
+	uint32_t                 aname_len;
+	char const              *aid;
+	uint32_t                 aid_len;
+	char const              *ahelp;
+	uint32_t                 ahelp_len;
+	char const              *adesc;
+	uint32_t                 adesc_len;
+	char const              *astatus;
+	uint32_t                 astatus_len;
+	char const              *aitem;
+	uint32_t                 aitem_len;
+	char const              *actype;
+	uint32_t                 actype_len;
+	char const              *aaccel;
+	uint32_t                 aaccel_len;
+	char const              *akey;
+	uint32_t                 akey_len;
+	XtkLandmark              alandmark;
+	char const              *alandname;
+	uint32_t                 alandname_len;
+	XtkLiveSetting           alive;
+	XtkHeadingLevel          aheading;
+	XtkAccessView            aview;
+	bool                     arequired;
+	bool                     avalid;
+	bool                     aperipheral;
+	bool                     adialog;
+	int32_t                  apos;
+	int32_t                  asize;
+	int32_t                  alevel;
+	int32_t                  aculture;
+	char const              *alabel;
+	uint32_t                 alabel_len;
+	char const              *adescribed;
+	uint32_t                 adescribed_len;
+	char const              *aflowsto;
+	uint32_t                 aflowsto_len;
+	char const              *aflowsfrom;
+	uint32_t                 aflowsfrom_len;
+	char const              *acontrols;
+	uint32_t                 acontrols_len;
+	char const              *lang;
+	uint32_t                 lang_len;
+	char const              *text;
+	uint32_t                 text_len;
+	char const              *subtitle;
+	uint32_t                 subtitle_len;
+	char const              *icon;
+	uint32_t                 icon_len;
+	char const              *action;
+	uint32_t                 action_len;
+	bool                     actionaccent;
+	char const              *close;
+	uint32_t                 close_len;
+	XtkTeachingTipPlacement  placement;
+	bool                     untargeted;
+	bool                     lightdismiss;
+	XtkTeachingTipTail       tail;
+	float                    placementmargin;
+	bool                     constrain;
+	XtkTeachTipHeroPlacement heroplacement;
+	bool                     open;
+	bool                     tabstop;
+	int32_t                  tabindex;
+	XtkTabNav                tabnav;
 } XtkTeachingTipProps;
 
 #define XTK_TEACHTIP_W_MASK               (1ull << 0u)
@@ -3636,10 +3850,12 @@ typedef struct XtkTeachingTipProps {
 #define XTK_TEACHTIP_LIGHTDISMISS_MASK    (1ull << 46u)
 #define XTK_TEACHTIP_TAIL_MASK            (1ull << 47u)
 #define XTK_TEACHTIP_PLACEMENTMARGIN_MASK (1ull << 48u)
-#define XTK_TEACHTIP_OPEN_MASK            (1ull << 49u)
-#define XTK_TEACHTIP_TABSTOP_MASK         (1ull << 50u)
-#define XTK_TEACHTIP_TABINDEX_MASK        (1ull << 51u)
-#define XTK_TEACHTIP_TABNAV_MASK          (1ull << 52u)
+#define XTK_TEACHTIP_CONSTRAIN_MASK       (1ull << 49u)
+#define XTK_TEACHTIP_HEROPLACEMENT_MASK   (1ull << 50u)
+#define XTK_TEACHTIP_OPEN_MASK            (1ull << 51u)
+#define XTK_TEACHTIP_TABSTOP_MASK         (1ull << 52u)
+#define XTK_TEACHTIP_TABINDEX_MASK        (1ull << 53u)
+#define XTK_TEACHTIP_TABNAV_MASK          (1ull << 54u)
 
 typedef struct XtkAvatarProps {
 	uint64_t        set;
@@ -3963,6 +4179,7 @@ typedef struct XtkSplitViewProps {
 	XtkSplitViewPanePlacement placement;
 	float                     openlen;
 	float                     compactlen;
+	XtkLightDismissOverlay    overlaymode;
 	bool                      tabstop;
 	int32_t                   tabindex;
 	XtkTabNav                 tabnav;
@@ -4018,9 +4235,10 @@ typedef struct XtkSplitViewProps {
 #define XTK_SPLITVIEW_PLACEMENT_MASK   (1ull << 47u)
 #define XTK_SPLITVIEW_OPENLEN_MASK     (1ull << 48u)
 #define XTK_SPLITVIEW_COMPACTLEN_MASK  (1ull << 49u)
-#define XTK_SPLITVIEW_TABSTOP_MASK     (1ull << 50u)
-#define XTK_SPLITVIEW_TABINDEX_MASK    (1ull << 51u)
-#define XTK_SPLITVIEW_TABNAV_MASK      (1ull << 52u)
+#define XTK_SPLITVIEW_OVERLAYMODE_MASK (1ull << 50u)
+#define XTK_SPLITVIEW_TABSTOP_MASK     (1ull << 51u)
+#define XTK_SPLITVIEW_TABINDEX_MASK    (1ull << 52u)
+#define XTK_SPLITVIEW_TABNAV_MASK      (1ull << 53u)
 
 typedef struct XtkTitleBarProps {
 	uint64_t        set;
@@ -4086,6 +4304,7 @@ typedef struct XtkTitleBarProps {
 	uint32_t        subtitle_len;
 	char const     *icon;
 	uint32_t        icon_len;
+	XtkResource     iconimage;
 	bool            showback;
 	bool            backdisabled;
 	bool            showtoggle;
@@ -4136,13 +4355,14 @@ typedef struct XtkTitleBarProps {
 #define XTK_TITLEBAR_TEXT_MASK         (1ull << 38u)
 #define XTK_TITLEBAR_SUBTITLE_MASK     (1ull << 39u)
 #define XTK_TITLEBAR_ICON_MASK         (1ull << 40u)
-#define XTK_TITLEBAR_SHOWBACK_MASK     (1ull << 41u)
-#define XTK_TITLEBAR_BACKDISABLED_MASK (1ull << 42u)
-#define XTK_TITLEBAR_SHOWTOGGLE_MASK   (1ull << 43u)
-#define XTK_TITLEBAR_INTEGRATE_MASK    (1ull << 44u)
-#define XTK_TITLEBAR_TABSTOP_MASK      (1ull << 45u)
-#define XTK_TITLEBAR_TABINDEX_MASK     (1ull << 46u)
-#define XTK_TITLEBAR_TABNAV_MASK       (1ull << 47u)
+#define XTK_TITLEBAR_ICONIMAGE_MASK    (1ull << 41u)
+#define XTK_TITLEBAR_SHOWBACK_MASK     (1ull << 42u)
+#define XTK_TITLEBAR_BACKDISABLED_MASK (1ull << 43u)
+#define XTK_TITLEBAR_SHOWTOGGLE_MASK   (1ull << 44u)
+#define XTK_TITLEBAR_INTEGRATE_MASK    (1ull << 45u)
+#define XTK_TITLEBAR_TABSTOP_MASK      (1ull << 46u)
+#define XTK_TITLEBAR_TABINDEX_MASK     (1ull << 47u)
+#define XTK_TITLEBAR_TABNAV_MASK       (1ull << 48u)
 
 typedef struct XtkRatingProps {
 	uint64_t        set;
@@ -4210,59 +4430,89 @@ typedef struct XtkRatingProps {
 	int32_t         initial;
 	bool            clear;
 	bool            readonly;
+	char const     *glyph;
+	uint32_t        glyph_len;
+	char const     *unsetglyph;
+	uint32_t        unsetglyph_len;
+	XtkResource     image;
+	XtkResource     unsetimage;
+	char const     *placeholderglyph;
+	uint32_t        placeholderglyph_len;
+	XtkResource     placeholderimage;
+	char const     *hoverglyph;
+	uint32_t        hoverglyph_len;
+	XtkResource     hoverimage;
+	char const     *hoverplaceholderglyph;
+	uint32_t        hoverplaceholderglyph_len;
+	XtkResource     hoverplaceholderimage;
+	char const     *disabledglyph;
+	uint32_t        disabledglyph_len;
+	XtkResource     disabledimage;
 	bool            tabstop;
 	int32_t         tabindex;
 	XtkTabNav       tabnav;
 } XtkRatingProps;
 
-#define XTK_RATING_W_MASK           (1ull << 0u)
-#define XTK_RATING_H_MASK           (1ull << 1u)
-#define XTK_RATING_GROW_MASK        (1ull << 2u)
-#define XTK_RATING_SHRINK_MASK      (1ull << 3u)
-#define XTK_RATING_SELF_MASK        (1ull << 4u)
-#define XTK_RATING_ML_MASK          (1ull << 5u)
-#define XTK_RATING_MT_MASK          (1ull << 6u)
-#define XTK_RATING_MR_MASK          (1ull << 7u)
-#define XTK_RATING_MB_MASK          (1ull << 8u)
-#define XTK_RATING_TIP_MASK         (1ull << 9u)
-#define XTK_RATING_ANAME_MASK       (1ull << 10u)
-#define XTK_RATING_AID_MASK         (1ull << 11u)
-#define XTK_RATING_AHELP_MASK       (1ull << 12u)
-#define XTK_RATING_ADESC_MASK       (1ull << 13u)
-#define XTK_RATING_ASTATUS_MASK     (1ull << 14u)
-#define XTK_RATING_AITEM_MASK       (1ull << 15u)
-#define XTK_RATING_ACTYPE_MASK      (1ull << 16u)
-#define XTK_RATING_AACCEL_MASK      (1ull << 17u)
-#define XTK_RATING_AKEY_MASK        (1ull << 18u)
-#define XTK_RATING_ALANDMARK_MASK   (1ull << 19u)
-#define XTK_RATING_ALANDNAME_MASK   (1ull << 20u)
-#define XTK_RATING_ALIVE_MASK       (1ull << 21u)
-#define XTK_RATING_AHEADING_MASK    (1ull << 22u)
-#define XTK_RATING_AVIEW_MASK       (1ull << 23u)
-#define XTK_RATING_AREQUIRED_MASK   (1ull << 24u)
-#define XTK_RATING_AVALID_MASK      (1ull << 25u)
-#define XTK_RATING_APERIPHERAL_MASK (1ull << 26u)
-#define XTK_RATING_ADIALOG_MASK     (1ull << 27u)
-#define XTK_RATING_APOS_MASK        (1ull << 28u)
-#define XTK_RATING_ASIZE_MASK       (1ull << 29u)
-#define XTK_RATING_ALEVEL_MASK      (1ull << 30u)
-#define XTK_RATING_ACULTURE_MASK    (1ull << 31u)
-#define XTK_RATING_ALABEL_MASK      (1ull << 32u)
-#define XTK_RATING_ADESCRIBED_MASK  (1ull << 33u)
-#define XTK_RATING_AFLOWSTO_MASK    (1ull << 34u)
-#define XTK_RATING_AFLOWSFROM_MASK  (1ull << 35u)
-#define XTK_RATING_ACONTROLS_MASK   (1ull << 36u)
-#define XTK_RATING_LANG_MASK        (1ull << 37u)
-#define XTK_RATING_VALUE_MASK       (1ull << 38u)
-#define XTK_RATING_MAX_MASK         (1ull << 39u)
-#define XTK_RATING_TEXT_MASK        (1ull << 40u)
-#define XTK_RATING_PLACEHOLDER_MASK (1ull << 41u)
-#define XTK_RATING_INITIAL_MASK     (1ull << 42u)
-#define XTK_RATING_CLEAR_MASK       (1ull << 43u)
-#define XTK_RATING_READONLY_MASK    (1ull << 44u)
-#define XTK_RATING_TABSTOP_MASK     (1ull << 45u)
-#define XTK_RATING_TABINDEX_MASK    (1ull << 46u)
-#define XTK_RATING_TABNAV_MASK      (1ull << 47u)
+#define XTK_RATING_W_MASK                     (1ull << 0u)
+#define XTK_RATING_H_MASK                     (1ull << 1u)
+#define XTK_RATING_GROW_MASK                  (1ull << 2u)
+#define XTK_RATING_SHRINK_MASK                (1ull << 3u)
+#define XTK_RATING_SELF_MASK                  (1ull << 4u)
+#define XTK_RATING_ML_MASK                    (1ull << 5u)
+#define XTK_RATING_MT_MASK                    (1ull << 6u)
+#define XTK_RATING_MR_MASK                    (1ull << 7u)
+#define XTK_RATING_MB_MASK                    (1ull << 8u)
+#define XTK_RATING_TIP_MASK                   (1ull << 9u)
+#define XTK_RATING_ANAME_MASK                 (1ull << 10u)
+#define XTK_RATING_AID_MASK                   (1ull << 11u)
+#define XTK_RATING_AHELP_MASK                 (1ull << 12u)
+#define XTK_RATING_ADESC_MASK                 (1ull << 13u)
+#define XTK_RATING_ASTATUS_MASK               (1ull << 14u)
+#define XTK_RATING_AITEM_MASK                 (1ull << 15u)
+#define XTK_RATING_ACTYPE_MASK                (1ull << 16u)
+#define XTK_RATING_AACCEL_MASK                (1ull << 17u)
+#define XTK_RATING_AKEY_MASK                  (1ull << 18u)
+#define XTK_RATING_ALANDMARK_MASK             (1ull << 19u)
+#define XTK_RATING_ALANDNAME_MASK             (1ull << 20u)
+#define XTK_RATING_ALIVE_MASK                 (1ull << 21u)
+#define XTK_RATING_AHEADING_MASK              (1ull << 22u)
+#define XTK_RATING_AVIEW_MASK                 (1ull << 23u)
+#define XTK_RATING_AREQUIRED_MASK             (1ull << 24u)
+#define XTK_RATING_AVALID_MASK                (1ull << 25u)
+#define XTK_RATING_APERIPHERAL_MASK           (1ull << 26u)
+#define XTK_RATING_ADIALOG_MASK               (1ull << 27u)
+#define XTK_RATING_APOS_MASK                  (1ull << 28u)
+#define XTK_RATING_ASIZE_MASK                 (1ull << 29u)
+#define XTK_RATING_ALEVEL_MASK                (1ull << 30u)
+#define XTK_RATING_ACULTURE_MASK              (1ull << 31u)
+#define XTK_RATING_ALABEL_MASK                (1ull << 32u)
+#define XTK_RATING_ADESCRIBED_MASK            (1ull << 33u)
+#define XTK_RATING_AFLOWSTO_MASK              (1ull << 34u)
+#define XTK_RATING_AFLOWSFROM_MASK            (1ull << 35u)
+#define XTK_RATING_ACONTROLS_MASK             (1ull << 36u)
+#define XTK_RATING_LANG_MASK                  (1ull << 37u)
+#define XTK_RATING_VALUE_MASK                 (1ull << 38u)
+#define XTK_RATING_MAX_MASK                   (1ull << 39u)
+#define XTK_RATING_TEXT_MASK                  (1ull << 40u)
+#define XTK_RATING_PLACEHOLDER_MASK           (1ull << 41u)
+#define XTK_RATING_INITIAL_MASK               (1ull << 42u)
+#define XTK_RATING_CLEAR_MASK                 (1ull << 43u)
+#define XTK_RATING_READONLY_MASK              (1ull << 44u)
+#define XTK_RATING_GLYPH_MASK                 (1ull << 45u)
+#define XTK_RATING_UNSETGLYPH_MASK            (1ull << 46u)
+#define XTK_RATING_IMAGE_MASK                 (1ull << 47u)
+#define XTK_RATING_UNSETIMAGE_MASK            (1ull << 48u)
+#define XTK_RATING_PLACEHOLDERGLYPH_MASK      (1ull << 49u)
+#define XTK_RATING_PLACEHOLDERIMAGE_MASK      (1ull << 50u)
+#define XTK_RATING_HOVERGLYPH_MASK            (1ull << 51u)
+#define XTK_RATING_HOVERIMAGE_MASK            (1ull << 52u)
+#define XTK_RATING_HOVERPLACEHOLDERGLYPH_MASK (1ull << 53u)
+#define XTK_RATING_HOVERPLACEHOLDERIMAGE_MASK (1ull << 54u)
+#define XTK_RATING_DISABLEDGLYPH_MASK         (1ull << 55u)
+#define XTK_RATING_DISABLEDIMAGE_MASK         (1ull << 56u)
+#define XTK_RATING_TABSTOP_MASK               (1ull << 57u)
+#define XTK_RATING_TABINDEX_MASK              (1ull << 58u)
+#define XTK_RATING_TABNAV_MASK                (1ull << 59u)
 
 typedef struct XtkLinkProps {
 	uint64_t        set;
@@ -4326,6 +4576,7 @@ typedef struct XtkLinkProps {
 	bool            enabled;
 	char const     *url;
 	uint32_t        url_len;
+	XtkClickMode    clickmode;
 	bool            tabstop;
 	int32_t         tabindex;
 	XtkTabNav       tabnav;
@@ -4371,9 +4622,10 @@ typedef struct XtkLinkProps {
 #define XTK_LINK_LANG_MASK        (1ull << 37u)
 #define XTK_LINK_ENABLED_MASK     (1ull << 38u)
 #define XTK_LINK_URL_MASK         (1ull << 39u)
-#define XTK_LINK_TABSTOP_MASK     (1ull << 40u)
-#define XTK_LINK_TABINDEX_MASK    (1ull << 41u)
-#define XTK_LINK_TABNAV_MASK      (1ull << 42u)
+#define XTK_LINK_CLICKMODE_MASK   (1ull << 40u)
+#define XTK_LINK_TABSTOP_MASK     (1ull << 41u)
+#define XTK_LINK_TABINDEX_MASK    (1ull << 42u)
+#define XTK_LINK_TABNAV_MASK      (1ull << 43u)
 
 typedef struct XtkScrollBarProps {
 	uint64_t              set;
@@ -4674,56 +4926,74 @@ typedef struct XtkDatePickerProps {
 	int32_t         date;
 	int32_t         minyear;
 	int32_t         maxyear;
+	bool            dayvisible;
+	bool            monthvisible;
+	bool            yearvisible;
+	char const     *dayformat;
+	uint32_t        dayformat_len;
+	char const     *monthformat;
+	uint32_t        monthformat_len;
+	char const     *yearformat;
+	uint32_t        yearformat_len;
+	char const     *calendarid;
+	uint32_t        calendarid_len;
 	bool            tabstop;
 	int32_t         tabindex;
 	XtkTabNav       tabnav;
 } XtkDatePickerProps;
 
-#define XTK_DATEPICKER_W_MASK           (1ull << 0u)
-#define XTK_DATEPICKER_H_MASK           (1ull << 1u)
-#define XTK_DATEPICKER_GROW_MASK        (1ull << 2u)
-#define XTK_DATEPICKER_SELF_MASK        (1ull << 3u)
-#define XTK_DATEPICKER_ML_MASK          (1ull << 4u)
-#define XTK_DATEPICKER_MT_MASK          (1ull << 5u)
-#define XTK_DATEPICKER_MR_MASK          (1ull << 6u)
-#define XTK_DATEPICKER_MB_MASK          (1ull << 7u)
-#define XTK_DATEPICKER_TIP_MASK         (1ull << 8u)
-#define XTK_DATEPICKER_ANAME_MASK       (1ull << 9u)
-#define XTK_DATEPICKER_AID_MASK         (1ull << 10u)
-#define XTK_DATEPICKER_AHELP_MASK       (1ull << 11u)
-#define XTK_DATEPICKER_ADESC_MASK       (1ull << 12u)
-#define XTK_DATEPICKER_ASTATUS_MASK     (1ull << 13u)
-#define XTK_DATEPICKER_AITEM_MASK       (1ull << 14u)
-#define XTK_DATEPICKER_ACTYPE_MASK      (1ull << 15u)
-#define XTK_DATEPICKER_AACCEL_MASK      (1ull << 16u)
-#define XTK_DATEPICKER_AKEY_MASK        (1ull << 17u)
-#define XTK_DATEPICKER_ALANDMARK_MASK   (1ull << 18u)
-#define XTK_DATEPICKER_ALANDNAME_MASK   (1ull << 19u)
-#define XTK_DATEPICKER_ALIVE_MASK       (1ull << 20u)
-#define XTK_DATEPICKER_AHEADING_MASK    (1ull << 21u)
-#define XTK_DATEPICKER_AVIEW_MASK       (1ull << 22u)
-#define XTK_DATEPICKER_AREQUIRED_MASK   (1ull << 23u)
-#define XTK_DATEPICKER_AVALID_MASK      (1ull << 24u)
-#define XTK_DATEPICKER_APERIPHERAL_MASK (1ull << 25u)
-#define XTK_DATEPICKER_ADIALOG_MASK     (1ull << 26u)
-#define XTK_DATEPICKER_APOS_MASK        (1ull << 27u)
-#define XTK_DATEPICKER_ASIZE_MASK       (1ull << 28u)
-#define XTK_DATEPICKER_ALEVEL_MASK      (1ull << 29u)
-#define XTK_DATEPICKER_ACULTURE_MASK    (1ull << 30u)
-#define XTK_DATEPICKER_ALABEL_MASK      (1ull << 31u)
-#define XTK_DATEPICKER_ADESCRIBED_MASK  (1ull << 32u)
-#define XTK_DATEPICKER_AFLOWSTO_MASK    (1ull << 33u)
-#define XTK_DATEPICKER_AFLOWSFROM_MASK  (1ull << 34u)
-#define XTK_DATEPICKER_ACONTROLS_MASK   (1ull << 35u)
-#define XTK_DATEPICKER_LANG_MASK        (1ull << 36u)
-#define XTK_DATEPICKER_ENABLED_MASK     (1ull << 37u)
-#define XTK_DATEPICKER_HEADER_MASK      (1ull << 38u)
-#define XTK_DATEPICKER_DATE_MASK        (1ull << 39u)
-#define XTK_DATEPICKER_MINYEAR_MASK     (1ull << 40u)
-#define XTK_DATEPICKER_MAXYEAR_MASK     (1ull << 41u)
-#define XTK_DATEPICKER_TABSTOP_MASK     (1ull << 42u)
-#define XTK_DATEPICKER_TABINDEX_MASK    (1ull << 43u)
-#define XTK_DATEPICKER_TABNAV_MASK      (1ull << 44u)
+#define XTK_DATEPICKER_W_MASK            (1ull << 0u)
+#define XTK_DATEPICKER_H_MASK            (1ull << 1u)
+#define XTK_DATEPICKER_GROW_MASK         (1ull << 2u)
+#define XTK_DATEPICKER_SELF_MASK         (1ull << 3u)
+#define XTK_DATEPICKER_ML_MASK           (1ull << 4u)
+#define XTK_DATEPICKER_MT_MASK           (1ull << 5u)
+#define XTK_DATEPICKER_MR_MASK           (1ull << 6u)
+#define XTK_DATEPICKER_MB_MASK           (1ull << 7u)
+#define XTK_DATEPICKER_TIP_MASK          (1ull << 8u)
+#define XTK_DATEPICKER_ANAME_MASK        (1ull << 9u)
+#define XTK_DATEPICKER_AID_MASK          (1ull << 10u)
+#define XTK_DATEPICKER_AHELP_MASK        (1ull << 11u)
+#define XTK_DATEPICKER_ADESC_MASK        (1ull << 12u)
+#define XTK_DATEPICKER_ASTATUS_MASK      (1ull << 13u)
+#define XTK_DATEPICKER_AITEM_MASK        (1ull << 14u)
+#define XTK_DATEPICKER_ACTYPE_MASK       (1ull << 15u)
+#define XTK_DATEPICKER_AACCEL_MASK       (1ull << 16u)
+#define XTK_DATEPICKER_AKEY_MASK         (1ull << 17u)
+#define XTK_DATEPICKER_ALANDMARK_MASK    (1ull << 18u)
+#define XTK_DATEPICKER_ALANDNAME_MASK    (1ull << 19u)
+#define XTK_DATEPICKER_ALIVE_MASK        (1ull << 20u)
+#define XTK_DATEPICKER_AHEADING_MASK     (1ull << 21u)
+#define XTK_DATEPICKER_AVIEW_MASK        (1ull << 22u)
+#define XTK_DATEPICKER_AREQUIRED_MASK    (1ull << 23u)
+#define XTK_DATEPICKER_AVALID_MASK       (1ull << 24u)
+#define XTK_DATEPICKER_APERIPHERAL_MASK  (1ull << 25u)
+#define XTK_DATEPICKER_ADIALOG_MASK      (1ull << 26u)
+#define XTK_DATEPICKER_APOS_MASK         (1ull << 27u)
+#define XTK_DATEPICKER_ASIZE_MASK        (1ull << 28u)
+#define XTK_DATEPICKER_ALEVEL_MASK       (1ull << 29u)
+#define XTK_DATEPICKER_ACULTURE_MASK     (1ull << 30u)
+#define XTK_DATEPICKER_ALABEL_MASK       (1ull << 31u)
+#define XTK_DATEPICKER_ADESCRIBED_MASK   (1ull << 32u)
+#define XTK_DATEPICKER_AFLOWSTO_MASK     (1ull << 33u)
+#define XTK_DATEPICKER_AFLOWSFROM_MASK   (1ull << 34u)
+#define XTK_DATEPICKER_ACONTROLS_MASK    (1ull << 35u)
+#define XTK_DATEPICKER_LANG_MASK         (1ull << 36u)
+#define XTK_DATEPICKER_ENABLED_MASK      (1ull << 37u)
+#define XTK_DATEPICKER_HEADER_MASK       (1ull << 38u)
+#define XTK_DATEPICKER_DATE_MASK         (1ull << 39u)
+#define XTK_DATEPICKER_MINYEAR_MASK      (1ull << 40u)
+#define XTK_DATEPICKER_MAXYEAR_MASK      (1ull << 41u)
+#define XTK_DATEPICKER_DAYVISIBLE_MASK   (1ull << 42u)
+#define XTK_DATEPICKER_MONTHVISIBLE_MASK (1ull << 43u)
+#define XTK_DATEPICKER_YEARVISIBLE_MASK  (1ull << 44u)
+#define XTK_DATEPICKER_DAYFORMAT_MASK    (1ull << 45u)
+#define XTK_DATEPICKER_MONTHFORMAT_MASK  (1ull << 46u)
+#define XTK_DATEPICKER_YEARFORMAT_MASK   (1ull << 47u)
+#define XTK_DATEPICKER_CALENDARID_MASK   (1ull << 48u)
+#define XTK_DATEPICKER_TABSTOP_MASK      (1ull << 49u)
+#define XTK_DATEPICKER_TABINDEX_MASK     (1ull << 50u)
+#define XTK_DATEPICKER_TABNAV_MASK       (1ull << 51u)
 
 typedef struct XtkTimePickerProps {
 	uint64_t        set;
@@ -4840,232 +5110,277 @@ typedef struct XtkTimePickerProps {
 #define XTK_TIMEPICKER_TABNAV_MASK      (1ull << 44u)
 
 typedef struct XtkCalendarProps {
-	uint64_t        set;
-	XtkChangeStamp  stamp;
-	float           w;
-	float           h;
-	float           grow;
-	XentFlexAlign   self;
-	float           ml;
-	float           mt;
-	float           mr;
-	float           mb;
-	char const     *tip;
-	uint32_t        tip_len;
-	char const     *aname;
-	uint32_t        aname_len;
-	char const     *aid;
-	uint32_t        aid_len;
-	char const     *ahelp;
-	uint32_t        ahelp_len;
-	char const     *adesc;
-	uint32_t        adesc_len;
-	char const     *astatus;
-	uint32_t        astatus_len;
-	char const     *aitem;
-	uint32_t        aitem_len;
-	char const     *actype;
-	uint32_t        actype_len;
-	char const     *aaccel;
-	uint32_t        aaccel_len;
-	char const     *akey;
-	uint32_t        akey_len;
-	XtkLandmark     alandmark;
-	char const     *alandname;
-	uint32_t        alandname_len;
-	XtkLiveSetting  alive;
-	XtkHeadingLevel aheading;
-	XtkAccessView   aview;
-	bool            arequired;
-	bool            avalid;
-	bool            aperipheral;
-	bool            adialog;
-	int32_t         apos;
-	int32_t         asize;
-	int32_t         alevel;
-	int32_t         aculture;
-	char const     *alabel;
-	uint32_t        alabel_len;
-	char const     *adescribed;
-	uint32_t        adescribed_len;
-	char const     *aflowsto;
-	uint32_t        aflowsto_len;
-	char const     *aflowsfrom;
-	uint32_t        aflowsfrom_len;
-	char const     *acontrols;
-	uint32_t        acontrols_len;
-	char const     *lang;
-	uint32_t        lang_len;
-	bool            enabled;
-	int32_t         date;
-	XtkCalendarMode mode;
-	int32_t         mindate;
-	int32_t         maxdate;
-	int32_t         firstday;
-	bool            tabstop;
-	int32_t         tabindex;
-	XtkTabNav       tabnav;
+	uint64_t               set;
+	XtkChangeStamp         stamp;
+	float                  w;
+	float                  h;
+	float                  grow;
+	XentFlexAlign          self;
+	float                  ml;
+	float                  mt;
+	float                  mr;
+	float                  mb;
+	char const            *tip;
+	uint32_t               tip_len;
+	char const            *aname;
+	uint32_t               aname_len;
+	char const            *aid;
+	uint32_t               aid_len;
+	char const            *ahelp;
+	uint32_t               ahelp_len;
+	char const            *adesc;
+	uint32_t               adesc_len;
+	char const            *astatus;
+	uint32_t               astatus_len;
+	char const            *aitem;
+	uint32_t               aitem_len;
+	char const            *actype;
+	uint32_t               actype_len;
+	char const            *aaccel;
+	uint32_t               aaccel_len;
+	char const            *akey;
+	uint32_t               akey_len;
+	XtkLandmark            alandmark;
+	char const            *alandname;
+	uint32_t               alandname_len;
+	XtkLiveSetting         alive;
+	XtkHeadingLevel        aheading;
+	XtkAccessView          aview;
+	bool                   arequired;
+	bool                   avalid;
+	bool                   aperipheral;
+	bool                   adialog;
+	int32_t                apos;
+	int32_t                asize;
+	int32_t                alevel;
+	int32_t                aculture;
+	char const            *alabel;
+	uint32_t               alabel_len;
+	char const            *adescribed;
+	uint32_t               adescribed_len;
+	char const            *aflowsto;
+	uint32_t               aflowsto_len;
+	char const            *aflowsfrom;
+	uint32_t               aflowsfrom_len;
+	char const            *acontrols;
+	uint32_t               acontrols_len;
+	char const            *lang;
+	uint32_t               lang_len;
+	bool                   enabled;
+	int32_t                date;
+	XtkCalendarMode        mode;
+	XtkCalendarDisplayMode display;
+	int32_t                mindate;
+	int32_t                maxdate;
+	int32_t                firstday;
+	int32_t                weeks;
+	bool                   outofscope;
+	bool                   todayhighlighted;
+	bool                   grouplabel;
+	char const            *dayofweekformat;
+	uint32_t               dayofweekformat_len;
+	bool                   tabstop;
+	int32_t                tabindex;
+	XtkTabNav              tabnav;
 } XtkCalendarProps;
 
-#define XTK_CALENDAR_W_MASK           (1ull << 0u)
-#define XTK_CALENDAR_H_MASK           (1ull << 1u)
-#define XTK_CALENDAR_GROW_MASK        (1ull << 2u)
-#define XTK_CALENDAR_SELF_MASK        (1ull << 3u)
-#define XTK_CALENDAR_ML_MASK          (1ull << 4u)
-#define XTK_CALENDAR_MT_MASK          (1ull << 5u)
-#define XTK_CALENDAR_MR_MASK          (1ull << 6u)
-#define XTK_CALENDAR_MB_MASK          (1ull << 7u)
-#define XTK_CALENDAR_TIP_MASK         (1ull << 8u)
-#define XTK_CALENDAR_ANAME_MASK       (1ull << 9u)
-#define XTK_CALENDAR_AID_MASK         (1ull << 10u)
-#define XTK_CALENDAR_AHELP_MASK       (1ull << 11u)
-#define XTK_CALENDAR_ADESC_MASK       (1ull << 12u)
-#define XTK_CALENDAR_ASTATUS_MASK     (1ull << 13u)
-#define XTK_CALENDAR_AITEM_MASK       (1ull << 14u)
-#define XTK_CALENDAR_ACTYPE_MASK      (1ull << 15u)
-#define XTK_CALENDAR_AACCEL_MASK      (1ull << 16u)
-#define XTK_CALENDAR_AKEY_MASK        (1ull << 17u)
-#define XTK_CALENDAR_ALANDMARK_MASK   (1ull << 18u)
-#define XTK_CALENDAR_ALANDNAME_MASK   (1ull << 19u)
-#define XTK_CALENDAR_ALIVE_MASK       (1ull << 20u)
-#define XTK_CALENDAR_AHEADING_MASK    (1ull << 21u)
-#define XTK_CALENDAR_AVIEW_MASK       (1ull << 22u)
-#define XTK_CALENDAR_AREQUIRED_MASK   (1ull << 23u)
-#define XTK_CALENDAR_AVALID_MASK      (1ull << 24u)
-#define XTK_CALENDAR_APERIPHERAL_MASK (1ull << 25u)
-#define XTK_CALENDAR_ADIALOG_MASK     (1ull << 26u)
-#define XTK_CALENDAR_APOS_MASK        (1ull << 27u)
-#define XTK_CALENDAR_ASIZE_MASK       (1ull << 28u)
-#define XTK_CALENDAR_ALEVEL_MASK      (1ull << 29u)
-#define XTK_CALENDAR_ACULTURE_MASK    (1ull << 30u)
-#define XTK_CALENDAR_ALABEL_MASK      (1ull << 31u)
-#define XTK_CALENDAR_ADESCRIBED_MASK  (1ull << 32u)
-#define XTK_CALENDAR_AFLOWSTO_MASK    (1ull << 33u)
-#define XTK_CALENDAR_AFLOWSFROM_MASK  (1ull << 34u)
-#define XTK_CALENDAR_ACONTROLS_MASK   (1ull << 35u)
-#define XTK_CALENDAR_LANG_MASK        (1ull << 36u)
-#define XTK_CALENDAR_ENABLED_MASK     (1ull << 37u)
-#define XTK_CALENDAR_DATE_MASK        (1ull << 38u)
-#define XTK_CALENDAR_MODE_MASK        (1ull << 39u)
-#define XTK_CALENDAR_MINDATE_MASK     (1ull << 40u)
-#define XTK_CALENDAR_MAXDATE_MASK     (1ull << 41u)
-#define XTK_CALENDAR_FIRSTDAY_MASK    (1ull << 42u)
-#define XTK_CALENDAR_TABSTOP_MASK     (1ull << 43u)
-#define XTK_CALENDAR_TABINDEX_MASK    (1ull << 44u)
-#define XTK_CALENDAR_TABNAV_MASK      (1ull << 45u)
+#define XTK_CALENDAR_W_MASK                (1ull << 0u)
+#define XTK_CALENDAR_H_MASK                (1ull << 1u)
+#define XTK_CALENDAR_GROW_MASK             (1ull << 2u)
+#define XTK_CALENDAR_SELF_MASK             (1ull << 3u)
+#define XTK_CALENDAR_ML_MASK               (1ull << 4u)
+#define XTK_CALENDAR_MT_MASK               (1ull << 5u)
+#define XTK_CALENDAR_MR_MASK               (1ull << 6u)
+#define XTK_CALENDAR_MB_MASK               (1ull << 7u)
+#define XTK_CALENDAR_TIP_MASK              (1ull << 8u)
+#define XTK_CALENDAR_ANAME_MASK            (1ull << 9u)
+#define XTK_CALENDAR_AID_MASK              (1ull << 10u)
+#define XTK_CALENDAR_AHELP_MASK            (1ull << 11u)
+#define XTK_CALENDAR_ADESC_MASK            (1ull << 12u)
+#define XTK_CALENDAR_ASTATUS_MASK          (1ull << 13u)
+#define XTK_CALENDAR_AITEM_MASK            (1ull << 14u)
+#define XTK_CALENDAR_ACTYPE_MASK           (1ull << 15u)
+#define XTK_CALENDAR_AACCEL_MASK           (1ull << 16u)
+#define XTK_CALENDAR_AKEY_MASK             (1ull << 17u)
+#define XTK_CALENDAR_ALANDMARK_MASK        (1ull << 18u)
+#define XTK_CALENDAR_ALANDNAME_MASK        (1ull << 19u)
+#define XTK_CALENDAR_ALIVE_MASK            (1ull << 20u)
+#define XTK_CALENDAR_AHEADING_MASK         (1ull << 21u)
+#define XTK_CALENDAR_AVIEW_MASK            (1ull << 22u)
+#define XTK_CALENDAR_AREQUIRED_MASK        (1ull << 23u)
+#define XTK_CALENDAR_AVALID_MASK           (1ull << 24u)
+#define XTK_CALENDAR_APERIPHERAL_MASK      (1ull << 25u)
+#define XTK_CALENDAR_ADIALOG_MASK          (1ull << 26u)
+#define XTK_CALENDAR_APOS_MASK             (1ull << 27u)
+#define XTK_CALENDAR_ASIZE_MASK            (1ull << 28u)
+#define XTK_CALENDAR_ALEVEL_MASK           (1ull << 29u)
+#define XTK_CALENDAR_ACULTURE_MASK         (1ull << 30u)
+#define XTK_CALENDAR_ALABEL_MASK           (1ull << 31u)
+#define XTK_CALENDAR_ADESCRIBED_MASK       (1ull << 32u)
+#define XTK_CALENDAR_AFLOWSTO_MASK         (1ull << 33u)
+#define XTK_CALENDAR_AFLOWSFROM_MASK       (1ull << 34u)
+#define XTK_CALENDAR_ACONTROLS_MASK        (1ull << 35u)
+#define XTK_CALENDAR_LANG_MASK             (1ull << 36u)
+#define XTK_CALENDAR_ENABLED_MASK          (1ull << 37u)
+#define XTK_CALENDAR_DATE_MASK             (1ull << 38u)
+#define XTK_CALENDAR_MODE_MASK             (1ull << 39u)
+#define XTK_CALENDAR_DISPLAY_MASK          (1ull << 40u)
+#define XTK_CALENDAR_MINDATE_MASK          (1ull << 41u)
+#define XTK_CALENDAR_MAXDATE_MASK          (1ull << 42u)
+#define XTK_CALENDAR_FIRSTDAY_MASK         (1ull << 43u)
+#define XTK_CALENDAR_WEEKS_MASK            (1ull << 44u)
+#define XTK_CALENDAR_OUTOFSCOPE_MASK       (1ull << 45u)
+#define XTK_CALENDAR_TODAYHIGHLIGHTED_MASK (1ull << 46u)
+#define XTK_CALENDAR_GROUPLABEL_MASK       (1ull << 47u)
+#define XTK_CALENDAR_DAYOFWEEKFORMAT_MASK  (1ull << 48u)
+#define XTK_CALENDAR_TABSTOP_MASK          (1ull << 49u)
+#define XTK_CALENDAR_TABINDEX_MASK         (1ull << 50u)
+#define XTK_CALENDAR_TABNAV_MASK           (1ull << 51u)
 
 typedef struct XtkColorPickerProps {
-	uint64_t        set;
-	XtkChangeStamp  stamp;
-	float           w;
-	float           h;
-	float           grow;
-	XentFlexAlign   self;
-	float           ml;
-	float           mt;
-	float           mr;
-	float           mb;
-	char const     *tip;
-	uint32_t        tip_len;
-	char const     *aname;
-	uint32_t        aname_len;
-	char const     *aid;
-	uint32_t        aid_len;
-	char const     *ahelp;
-	uint32_t        ahelp_len;
-	char const     *adesc;
-	uint32_t        adesc_len;
-	char const     *astatus;
-	uint32_t        astatus_len;
-	char const     *aitem;
-	uint32_t        aitem_len;
-	char const     *actype;
-	uint32_t        actype_len;
-	char const     *aaccel;
-	uint32_t        aaccel_len;
-	char const     *akey;
-	uint32_t        akey_len;
-	XtkLandmark     alandmark;
-	char const     *alandname;
-	uint32_t        alandname_len;
-	XtkLiveSetting  alive;
-	XtkHeadingLevel aheading;
-	XtkAccessView   aview;
-	bool            arequired;
-	bool            avalid;
-	bool            aperipheral;
-	bool            adialog;
-	int32_t         apos;
-	int32_t         asize;
-	int32_t         alevel;
-	int32_t         aculture;
-	char const     *alabel;
-	uint32_t        alabel_len;
-	char const     *adescribed;
-	uint32_t        adescribed_len;
-	char const     *aflowsto;
-	uint32_t        aflowsto_len;
-	char const     *aflowsfrom;
-	uint32_t        aflowsfrom_len;
-	char const     *acontrols;
-	uint32_t        acontrols_len;
-	char const     *lang;
-	uint32_t        lang_len;
-	bool            enabled;
-	XtkColor        color;
-	bool            alpha;
-	bool            morebutton;
-	XtkSpectrum     spectrum;
-	bool            tabstop;
-	int32_t         tabindex;
-	XtkTabNav       tabnav;
+	uint64_t         set;
+	XtkChangeStamp   stamp;
+	float            w;
+	float            h;
+	float            grow;
+	XentFlexAlign    self;
+	float            ml;
+	float            mt;
+	float            mr;
+	float            mb;
+	char const      *tip;
+	uint32_t         tip_len;
+	char const      *aname;
+	uint32_t         aname_len;
+	char const      *aid;
+	uint32_t         aid_len;
+	char const      *ahelp;
+	uint32_t         ahelp_len;
+	char const      *adesc;
+	uint32_t         adesc_len;
+	char const      *astatus;
+	uint32_t         astatus_len;
+	char const      *aitem;
+	uint32_t         aitem_len;
+	char const      *actype;
+	uint32_t         actype_len;
+	char const      *aaccel;
+	uint32_t         aaccel_len;
+	char const      *akey;
+	uint32_t         akey_len;
+	XtkLandmark      alandmark;
+	char const      *alandname;
+	uint32_t         alandname_len;
+	XtkLiveSetting   alive;
+	XtkHeadingLevel  aheading;
+	XtkAccessView    aview;
+	bool             arequired;
+	bool             avalid;
+	bool             aperipheral;
+	bool             adialog;
+	int32_t          apos;
+	int32_t          asize;
+	int32_t          alevel;
+	int32_t          aculture;
+	char const      *alabel;
+	uint32_t         alabel_len;
+	char const      *adescribed;
+	uint32_t         adescribed_len;
+	char const      *aflowsto;
+	uint32_t         aflowsto_len;
+	char const      *aflowsfrom;
+	uint32_t         aflowsfrom_len;
+	char const      *acontrols;
+	uint32_t         acontrols_len;
+	char const      *lang;
+	uint32_t         lang_len;
+	bool             enabled;
+	XtkColor         color;
+	XtkColor         prevcolor;
+	bool             hasprevcolor;
+	bool             alpha;
+	bool             morebutton;
+	bool             spectrumvis;
+	bool             previewvis;
+	bool             slidervis;
+	bool             alphaslidervis;
+	bool             channelinputvis;
+	bool             alphainputvis;
+	bool             hexinputvis;
+	XtkSpectrum      spectrum;
+	XtkSpectrumShape spectrumshape;
+	int32_t          minhue;
+	int32_t          maxhue;
+	int32_t          minsat;
+	int32_t          maxsat;
+	int32_t          minval;
+	int32_t          maxval;
+	bool             tabstop;
+	int32_t          tabindex;
+	XtkTabNav        tabnav;
 } XtkColorPickerProps;
 
-#define XTK_COLORPICKER_W_MASK           (1ull << 0u)
-#define XTK_COLORPICKER_H_MASK           (1ull << 1u)
-#define XTK_COLORPICKER_GROW_MASK        (1ull << 2u)
-#define XTK_COLORPICKER_SELF_MASK        (1ull << 3u)
-#define XTK_COLORPICKER_ML_MASK          (1ull << 4u)
-#define XTK_COLORPICKER_MT_MASK          (1ull << 5u)
-#define XTK_COLORPICKER_MR_MASK          (1ull << 6u)
-#define XTK_COLORPICKER_MB_MASK          (1ull << 7u)
-#define XTK_COLORPICKER_TIP_MASK         (1ull << 8u)
-#define XTK_COLORPICKER_ANAME_MASK       (1ull << 9u)
-#define XTK_COLORPICKER_AID_MASK         (1ull << 10u)
-#define XTK_COLORPICKER_AHELP_MASK       (1ull << 11u)
-#define XTK_COLORPICKER_ADESC_MASK       (1ull << 12u)
-#define XTK_COLORPICKER_ASTATUS_MASK     (1ull << 13u)
-#define XTK_COLORPICKER_AITEM_MASK       (1ull << 14u)
-#define XTK_COLORPICKER_ACTYPE_MASK      (1ull << 15u)
-#define XTK_COLORPICKER_AACCEL_MASK      (1ull << 16u)
-#define XTK_COLORPICKER_AKEY_MASK        (1ull << 17u)
-#define XTK_COLORPICKER_ALANDMARK_MASK   (1ull << 18u)
-#define XTK_COLORPICKER_ALANDNAME_MASK   (1ull << 19u)
-#define XTK_COLORPICKER_ALIVE_MASK       (1ull << 20u)
-#define XTK_COLORPICKER_AHEADING_MASK    (1ull << 21u)
-#define XTK_COLORPICKER_AVIEW_MASK       (1ull << 22u)
-#define XTK_COLORPICKER_AREQUIRED_MASK   (1ull << 23u)
-#define XTK_COLORPICKER_AVALID_MASK      (1ull << 24u)
-#define XTK_COLORPICKER_APERIPHERAL_MASK (1ull << 25u)
-#define XTK_COLORPICKER_ADIALOG_MASK     (1ull << 26u)
-#define XTK_COLORPICKER_APOS_MASK        (1ull << 27u)
-#define XTK_COLORPICKER_ASIZE_MASK       (1ull << 28u)
-#define XTK_COLORPICKER_ALEVEL_MASK      (1ull << 29u)
-#define XTK_COLORPICKER_ACULTURE_MASK    (1ull << 30u)
-#define XTK_COLORPICKER_ALABEL_MASK      (1ull << 31u)
-#define XTK_COLORPICKER_ADESCRIBED_MASK  (1ull << 32u)
-#define XTK_COLORPICKER_AFLOWSTO_MASK    (1ull << 33u)
-#define XTK_COLORPICKER_AFLOWSFROM_MASK  (1ull << 34u)
-#define XTK_COLORPICKER_ACONTROLS_MASK   (1ull << 35u)
-#define XTK_COLORPICKER_LANG_MASK        (1ull << 36u)
-#define XTK_COLORPICKER_ENABLED_MASK     (1ull << 37u)
-#define XTK_COLORPICKER_COLOR_MASK       (1ull << 38u)
-#define XTK_COLORPICKER_ALPHA_MASK       (1ull << 39u)
-#define XTK_COLORPICKER_MOREBUTTON_MASK  (1ull << 40u)
-#define XTK_COLORPICKER_SPECTRUM_MASK    (1ull << 41u)
-#define XTK_COLORPICKER_TABSTOP_MASK     (1ull << 42u)
-#define XTK_COLORPICKER_TABINDEX_MASK    (1ull << 43u)
-#define XTK_COLORPICKER_TABNAV_MASK      (1ull << 44u)
+#define XTK_COLORPICKER_W_MASK               (1ull << 0u)
+#define XTK_COLORPICKER_H_MASK               (1ull << 1u)
+#define XTK_COLORPICKER_GROW_MASK            (1ull << 2u)
+#define XTK_COLORPICKER_SELF_MASK            (1ull << 3u)
+#define XTK_COLORPICKER_ML_MASK              (1ull << 4u)
+#define XTK_COLORPICKER_MT_MASK              (1ull << 5u)
+#define XTK_COLORPICKER_MR_MASK              (1ull << 6u)
+#define XTK_COLORPICKER_MB_MASK              (1ull << 7u)
+#define XTK_COLORPICKER_TIP_MASK             (1ull << 8u)
+#define XTK_COLORPICKER_ANAME_MASK           (1ull << 9u)
+#define XTK_COLORPICKER_AID_MASK             (1ull << 10u)
+#define XTK_COLORPICKER_AHELP_MASK           (1ull << 11u)
+#define XTK_COLORPICKER_ADESC_MASK           (1ull << 12u)
+#define XTK_COLORPICKER_ASTATUS_MASK         (1ull << 13u)
+#define XTK_COLORPICKER_AITEM_MASK           (1ull << 14u)
+#define XTK_COLORPICKER_ACTYPE_MASK          (1ull << 15u)
+#define XTK_COLORPICKER_AACCEL_MASK          (1ull << 16u)
+#define XTK_COLORPICKER_AKEY_MASK            (1ull << 17u)
+#define XTK_COLORPICKER_ALANDMARK_MASK       (1ull << 18u)
+#define XTK_COLORPICKER_ALANDNAME_MASK       (1ull << 19u)
+#define XTK_COLORPICKER_ALIVE_MASK           (1ull << 20u)
+#define XTK_COLORPICKER_AHEADING_MASK        (1ull << 21u)
+#define XTK_COLORPICKER_AVIEW_MASK           (1ull << 22u)
+#define XTK_COLORPICKER_AREQUIRED_MASK       (1ull << 23u)
+#define XTK_COLORPICKER_AVALID_MASK          (1ull << 24u)
+#define XTK_COLORPICKER_APERIPHERAL_MASK     (1ull << 25u)
+#define XTK_COLORPICKER_ADIALOG_MASK         (1ull << 26u)
+#define XTK_COLORPICKER_APOS_MASK            (1ull << 27u)
+#define XTK_COLORPICKER_ASIZE_MASK           (1ull << 28u)
+#define XTK_COLORPICKER_ALEVEL_MASK          (1ull << 29u)
+#define XTK_COLORPICKER_ACULTURE_MASK        (1ull << 30u)
+#define XTK_COLORPICKER_ALABEL_MASK          (1ull << 31u)
+#define XTK_COLORPICKER_ADESCRIBED_MASK      (1ull << 32u)
+#define XTK_COLORPICKER_AFLOWSTO_MASK        (1ull << 33u)
+#define XTK_COLORPICKER_AFLOWSFROM_MASK      (1ull << 34u)
+#define XTK_COLORPICKER_ACONTROLS_MASK       (1ull << 35u)
+#define XTK_COLORPICKER_LANG_MASK            (1ull << 36u)
+#define XTK_COLORPICKER_ENABLED_MASK         (1ull << 37u)
+#define XTK_COLORPICKER_COLOR_MASK           (1ull << 38u)
+#define XTK_COLORPICKER_PREVCOLOR_MASK       (1ull << 39u)
+#define XTK_COLORPICKER_HASPREVCOLOR_MASK    (1ull << 40u)
+#define XTK_COLORPICKER_ALPHA_MASK           (1ull << 41u)
+#define XTK_COLORPICKER_MOREBUTTON_MASK      (1ull << 42u)
+#define XTK_COLORPICKER_SPECTRUMVIS_MASK     (1ull << 43u)
+#define XTK_COLORPICKER_PREVIEWVIS_MASK      (1ull << 44u)
+#define XTK_COLORPICKER_SLIDERVIS_MASK       (1ull << 45u)
+#define XTK_COLORPICKER_ALPHASLIDERVIS_MASK  (1ull << 46u)
+#define XTK_COLORPICKER_CHANNELINPUTVIS_MASK (1ull << 47u)
+#define XTK_COLORPICKER_ALPHAINPUTVIS_MASK   (1ull << 48u)
+#define XTK_COLORPICKER_HEXINPUTVIS_MASK     (1ull << 49u)
+#define XTK_COLORPICKER_SPECTRUM_MASK        (1ull << 50u)
+#define XTK_COLORPICKER_SPECTRUMSHAPE_MASK   (1ull << 51u)
+#define XTK_COLORPICKER_MINHUE_MASK          (1ull << 52u)
+#define XTK_COLORPICKER_MAXHUE_MASK          (1ull << 53u)
+#define XTK_COLORPICKER_MINSAT_MASK          (1ull << 54u)
+#define XTK_COLORPICKER_MAXSAT_MASK          (1ull << 55u)
+#define XTK_COLORPICKER_MINVAL_MASK          (1ull << 56u)
+#define XTK_COLORPICKER_MAXVAL_MASK          (1ull << 57u)
+#define XTK_COLORPICKER_TABSTOP_MASK         (1ull << 58u)
+#define XTK_COLORPICKER_TABINDEX_MASK        (1ull << 59u)
+#define XTK_COLORPICKER_TABNAV_MASK          (1ull << 60u)
 
 typedef struct XtkColumnProps {
 	uint64_t         set;
@@ -5122,6 +5437,10 @@ typedef struct XtkColumnProps {
 	char const      *lang;
 	uint32_t         lang_len;
 	XtkTextAlign     align;
+	float            pl;
+	float            pt;
+	float            pr;
+	float            pb;
 	bool             enabled;
 	bool             resizable;
 	XtkSortDirection sort;
@@ -5164,12 +5483,16 @@ typedef struct XtkColumnProps {
 #define XTK_COLUMN_ACONTROLS_MASK   (1ull << 31u)
 #define XTK_COLUMN_LANG_MASK        (1ull << 32u)
 #define XTK_COLUMN_ALIGN_MASK       (1ull << 33u)
-#define XTK_COLUMN_ENABLED_MASK     (1ull << 34u)
-#define XTK_COLUMN_RESIZABLE_MASK   (1ull << 35u)
-#define XTK_COLUMN_SORT_MASK        (1ull << 36u)
-#define XTK_COLUMN_TABSTOP_MASK     (1ull << 37u)
-#define XTK_COLUMN_TABINDEX_MASK    (1ull << 38u)
-#define XTK_COLUMN_TABNAV_MASK      (1ull << 39u)
+#define XTK_COLUMN_PL_MASK          (1ull << 34u)
+#define XTK_COLUMN_PT_MASK          (1ull << 35u)
+#define XTK_COLUMN_PR_MASK          (1ull << 36u)
+#define XTK_COLUMN_PB_MASK          (1ull << 37u)
+#define XTK_COLUMN_ENABLED_MASK     (1ull << 38u)
+#define XTK_COLUMN_RESIZABLE_MASK   (1ull << 39u)
+#define XTK_COLUMN_SORT_MASK        (1ull << 40u)
+#define XTK_COLUMN_TABSTOP_MASK     (1ull << 41u)
+#define XTK_COLUMN_TABINDEX_MASK    (1ull << 42u)
+#define XTK_COLUMN_TABNAV_MASK      (1ull << 43u)
 
 typedef struct XtkColHeaderProps {
 	uint64_t        set;
@@ -5342,6 +5665,7 @@ typedef struct XtkCommandBarProps {
 	XtkLabelPosition  labels;
 	XtkOverflowButton more;
 	bool              dynamic;
+	bool              flat;
 	bool              tabstop;
 	int32_t           tabindex;
 	XtkTabNav         tabnav;
@@ -5391,9 +5715,10 @@ typedef struct XtkCommandBarProps {
 #define XTK_COMMANDBAR_LABELS_MASK      (1ull << 41u)
 #define XTK_COMMANDBAR_MORE_MASK        (1ull << 42u)
 #define XTK_COMMANDBAR_DYNAMIC_MASK     (1ull << 43u)
-#define XTK_COMMANDBAR_TABSTOP_MASK     (1ull << 44u)
-#define XTK_COMMANDBAR_TABINDEX_MASK    (1ull << 45u)
-#define XTK_COMMANDBAR_TABNAV_MASK      (1ull << 46u)
+#define XTK_COMMANDBAR_FLAT_MASK        (1ull << 44u)
+#define XTK_COMMANDBAR_TABSTOP_MASK     (1ull << 45u)
+#define XTK_COMMANDBAR_TABINDEX_MASK    (1ull << 46u)
+#define XTK_COMMANDBAR_TABNAV_MASK      (1ull << 47u)
 
 typedef struct XtkAppBarButtonProps {
 	uint64_t        set;
@@ -5462,6 +5787,7 @@ typedef struct XtkAppBarButtonProps {
 	uint32_t        accel_len;
 	bool            secondary;
 	int32_t         order;
+	XtkClickMode    clickmode;
 	bool            tabstop;
 	int32_t         tabindex;
 	XtkTabNav       tabnav;
@@ -5511,9 +5837,10 @@ typedef struct XtkAppBarButtonProps {
 #define XTK_APPBARBUTTON_ACCEL_MASK       (1ull << 41u)
 #define XTK_APPBARBUTTON_SECONDARY_MASK   (1ull << 42u)
 #define XTK_APPBARBUTTON_ORDER_MASK       (1ull << 43u)
-#define XTK_APPBARBUTTON_TABSTOP_MASK     (1ull << 44u)
-#define XTK_APPBARBUTTON_TABINDEX_MASK    (1ull << 45u)
-#define XTK_APPBARBUTTON_TABNAV_MASK      (1ull << 46u)
+#define XTK_APPBARBUTTON_CLICKMODE_MASK   (1ull << 44u)
+#define XTK_APPBARBUTTON_TABSTOP_MASK     (1ull << 45u)
+#define XTK_APPBARBUTTON_TABINDEX_MASK    (1ull << 46u)
+#define XTK_APPBARBUTTON_TABNAV_MASK      (1ull << 47u)
 
 typedef struct XtkAppBarToggleProps {
 	uint64_t        set;
@@ -5583,6 +5910,7 @@ typedef struct XtkAppBarToggleProps {
 	bool            checked;
 	bool            secondary;
 	int32_t         order;
+	XtkClickMode    clickmode;
 	bool            tabstop;
 	int32_t         tabindex;
 	XtkTabNav       tabnav;
@@ -5633,9 +5961,10 @@ typedef struct XtkAppBarToggleProps {
 #define XTK_APPBARTOGGLE_CHECKED_MASK     (1ull << 42u)
 #define XTK_APPBARTOGGLE_SECONDARY_MASK   (1ull << 43u)
 #define XTK_APPBARTOGGLE_ORDER_MASK       (1ull << 44u)
-#define XTK_APPBARTOGGLE_TABSTOP_MASK     (1ull << 45u)
-#define XTK_APPBARTOGGLE_TABINDEX_MASK    (1ull << 46u)
-#define XTK_APPBARTOGGLE_TABNAV_MASK      (1ull << 47u)
+#define XTK_APPBARTOGGLE_CLICKMODE_MASK   (1ull << 45u)
+#define XTK_APPBARTOGGLE_TABSTOP_MASK     (1ull << 46u)
+#define XTK_APPBARTOGGLE_TABINDEX_MASK    (1ull << 47u)
+#define XTK_APPBARTOGGLE_TABNAV_MASK      (1ull << 48u)
 
 typedef struct XtkAppBarSeparatorProps {
 	uint64_t        set;
@@ -5743,6 +6072,123 @@ typedef struct XtkAppBarSeparatorProps {
 #define XTK_APPBARSEP_TABSTOP_MASK     (1ull << 39u)
 #define XTK_APPBARSEP_TABINDEX_MASK    (1ull << 40u)
 #define XTK_APPBARSEP_TABNAV_MASK      (1ull << 41u)
+
+typedef struct XtkAppBarElementProps {
+	uint64_t        set;
+	XtkChangeStamp  stamp;
+	float           w;
+	float           h;
+	float           grow;
+	XentFlexAlign   self;
+	float           ml;
+	float           mt;
+	float           mr;
+	float           mb;
+	float           pl;
+	float           pt;
+	float           pr;
+	float           pb;
+	char const     *tip;
+	uint32_t        tip_len;
+	char const     *aname;
+	uint32_t        aname_len;
+	char const     *aid;
+	uint32_t        aid_len;
+	char const     *ahelp;
+	uint32_t        ahelp_len;
+	char const     *adesc;
+	uint32_t        adesc_len;
+	char const     *astatus;
+	uint32_t        astatus_len;
+	char const     *aitem;
+	uint32_t        aitem_len;
+	char const     *actype;
+	uint32_t        actype_len;
+	char const     *aaccel;
+	uint32_t        aaccel_len;
+	char const     *akey;
+	uint32_t        akey_len;
+	XtkLandmark     alandmark;
+	char const     *alandname;
+	uint32_t        alandname_len;
+	XtkLiveSetting  alive;
+	XtkHeadingLevel aheading;
+	XtkAccessView   aview;
+	bool            arequired;
+	bool            avalid;
+	bool            aperipheral;
+	bool            adialog;
+	int32_t         apos;
+	int32_t         asize;
+	int32_t         alevel;
+	int32_t         aculture;
+	char const     *alabel;
+	uint32_t        alabel_len;
+	char const     *adescribed;
+	uint32_t        adescribed_len;
+	char const     *aflowsto;
+	uint32_t        aflowsto_len;
+	char const     *aflowsfrom;
+	uint32_t        aflowsfrom_len;
+	char const     *acontrols;
+	uint32_t        acontrols_len;
+	char const     *lang;
+	uint32_t        lang_len;
+	bool            enabled;
+	bool            secondary;
+	int32_t         order;
+	bool            tabstop;
+	int32_t         tabindex;
+	XtkTabNav       tabnav;
+} XtkAppBarElementProps;
+
+#define XTK_APPBARELEMENT_W_MASK           (1ull << 0u)
+#define XTK_APPBARELEMENT_H_MASK           (1ull << 1u)
+#define XTK_APPBARELEMENT_GROW_MASK        (1ull << 2u)
+#define XTK_APPBARELEMENT_SELF_MASK        (1ull << 3u)
+#define XTK_APPBARELEMENT_ML_MASK          (1ull << 4u)
+#define XTK_APPBARELEMENT_MT_MASK          (1ull << 5u)
+#define XTK_APPBARELEMENT_MR_MASK          (1ull << 6u)
+#define XTK_APPBARELEMENT_MB_MASK          (1ull << 7u)
+#define XTK_APPBARELEMENT_PL_MASK          (1ull << 8u)
+#define XTK_APPBARELEMENT_PT_MASK          (1ull << 9u)
+#define XTK_APPBARELEMENT_PR_MASK          (1ull << 10u)
+#define XTK_APPBARELEMENT_PB_MASK          (1ull << 11u)
+#define XTK_APPBARELEMENT_TIP_MASK         (1ull << 12u)
+#define XTK_APPBARELEMENT_ANAME_MASK       (1ull << 13u)
+#define XTK_APPBARELEMENT_AID_MASK         (1ull << 14u)
+#define XTK_APPBARELEMENT_AHELP_MASK       (1ull << 15u)
+#define XTK_APPBARELEMENT_ADESC_MASK       (1ull << 16u)
+#define XTK_APPBARELEMENT_ASTATUS_MASK     (1ull << 17u)
+#define XTK_APPBARELEMENT_AITEM_MASK       (1ull << 18u)
+#define XTK_APPBARELEMENT_ACTYPE_MASK      (1ull << 19u)
+#define XTK_APPBARELEMENT_AACCEL_MASK      (1ull << 20u)
+#define XTK_APPBARELEMENT_AKEY_MASK        (1ull << 21u)
+#define XTK_APPBARELEMENT_ALANDMARK_MASK   (1ull << 22u)
+#define XTK_APPBARELEMENT_ALANDNAME_MASK   (1ull << 23u)
+#define XTK_APPBARELEMENT_ALIVE_MASK       (1ull << 24u)
+#define XTK_APPBARELEMENT_AHEADING_MASK    (1ull << 25u)
+#define XTK_APPBARELEMENT_AVIEW_MASK       (1ull << 26u)
+#define XTK_APPBARELEMENT_AREQUIRED_MASK   (1ull << 27u)
+#define XTK_APPBARELEMENT_AVALID_MASK      (1ull << 28u)
+#define XTK_APPBARELEMENT_APERIPHERAL_MASK (1ull << 29u)
+#define XTK_APPBARELEMENT_ADIALOG_MASK     (1ull << 30u)
+#define XTK_APPBARELEMENT_APOS_MASK        (1ull << 31u)
+#define XTK_APPBARELEMENT_ASIZE_MASK       (1ull << 32u)
+#define XTK_APPBARELEMENT_ALEVEL_MASK      (1ull << 33u)
+#define XTK_APPBARELEMENT_ACULTURE_MASK    (1ull << 34u)
+#define XTK_APPBARELEMENT_ALABEL_MASK      (1ull << 35u)
+#define XTK_APPBARELEMENT_ADESCRIBED_MASK  (1ull << 36u)
+#define XTK_APPBARELEMENT_AFLOWSTO_MASK    (1ull << 37u)
+#define XTK_APPBARELEMENT_AFLOWSFROM_MASK  (1ull << 38u)
+#define XTK_APPBARELEMENT_ACONTROLS_MASK   (1ull << 39u)
+#define XTK_APPBARELEMENT_LANG_MASK        (1ull << 40u)
+#define XTK_APPBARELEMENT_ENABLED_MASK     (1ull << 41u)
+#define XTK_APPBARELEMENT_SECONDARY_MASK   (1ull << 42u)
+#define XTK_APPBARELEMENT_ORDER_MASK       (1ull << 43u)
+#define XTK_APPBARELEMENT_TABSTOP_MASK     (1ull << 44u)
+#define XTK_APPBARELEMENT_TABINDEX_MASK    (1ull << 45u)
+#define XTK_APPBARELEMENT_TABNAV_MASK      (1ull << 46u)
 
 typedef struct XtkNavSlotProps {
 	uint64_t       set;
@@ -6623,6 +7069,7 @@ XtkLocalId xtk_commandbar_create(XtkTxn *txn, XtkNodeRef parent, XtkCommandBarPr
 XtkLocalId xtk_appbarbutton_create(XtkTxn *txn, XtkNodeRef parent, XtkAppBarButtonProps const *props);
 XtkLocalId xtk_appbartoggle_create(XtkTxn *txn, XtkNodeRef parent, XtkAppBarToggleProps const *props);
 XtkLocalId xtk_appbarsep_create(XtkTxn *txn, XtkNodeRef parent, XtkAppBarSeparatorProps const *props);
+XtkLocalId xtk_appbarelement_create(XtkTxn *txn, XtkNodeRef parent, XtkAppBarElementProps const *props);
 XtkLocalId xtk_groupheader_create(XtkTxn *txn, XtkNodeRef parent, XtkLayoutProps const *props);
 XtkLocalId xtk_navslot_create(XtkTxn *txn, XtkNodeRef parent, XtkNavSlotProps const *props);
 XtkLocalId xtk_frame_create(XtkTxn *txn, XtkNodeRef parent, XtkFrameProps const *props);
@@ -6746,6 +7193,8 @@ bool xtk_text_setacontrols(XtkScene *scene, XtkCtrl control, char const *data, u
 bool xtk_text_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_text_setfontsize(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_text_setfontweight(XtkScene *scene, XtkCtrl control, XtkFontWeight value, XtkChangeStamp change);
+bool xtk_text_setfontstyle(XtkScene *scene, XtkCtrl control, XtkFontStyle value, XtkChangeStamp change);
+bool xtk_text_setdecorations(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_text_settextalign(XtkScene *scene, XtkCtrl control, XtkTextAlign value, XtkChangeStamp change);
 bool xtk_text_setfg(XtkScene *scene, XtkCtrl control, XtkColor value, XtkChangeStamp change);
 bool xtk_text_setmaxlines(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
@@ -6799,6 +7248,7 @@ bool xtk_button_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint
 bool xtk_button_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_button_seticon(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_button_setstyle(XtkScene *scene, XtkCtrl control, XtkButtonStyle value, XtkChangeStamp change);
+bool xtk_button_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change);
 bool xtk_button_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_button_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_button_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -6845,6 +7295,7 @@ bool xtk_toggle_setacontrols(XtkScene *scene, XtkCtrl control, char const *data,
 bool xtk_toggle_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_toggle_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_toggle_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_toggle_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change);
 bool xtk_toggle_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_toggle_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_toggle_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -6897,6 +7348,7 @@ bool xtk_checkbox_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkCh
 bool xtk_checkbox_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_checkbox_setindeterminate(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_checkbox_setthreestate(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_checkbox_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change);
 bool xtk_checkbox_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_checkbox_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_checkbox_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -6944,6 +7396,8 @@ bool xtk_radio_setacontrols(XtkScene *scene, XtkCtrl control, char const *data, 
 bool xtk_radio_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_radio_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_radio_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_radio_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change);
+bool xtk_radio_setgroupname(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_radio_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_radio_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_radio_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -6990,6 +7444,10 @@ bool xtk_switch_setacontrols(XtkScene *scene, XtkCtrl control, char const *data,
 bool xtk_switch_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_switch_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_switch_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_switch_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change);
+bool xtk_switch_setheader(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_switch_setoncontent(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_switch_setoffcontent(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_switch_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_switch_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_switch_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -7047,11 +7505,17 @@ bool xtk_slider_setdir(XtkScene *scene, XtkCtrl control, XtkStackDirection value
 bool xtk_slider_setrange(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_slider_setrangestart(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_slider_setrangeend(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_slider_setreversed(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_slider_setthumbtip(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_slider_setvtip(XtkScene *scene, XtkCtrl control, XtkVerticalTipPlacement value, XtkChangeStamp change);
+bool xtk_slider_setheader(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_slider_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_slider_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_slider_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
 XtkSubRef xtk_slider_onchange(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_slider_onrange(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_slider_onthumbstart(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_slider_onthumbend(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_slider_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_slider_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 bool      xtk_textbox_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -7096,12 +7560,24 @@ bool xtk_textbox_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkCha
 bool xtk_textbox_setplaceholder(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 );
-bool      xtk_textbox_setmultiline(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
-bool      xtk_textbox_setreadonly(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_textbox_setmultiline(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_textbox_setreadonly(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_textbox_setheader(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_textbox_setdescription(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool      xtk_textbox_setmaxlength(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool      xtk_textbox_settextalign(XtkScene *scene, XtkCtrl control, XtkTextAlign value, XtkChangeStamp change);
+bool      xtk_textbox_settextwrap(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool      xtk_textbox_setcasing(XtkScene *scene, XtkCtrl control, XtkCasing value, XtkChangeStamp change);
+bool      xtk_textbox_setselstart(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool      xtk_textbox_setsellength(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool      xtk_textbox_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool      xtk_textbox_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool      xtk_textbox_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
 XtkSubRef xtk_textbox_onchange(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_textbox_onselection(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_textbox_onpaste(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_textbox_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_textbox_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 bool      xtk_scroll_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -7156,10 +7632,17 @@ bool xtk_scroll_setfith(XtkScene *scene, XtkCtrl control, bool value, XtkChangeS
 bool xtk_scroll_setwrap(XtkScene *scene, XtkCtrl control, XentFlexWrap value, XtkChangeStamp change);
 bool xtk_scroll_setx(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_scroll_sety(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_scroll_sethbar(XtkScene *scene, XtkCtrl control, XtkScrollBarVis value, XtkChangeStamp change);
+bool xtk_scroll_setvbar(XtkScene *scene, XtkCtrl control, XtkScrollBarVis value, XtkChangeStamp change);
+bool xtk_scroll_sethmode(XtkScene *scene, XtkCtrl control, XtkScrollMode value, XtkChangeStamp change);
+bool xtk_scroll_setvmode(XtkScene *scene, XtkCtrl control, XtkScrollMode value, XtkChangeStamp change);
+bool xtk_scroll_sethanchor(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_scroll_setvanchor(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_scroll_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_scroll_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_scroll_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
 XtkSubRef xtk_scroll_onscroll(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_scroll_onscrollend(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_scroll_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_scroll_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 bool      xtk_image_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -7314,6 +7797,9 @@ bool xtk_list_setncol(XtkScene *scene, XtkCtrl control, int32_t value, XtkChange
 bool xtk_list_setmode(XtkScene *scene, XtkCtrl control, XtkListSelMode value, XtkChangeStamp change);
 bool xtk_list_setfirst(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_list_setrectsel(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_list_setmulticheck(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_list_setfollowfocus(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_list_setcachelen(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_list_setcontentw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_list_setx(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_list_sety(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -7565,6 +8051,15 @@ bool xtk_password_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkCh
 bool xtk_password_setplaceholder(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 );
+bool xtk_password_setheader(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_password_setdescription(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_password_setmaxlength(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool xtk_password_setpasswordchar(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool      xtk_password_setreveal(XtkScene *scene, XtkCtrl control, XtkRevealMode value, XtkChangeStamp change);
 bool      xtk_password_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool      xtk_password_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool      xtk_password_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -7613,7 +8108,15 @@ bool xtk_number_setvalue(XtkScene *scene, XtkCtrl control, double value, XtkChan
 bool xtk_number_setmin(XtkScene *scene, XtkCtrl control, double value, XtkChangeStamp change);
 bool xtk_number_setmax(XtkScene *scene, XtkCtrl control, double value, XtkChangeStamp change);
 bool xtk_number_setstep(XtkScene *scene, XtkCtrl control, double value, XtkChangeStamp change);
-bool xtk_number_sethidespin(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_number_setspin(XtkScene *scene, XtkCtrl control, XtkSpinPlacement value, XtkChangeStamp change);
+bool xtk_number_setlargestep(XtkScene *scene, XtkCtrl control, double value, XtkChangeStamp change);
+bool xtk_number_setvalidation(XtkScene *scene, XtkCtrl control, XtkNumberValidation value, XtkChangeStamp change);
+bool xtk_number_setwrapenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_number_setexpression(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_number_setplaceholder(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_number_settextalign(XtkScene *scene, XtkCtrl control, XtkTextAlign value, XtkChangeStamp change);
+bool xtk_number_setheader(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_number_setdescription(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_number_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_number_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_number_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -7660,6 +8163,7 @@ bool xtk_link_setacontrols(XtkScene *scene, XtkCtrl control, char const *data, u
 bool xtk_link_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_link_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_link_seturl(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_link_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change);
 bool xtk_link_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_link_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_link_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -7707,6 +8211,9 @@ bool xtk_repeat_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint
 bool xtk_repeat_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_repeat_seticon(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_repeat_setstyle(XtkScene *scene, XtkCtrl control, XtkButtonStyle value, XtkChangeStamp change);
+bool xtk_repeat_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change);
+bool xtk_repeat_setdelay(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool xtk_repeat_setinterval(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_repeat_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_repeat_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_repeat_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -7865,9 +8372,18 @@ bool xtk_tooltip_setacontrols(XtkScene *scene, XtkCtrl control, char const *data
 bool xtk_tooltip_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_tooltip_setopen(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_tooltip_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_tooltip_setplacement(XtkScene *scene, XtkCtrl control, XtkFlyoutPlacement value, XtkChangeStamp change);
+bool xtk_tooltip_setshowmode(XtkScene *scene, XtkCtrl control, XtkFlyoutShowMode value, XtkChangeStamp change);
+bool xtk_tooltip_setoverlaymode(XtkScene *scene, XtkCtrl control, XtkLightDismissOverlay value, XtkChangeStamp change);
+bool xtk_tooltip_setopenanim(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_tooltip_setoffsetx(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_tooltip_setoffsety(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_tooltip_settargetid(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_tooltip_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_tooltip_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_tooltip_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
+XtkSubRef xtk_tooltip_onopened(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_tooltip_onclosed(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_tooltip_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_tooltip_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 bool      xtk_flyout_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -7910,9 +8426,20 @@ bool xtk_flyout_setacontrols(XtkScene *scene, XtkCtrl control, char const *data,
 bool xtk_flyout_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_flyout_setopen(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_flyout_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_flyout_setplacement(XtkScene *scene, XtkCtrl control, XtkFlyoutPlacement value, XtkChangeStamp change);
+bool xtk_flyout_setshowmode(XtkScene *scene, XtkCtrl control, XtkFlyoutShowMode value, XtkChangeStamp change);
+bool xtk_flyout_setoverlaymode(XtkScene *scene, XtkCtrl control, XtkLightDismissOverlay value, XtkChangeStamp change);
+bool xtk_flyout_setopenanim(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_flyout_setoffsetx(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_flyout_setoffsety(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_flyout_settargetid(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_flyout_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_flyout_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_flyout_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
+XtkSubRef xtk_flyout_onopening(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_flyout_onopened(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_flyout_onclosing(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_flyout_onclosed(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_flyout_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_flyout_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 bool      xtk_menufly_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -7955,9 +8482,20 @@ bool xtk_menufly_setacontrols(XtkScene *scene, XtkCtrl control, char const *data
 bool xtk_menufly_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_menufly_setopen(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_menufly_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_menufly_setplacement(XtkScene *scene, XtkCtrl control, XtkFlyoutPlacement value, XtkChangeStamp change);
+bool xtk_menufly_setshowmode(XtkScene *scene, XtkCtrl control, XtkFlyoutShowMode value, XtkChangeStamp change);
+bool xtk_menufly_setoverlaymode(XtkScene *scene, XtkCtrl control, XtkLightDismissOverlay value, XtkChangeStamp change);
+bool xtk_menufly_setopenanim(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_menufly_setoffsetx(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_menufly_setoffsety(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_menufly_settargetid(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_menufly_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_menufly_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_menufly_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
+XtkSubRef xtk_menufly_onopening(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_menufly_onopened(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_menufly_onclosing(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_menufly_onclosed(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_menufly_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_menufly_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 bool      xtk_dropdown_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -8005,6 +8543,7 @@ bool xtk_dropdown_setlang(XtkScene *scene, XtkCtrl control, char const *data, ui
 bool xtk_dropdown_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_dropdown_seticon(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_dropdown_setstyle(XtkScene *scene, XtkCtrl control, XtkButtonStyle value, XtkChangeStamp change);
+bool xtk_dropdown_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change);
 bool xtk_dropdown_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_dropdown_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_dropdown_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -8052,6 +8591,7 @@ bool xtk_split_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint3
 bool xtk_split_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_split_seticon(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_split_setstyle(XtkScene *scene, XtkCtrl control, XtkButtonStyle value, XtkChangeStamp change);
+bool xtk_split_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change);
 bool xtk_split_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_split_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_split_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -8100,12 +8640,18 @@ bool xtk_combo_setplaceholder(XtkScene *scene, XtkCtrl control, char const *data
 bool xtk_combo_setsel(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_combo_settext(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_combo_seteditable(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_combo_setopen(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_combo_setmaxdropdownh(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_combo_settextsearch(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_combo_setheader(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_combo_setdescription(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_combo_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_combo_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_combo_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
 XtkSubRef xtk_combo_onselect(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_combo_oninvoke(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_combo_onsubmit(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_combo_onopen(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_combo_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_combo_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 bool      xtk_expander_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -8152,10 +8698,13 @@ bool xtk_expander_setacontrols(XtkScene *scene, XtkCtrl control, char const *dat
 bool xtk_expander_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_expander_setexpanded(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_expander_setcontenth(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_expander_setdirection(XtkScene *scene, XtkCtrl control, XtkExpandDirection value, XtkChangeStamp change);
 bool xtk_expander_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_expander_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_expander_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
 XtkSubRef xtk_expander_ontoggle(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_expander_onexpanding(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_expander_oncollapsed(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_expander_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_expander_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 bool      xtk_exphead_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -8200,6 +8749,10 @@ bool xtk_exphead_seticon(XtkScene *scene, XtkCtrl control, char const *data, uin
 bool xtk_exphead_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_exphead_setselected(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_exphead_setexpanded(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_exphead_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_exphead_setmenukind(XtkScene *scene, XtkCtrl control, XtkMenuItemKind value, XtkChangeStamp change);
+bool xtk_exphead_setgroupname(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_exphead_setaccel(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_exphead_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_exphead_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_exphead_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -8309,10 +8862,18 @@ bool xtk_infobar_setacontrols(XtkScene *scene, XtkCtrl control, char const *data
 bool xtk_infobar_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_infobar_setseverity(XtkScene *scene, XtkCtrl control, XtkInfoBarSeverity value, XtkChangeStamp change);
 bool xtk_infobar_setclosable(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_infobar_setopen(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_infobar_seticonvisible(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_infobar_seticon(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_infobar_setaction(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_infobar_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_infobar_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_infobar_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
 XtkSubRef xtk_infobar_onclose(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_infobar_oninvoke(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_infobar_onopened(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_infobar_onclosing(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_infobar_onclosed(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_infobar_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_infobar_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 bool      xtk_dialog_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -8360,11 +8921,18 @@ bool xtk_dialog_setclose(XtkScene *scene, XtkCtrl control, char const *data, uin
 bool xtk_dialog_setcontenth(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_dialog_setdefaultbutton(XtkScene *scene, XtkCtrl control, XtkDialogButton value, XtkChangeStamp change);
 bool xtk_dialog_setopen(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_dialog_setprimaryenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_dialog_setsecondaryenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_dialog_setfullsize(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_dialog_setclosable(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_dialog_setdeferclose(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_dialog_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_dialog_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_dialog_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
 XtkSubRef xtk_dialog_onclose(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_dialog_oninvoke(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_dialog_onopened(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_dialog_onclosing(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_dialog_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_dialog_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 bool      xtk_dialogbody_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -8533,10 +9101,15 @@ bool xtk_menuitem_seticon(XtkScene *scene, XtkCtrl control, char const *data, ui
 bool xtk_menuitem_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_menuitem_setselected(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_menuitem_setexpanded(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_menuitem_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_menuitem_setmenukind(XtkScene *scene, XtkCtrl control, XtkMenuItemKind value, XtkChangeStamp change);
+bool xtk_menuitem_setgroupname(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_menuitem_setaccel(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_menuitem_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_menuitem_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_menuitem_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
 XtkSubRef xtk_menuitem_oninvoke(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_menuitem_onchange(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_menuitem_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_menuitem_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 bool      xtk_nav_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -8584,12 +9157,24 @@ bool xtk_nav_setpanetitle(XtkScene *scene, XtkCtrl control, char const *data, ui
 bool xtk_nav_setalwaysshowheader(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_nav_setbackbutton(XtkScene *scene, XtkCtrl control, XtkNavBackButton value, XtkChangeStamp change);
 bool xtk_nav_setbackenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_nav_setshowtoggle(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_nav_setopenlen(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_nav_setcompactlen(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_nav_setcompactthresh(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_nav_setexpandedthresh(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_nav_setfollowfocus(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_nav_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_nav_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_nav_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
 XtkSubRef xtk_nav_onselect(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_nav_oninvoke(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_nav_onbackrequested(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_nav_onexpand(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_nav_onopening(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_nav_onopened(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_nav_onclosing(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_nav_onclosed(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_nav_ondisplaychanged(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_nav_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_nav_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 bool      xtk_navitem_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -8634,6 +9219,10 @@ bool xtk_navitem_seticon(XtkScene *scene, XtkCtrl control, char const *data, uin
 bool xtk_navitem_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_navitem_setselected(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_navitem_setexpanded(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_navitem_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_navitem_setmenukind(XtkScene *scene, XtkCtrl control, XtkMenuItemKind value, XtkChangeStamp change);
+bool xtk_navitem_setgroupname(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_navitem_setaccel(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_navitem_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_navitem_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_navitem_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -8731,6 +9320,10 @@ bool xtk_tabitem_seticon(XtkScene *scene, XtkCtrl control, char const *data, uin
 bool xtk_tabitem_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_tabitem_setselected(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_tabitem_setexpanded(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_tabitem_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_tabitem_setmenukind(XtkScene *scene, XtkCtrl control, XtkMenuItemKind value, XtkChangeStamp change);
+bool xtk_tabitem_setgroupname(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_tabitem_setaccel(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_tabitem_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_tabitem_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_tabitem_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -8783,6 +9376,10 @@ bool xtk_listitem_seticon(XtkScene *scene, XtkCtrl control, char const *data, ui
 bool xtk_listitem_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_listitem_setselected(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_listitem_setexpanded(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_listitem_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_listitem_setmenukind(XtkScene *scene, XtkCtrl control, XtkMenuItemKind value, XtkChangeStamp change);
+bool xtk_listitem_setgroupname(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_listitem_setaccel(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_listitem_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_listitem_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_listitem_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -8835,6 +9432,9 @@ bool xtk_listbox_setncol(XtkScene *scene, XtkCtrl control, int32_t value, XtkCha
 bool xtk_listbox_setmode(XtkScene *scene, XtkCtrl control, XtkListSelMode value, XtkChangeStamp change);
 bool xtk_listbox_setfirst(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_listbox_setrectsel(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_listbox_setmulticheck(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_listbox_setfollowfocus(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_listbox_setcachelen(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_listbox_setcontentw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_listbox_setx(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_listbox_sety(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -8898,6 +9498,9 @@ bool xtk_gridview_setncol(XtkScene *scene, XtkCtrl control, int32_t value, XtkCh
 bool xtk_gridview_setmode(XtkScene *scene, XtkCtrl control, XtkListSelMode value, XtkChangeStamp change);
 bool xtk_gridview_setfirst(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_gridview_setrectsel(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_gridview_setmulticheck(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_gridview_setfollowfocus(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_gridview_setcachelen(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_gridview_setcontentw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_gridview_setx(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_gridview_sety(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -8961,6 +9564,9 @@ bool xtk_repeater_setncol(XtkScene *scene, XtkCtrl control, int32_t value, XtkCh
 bool xtk_repeater_setmode(XtkScene *scene, XtkCtrl control, XtkListSelMode value, XtkChangeStamp change);
 bool xtk_repeater_setfirst(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_repeater_setrectsel(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_repeater_setmulticheck(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_repeater_setfollowfocus(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_repeater_setcachelen(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_repeater_setcontentw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_repeater_setx(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_repeater_sety(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -9024,6 +9630,9 @@ bool xtk_itemsview_setitemw(XtkScene *scene, XtkCtrl control, float value, XtkCh
 bool xtk_itemsview_setncol(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_itemsview_setmode(XtkScene *scene, XtkCtrl control, XtkListSelMode value, XtkChangeStamp change);
 bool xtk_itemsview_setinvoked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_itemsview_setmulticheck(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_itemsview_setfollowfocus(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_itemsview_setcachelen(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_itemsview_setfirst(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_itemsview_setgap(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_itemsview_setcontentw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -9127,6 +9736,9 @@ bool xtk_pips_setnitem(XtkScene *scene, XtkCtrl control, int32_t value, XtkChang
 bool xtk_pips_setdir(XtkScene *scene, XtkCtrl control, XtkStackDirection value, XtkChangeStamp change);
 bool xtk_pips_setmaxvisible(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_pips_setnav(XtkScene *scene, XtkCtrl control, XtkPipsNavVis value, XtkChangeStamp change);
+bool xtk_pips_setwrap(XtkScene *scene, XtkCtrl control, XtkPipsWrap value, XtkChangeStamp change);
+bool xtk_pips_setprevvis(XtkScene *scene, XtkCtrl control, XtkPipsNavVis value, XtkChangeStamp change);
+bool xtk_pips_setnextvis(XtkScene *scene, XtkCtrl control, XtkPipsNavVis value, XtkChangeStamp change);
 bool xtk_pips_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_pips_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_pips_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -9176,13 +9788,21 @@ bool xtk_suggest_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkCha
 bool xtk_suggest_setplaceholder(
   XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
 );
-bool      xtk_suggest_seticon(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_suggest_seticon(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_suggest_setopen(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_suggest_setmaxlist(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_suggest_setupdatetext(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_suggest_setheader(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_suggest_setdescription(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
 bool      xtk_suggest_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool      xtk_suggest_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool      xtk_suggest_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
 XtkSubRef xtk_suggest_onchange(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_suggest_onquery(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_suggest_onselect(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_suggest_onopen(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_suggest_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_suggest_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 bool      xtk_togglesplit_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -9237,6 +9857,7 @@ bool xtk_togglesplit_setacontrols(
 bool xtk_togglesplit_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_togglesplit_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_togglesplit_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_togglesplit_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change);
 bool xtk_togglesplit_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_togglesplit_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_togglesplit_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -9347,9 +9968,27 @@ bool xtk_rating_setplaceholder(XtkScene *scene, XtkCtrl control, double value, X
 bool xtk_rating_setinitial(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_rating_setclear(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_rating_setreadonly(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
-bool xtk_rating_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
-bool xtk_rating_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
-bool xtk_rating_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
+bool xtk_rating_setglyph(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_rating_setunsetglyph(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_rating_setimage(XtkScene *scene, XtkCtrl control, XtkResource value, XtkChangeStamp change);
+bool xtk_rating_setunsetimage(XtkScene *scene, XtkCtrl control, XtkResource value, XtkChangeStamp change);
+bool xtk_rating_setplaceholderglyph(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_rating_setplaceholderimage(XtkScene *scene, XtkCtrl control, XtkResource value, XtkChangeStamp change);
+bool xtk_rating_sethoverglyph(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_rating_sethoverimage(XtkScene *scene, XtkCtrl control, XtkResource value, XtkChangeStamp change);
+bool xtk_rating_sethoverplaceholderglyph(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_rating_sethoverplaceholderimage(XtkScene *scene, XtkCtrl control, XtkResource value, XtkChangeStamp change);
+bool xtk_rating_setdisabledglyph(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool      xtk_rating_setdisabledimage(XtkScene *scene, XtkCtrl control, XtkResource value, XtkChangeStamp change);
+bool      xtk_rating_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool      xtk_rating_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool      xtk_rating_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
 XtkSubRef xtk_rating_onrating(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_rating_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_rating_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
@@ -9464,6 +10103,12 @@ bool xtk_selectoritem_seticon(XtkScene *scene, XtkCtrl control, char const *data
 bool xtk_selectoritem_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_selectoritem_setselected(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_selectoritem_setexpanded(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_selectoritem_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_selectoritem_setmenukind(XtkScene *scene, XtkCtrl control, XtkMenuItemKind value, XtkChangeStamp change);
+bool xtk_selectoritem_setgroupname(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_selectoritem_setaccel(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_selectoritem_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_selectoritem_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_selectoritem_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -9569,6 +10214,10 @@ bool xtk_crumb_seticon(XtkScene *scene, XtkCtrl control, char const *data, uint3
 bool xtk_crumb_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_crumb_setselected(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_crumb_setexpanded(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_crumb_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_crumb_setmenukind(XtkScene *scene, XtkCtrl control, XtkMenuItemKind value, XtkChangeStamp change);
+bool xtk_crumb_setgroupname(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_crumb_setaccel(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_crumb_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_crumb_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_crumb_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -9628,12 +10277,18 @@ bool xtk_teachtip_setuntargeted(XtkScene *scene, XtkCtrl control, bool value, Xt
 bool xtk_teachtip_setlightdismiss(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_teachtip_settail(XtkScene *scene, XtkCtrl control, XtkTeachingTipTail value, XtkChangeStamp change);
 bool xtk_teachtip_setplacementmargin(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
-bool xtk_teachtip_setopen(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
-bool xtk_teachtip_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
-bool xtk_teachtip_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
-bool xtk_teachtip_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
+bool xtk_teachtip_setconstrain(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_teachtip_setheroplacement(
+  XtkScene *scene, XtkCtrl control, XtkTeachTipHeroPlacement value, XtkChangeStamp change
+);
+bool      xtk_teachtip_setopen(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool      xtk_teachtip_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool      xtk_teachtip_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool      xtk_teachtip_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
 XtkSubRef xtk_teachtip_onclose(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_teachtip_oninvoke(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_teachtip_onopened(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_teachtip_onclosing(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_teachtip_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_teachtip_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 bool      xtk_tree_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -9677,12 +10332,22 @@ bool xtk_tree_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChange
 bool xtk_tree_setsel(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_tree_setnitem(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_tree_setitemh(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
-bool xtk_tree_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
-bool xtk_tree_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
-bool xtk_tree_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
+bool xtk_tree_setfirst(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool xtk_tree_setexpandedglyph(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_tree_setcollapsedglyph(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool      xtk_tree_setcontentw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool      xtk_tree_setx(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool      xtk_tree_sety(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool      xtk_tree_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool      xtk_tree_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool      xtk_tree_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
 XtkSubRef xtk_tree_oninvoke(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_tree_onexpand(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_tree_onselect(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_tree_onrealize(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_tree_onscroll(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_tree_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_tree_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 bool      xtk_treeitem_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -9731,6 +10396,10 @@ bool xtk_treeitem_seticon(XtkScene *scene, XtkCtrl control, char const *data, ui
 bool xtk_treeitem_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_treeitem_setselected(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_treeitem_setexpanded(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_treeitem_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_treeitem_setmenukind(XtkScene *scene, XtkCtrl control, XtkMenuItemKind value, XtkChangeStamp change);
+bool xtk_treeitem_setgroupname(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_treeitem_setaccel(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_treeitem_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_treeitem_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_treeitem_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -9949,12 +10618,19 @@ bool xtk_splitview_setdisplay(XtkScene *scene, XtkCtrl control, XtkSplitViewDisp
 bool xtk_splitview_setplacement(
   XtkScene *scene, XtkCtrl control, XtkSplitViewPanePlacement value, XtkChangeStamp change
 );
-bool      xtk_splitview_setopenlen(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
-bool      xtk_splitview_setcompactlen(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_splitview_setopenlen(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_splitview_setcompactlen(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_splitview_setoverlaymode(
+  XtkScene *scene, XtkCtrl control, XtkLightDismissOverlay value, XtkChangeStamp change
+);
 bool      xtk_splitview_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool      xtk_splitview_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool      xtk_splitview_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
 XtkSubRef xtk_splitview_onopen(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_splitview_onopening(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_splitview_onopened(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_splitview_onclosing(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_splitview_onclosed(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_splitview_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_splitview_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 bool      xtk_splitpane_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -10148,6 +10824,7 @@ bool xtk_titlebar_setlang(XtkScene *scene, XtkCtrl control, char const *data, ui
 bool xtk_titlebar_settext(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_titlebar_setsubtitle(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_titlebar_seticon(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_titlebar_seticonimage(XtkScene *scene, XtkCtrl control, XtkResource value, XtkChangeStamp change);
 bool xtk_titlebar_setshowback(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_titlebar_setbackdisabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_titlebar_setshowtoggle(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
@@ -10321,9 +10998,24 @@ bool xtk_datepicker_setheader(XtkScene *scene, XtkCtrl control, char const *data
 bool xtk_datepicker_setdate(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_datepicker_setminyear(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_datepicker_setmaxyear(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
-bool xtk_datepicker_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
-bool xtk_datepicker_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
-bool xtk_datepicker_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
+bool xtk_datepicker_setdayvisible(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_datepicker_setmonthvisible(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_datepicker_setyearvisible(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_datepicker_setdayformat(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_datepicker_setmonthformat(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_datepicker_setyearformat(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_datepicker_setcalendarid(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool      xtk_datepicker_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool      xtk_datepicker_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool      xtk_datepicker_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
 XtkSubRef xtk_datepicker_onvalue(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_datepicker_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_datepicker_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
@@ -10429,13 +11121,23 @@ bool xtk_calendar_setlang(XtkScene *scene, XtkCtrl control, char const *data, ui
 bool xtk_calendar_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_calendar_setdate(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_calendar_setmode(XtkScene *scene, XtkCtrl control, XtkCalendarMode value, XtkChangeStamp change);
+bool xtk_calendar_setdisplay(XtkScene *scene, XtkCtrl control, XtkCalendarDisplayMode value, XtkChangeStamp change);
 bool xtk_calendar_setmindate(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_calendar_setmaxdate(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_calendar_setfirstday(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
-bool xtk_calendar_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
-bool xtk_calendar_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
-bool xtk_calendar_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
+bool xtk_calendar_setweeks(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool xtk_calendar_setoutofscope(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_calendar_settodayhighlighted(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_calendar_setgrouplabel(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_calendar_setdayofweekformat(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool      xtk_calendar_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool      xtk_calendar_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool      xtk_calendar_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
 XtkSubRef xtk_calendar_ondate(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_calendar_ondisplaychanged(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_calendar_onrealize(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_calendar_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_calendar_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 bool      xtk_colorpicker_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -10489,9 +11191,25 @@ bool xtk_colorpicker_setacontrols(
 bool xtk_colorpicker_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_colorpicker_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_colorpicker_setcolor(XtkScene *scene, XtkCtrl control, XtkColor value, XtkChangeStamp change);
+bool xtk_colorpicker_setprevcolor(XtkScene *scene, XtkCtrl control, XtkColor value, XtkChangeStamp change);
+bool xtk_colorpicker_sethasprevcolor(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_colorpicker_setalpha(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_colorpicker_setmorebutton(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_colorpicker_setspectrumvis(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_colorpicker_setpreviewvis(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_colorpicker_setslidervis(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_colorpicker_setalphaslidervis(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_colorpicker_setchannelinputvis(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_colorpicker_setalphainputvis(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_colorpicker_sethexinputvis(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_colorpicker_setspectrum(XtkScene *scene, XtkCtrl control, XtkSpectrum value, XtkChangeStamp change);
+bool xtk_colorpicker_setspectrumshape(XtkScene *scene, XtkCtrl control, XtkSpectrumShape value, XtkChangeStamp change);
+bool xtk_colorpicker_setminhue(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool xtk_colorpicker_setmaxhue(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool xtk_colorpicker_setminsat(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool xtk_colorpicker_setmaxsat(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool xtk_colorpicker_setminval(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool xtk_colorpicker_setmaxval(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_colorpicker_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_colorpicker_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_colorpicker_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -10585,6 +11303,10 @@ bool xtk_colitem_setaflowsfrom(XtkScene *scene, XtkCtrl control, char const *dat
 bool xtk_colitem_setacontrols(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_colitem_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_colitem_setalign(XtkScene *scene, XtkCtrl control, XtkTextAlign value, XtkChangeStamp change);
+bool xtk_colitem_setpl(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_colitem_setpt(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_colitem_setpr(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_colitem_setpb(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool xtk_colitem_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_colitem_setresizable(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_colitem_setsort(XtkScene *scene, XtkCtrl control, XtkSortDirection value, XtkChangeStamp change);
@@ -10651,10 +11373,16 @@ bool xtk_commandbar_setmode(XtkScene *scene, XtkCtrl control, XtkAppBarMode valu
 bool xtk_commandbar_setlabels(XtkScene *scene, XtkCtrl control, XtkLabelPosition value, XtkChangeStamp change);
 bool xtk_commandbar_setmore(XtkScene *scene, XtkCtrl control, XtkOverflowButton value, XtkChangeStamp change);
 bool xtk_commandbar_setdynamic(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_commandbar_setflat(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_commandbar_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_commandbar_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_commandbar_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
 XtkSubRef xtk_commandbar_onopen(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_commandbar_onopening(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_commandbar_onopened(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_commandbar_onclosing(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_commandbar_onclosed(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_commandbar_onoverflowchanging(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_commandbar_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_commandbar_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 bool      xtk_appbarbutton_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
@@ -10719,6 +11447,7 @@ bool xtk_appbarbutton_setlabelpos(XtkScene *scene, XtkCtrl control, XtkElementLa
 bool xtk_appbarbutton_setaccel(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
 bool xtk_appbarbutton_setsecondary(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_appbarbutton_setorder(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool xtk_appbarbutton_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change);
 bool xtk_appbarbutton_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_appbarbutton_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_appbarbutton_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -10788,6 +11517,7 @@ bool xtk_appbartoggle_setaccel(XtkScene *scene, XtkCtrl control, char const *dat
 bool xtk_appbartoggle_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_appbartoggle_setsecondary(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_appbartoggle_setorder(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool xtk_appbartoggle_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change);
 bool xtk_appbartoggle_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
 bool xtk_appbartoggle_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
 bool xtk_appbartoggle_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
@@ -10846,6 +11576,81 @@ bool xtk_appbarsep_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, 
 bool xtk_appbarsep_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
 XtkSubRef xtk_appbarsep_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 XtkSubRef xtk_appbarsep_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+bool      xtk_appbarelement_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool      xtk_appbarelement_seth(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool      xtk_appbarelement_setgrow(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool      xtk_appbarelement_setself(XtkScene *scene, XtkCtrl control, XentFlexAlign value, XtkChangeStamp change);
+bool      xtk_appbarelement_setml(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool      xtk_appbarelement_setmt(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool      xtk_appbarelement_setmr(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool      xtk_appbarelement_setmb(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool      xtk_appbarelement_setpl(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool      xtk_appbarelement_setpt(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool      xtk_appbarelement_setpr(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool      xtk_appbarelement_setpb(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
+bool xtk_appbarelement_settip(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_appbarelement_setaname(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_appbarelement_setaid(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_appbarelement_setahelp(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_appbarelement_setadesc(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_appbarelement_setastatus(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_appbarelement_setaitem(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_appbarelement_setactype(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_appbarelement_setaaccel(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_appbarelement_setakey(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_appbarelement_setalandmark(XtkScene *scene, XtkCtrl control, XtkLandmark value, XtkChangeStamp change);
+bool xtk_appbarelement_setalandname(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_appbarelement_setalive(XtkScene *scene, XtkCtrl control, XtkLiveSetting value, XtkChangeStamp change);
+bool xtk_appbarelement_setaheading(XtkScene *scene, XtkCtrl control, XtkHeadingLevel value, XtkChangeStamp change);
+bool xtk_appbarelement_setaview(XtkScene *scene, XtkCtrl control, XtkAccessView value, XtkChangeStamp change);
+bool xtk_appbarelement_setarequired(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_appbarelement_setavalid(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_appbarelement_setaperipheral(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_appbarelement_setadialog(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_appbarelement_setapos(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool xtk_appbarelement_setasize(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool xtk_appbarelement_setalevel(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool xtk_appbarelement_setaculture(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool xtk_appbarelement_setalabel(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_appbarelement_setadescribed(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_appbarelement_setaflowsto(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_appbarelement_setaflowsfrom(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_appbarelement_setacontrols(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+);
+bool xtk_appbarelement_setlang(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change);
+bool xtk_appbarelement_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_appbarelement_setsecondary(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_appbarelement_setorder(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool xtk_appbarelement_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change);
+bool xtk_appbarelement_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change);
+bool xtk_appbarelement_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change);
+XtkSubRef xtk_appbarelement_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
+XtkSubRef xtk_appbarelement_onkeyup(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg);
 bool      xtk_groupheader_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool      xtk_groupheader_seth(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);
 bool      xtk_groupheader_setgrow(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change);

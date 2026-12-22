@@ -184,6 +184,14 @@ bool xtk_colorpicker_setcolor(XtkScene *scene, XtkCtrl control, XtkColor value, 
 	return xtk_ctrl_setcolor(scene, control, XTK_PROP_COLOR, value, change);
 }
 
+bool xtk_colorpicker_setprevcolor(XtkScene *scene, XtkCtrl control, XtkColor value, XtkChangeStamp change) {
+	return xtk_ctrl_setcolor(scene, control, XTK_PROP_PREV_COLOR, value, change);
+}
+
+bool xtk_colorpicker_sethasprevcolor(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_HAS_PREV_COLOR, value, change);
+}
+
 bool xtk_colorpicker_setalpha(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_ALPHA_ENABLED, value, change);
 }
@@ -192,8 +200,64 @@ bool xtk_colorpicker_setmorebutton(XtkScene *scene, XtkCtrl control, bool value,
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_MORE_BUTTON_VISIBLE, value, change);
 }
 
+bool xtk_colorpicker_setspectrumvis(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_SPECTRUM_VISIBLE, value, change);
+}
+
+bool xtk_colorpicker_setpreviewvis(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_COLOR_PREVIEW_VISIBLE, value, change);
+}
+
+bool xtk_colorpicker_setslidervis(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_COLOR_SLIDER_VISIBLE, value, change);
+}
+
+bool xtk_colorpicker_setalphaslidervis(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_ALPHA_SLIDER_VISIBLE, value, change);
+}
+
+bool xtk_colorpicker_setchannelinputvis(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_CHANNEL_INPUT_VISIBLE, value, change);
+}
+
+bool xtk_colorpicker_setalphainputvis(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_ALPHA_INPUT_VISIBLE, value, change);
+}
+
+bool xtk_colorpicker_sethexinputvis(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_HEX_INPUT_VISIBLE, value, change);
+}
+
 bool xtk_colorpicker_setspectrum(XtkScene *scene, XtkCtrl control, XtkSpectrum value, XtkChangeStamp change) {
 	return xtk_ctrl_setenum(scene, control, XTK_PROP_SPECTRUM, value, change);
+}
+
+bool xtk_colorpicker_setspectrumshape(XtkScene *scene, XtkCtrl control, XtkSpectrumShape value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_SPECTRUM_SHAPE, value, change);
+}
+
+bool xtk_colorpicker_setminhue(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
+	return xtk_ctrl_seti32(scene, control, XTK_PROP_MIN_HUE, value, change);
+}
+
+bool xtk_colorpicker_setmaxhue(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
+	return xtk_ctrl_seti32(scene, control, XTK_PROP_MAX_HUE, value, change);
+}
+
+bool xtk_colorpicker_setminsat(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
+	return xtk_ctrl_seti32(scene, control, XTK_PROP_MIN_SATURATION, value, change);
+}
+
+bool xtk_colorpicker_setmaxsat(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
+	return xtk_ctrl_seti32(scene, control, XTK_PROP_MAX_SATURATION, value, change);
+}
+
+bool xtk_colorpicker_setminval(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
+	return xtk_ctrl_seti32(scene, control, XTK_PROP_MIN_VALUE, value, change);
+}
+
+bool xtk_colorpicker_setmaxval(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
+	return xtk_ctrl_seti32(scene, control, XTK_PROP_MAX_VALUE, value, change);
 }
 
 bool xtk_colorpicker_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {

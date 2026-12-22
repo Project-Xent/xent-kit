@@ -182,6 +182,22 @@ bool xtk_tabitem_setexpanded(XtkScene *scene, XtkCtrl control, bool value, XtkCh
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_EXPANDED, value, change);
 }
 
+bool xtk_tabitem_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_CHECKED, value, change);
+}
+
+bool xtk_tabitem_setmenukind(XtkScene *scene, XtkCtrl control, XtkMenuItemKind value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_MENU_ITEM_KIND, value, change);
+}
+
+bool xtk_tabitem_setgroupname(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_GROUP_NAME, data, xtk_controls_textlen(data, len), change);
+}
+
+bool xtk_tabitem_setaccel(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_ACCELERATOR_TEXT, data, xtk_controls_textlen(data, len), change);
+}
+
 bool xtk_tabitem_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }

@@ -214,6 +214,16 @@ bool xtk_teachtip_setplacementmargin(XtkScene *scene, XtkCtrl control, float val
 	return xtk_ctrl_setf32(scene, control, XTK_PROP_PLACEMENT_MARGIN, value, change);
 }
 
+bool xtk_teachtip_setconstrain(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_CONSTRAIN_TO_ROOT, value, change);
+}
+
+bool xtk_teachtip_setheroplacement(
+  XtkScene *scene, XtkCtrl control, XtkTeachTipHeroPlacement value, XtkChangeStamp change
+) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_HERO_PLACEMENT, value, change);
+}
+
 bool xtk_teachtip_setopen(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_OPEN, value, change);
 }
@@ -236,6 +246,14 @@ XtkSubRef xtk_teachtip_onclose(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, vo
 
 XtkSubRef xtk_teachtip_oninvoke(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
 	return xtk_txn_on(txn, target, XTK_EVENT_INVOKE, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_teachtip_onopened(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_OPENED, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_teachtip_onclosing(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_CLOSING, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
 }
 
 XtkSubRef xtk_teachtip_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {

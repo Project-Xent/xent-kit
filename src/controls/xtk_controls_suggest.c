@@ -180,6 +180,28 @@ bool xtk_suggest_seticon(XtkScene *scene, XtkCtrl control, char const *data, uin
 	return xtk_ctrl_setstring(scene, control, XTK_PROP_ICON, data, xtk_controls_textlen(data, len), change);
 }
 
+bool xtk_suggest_setopen(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_OPEN, value, change);
+}
+
+bool xtk_suggest_setmaxlist(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
+	return xtk_ctrl_setf32(scene, control, XTK_PROP_MAX_SUGGESTION_HEIGHT, value, change);
+}
+
+bool xtk_suggest_setupdatetext(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_UPDATE_TEXT_ON_SELECT, value, change);
+}
+
+bool xtk_suggest_setheader(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_HEADER, data, xtk_controls_textlen(data, len), change);
+}
+
+bool xtk_suggest_setdescription(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_DESCRIPTION, data, xtk_controls_textlen(data, len), change);
+}
+
 bool xtk_suggest_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }
@@ -202,6 +224,10 @@ XtkSubRef xtk_suggest_onquery(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, voi
 
 XtkSubRef xtk_suggest_onselect(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
 	return xtk_txn_on(txn, target, XTK_EVENT_SELECT, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_suggest_onopen(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_OPEN, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
 }
 
 XtkSubRef xtk_suggest_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {

@@ -438,15 +438,23 @@ local function rust_control(control)
   if has_a11y(control) then rust_method(lines, "a11y", "a11y: A11y", "self.0.a11y(a11y);") end
   for _, def in ipairs(control_events(control)) do rust_event(lines, def) end
   if virtualized(control) then
-    add(lines,
-      "    pub fn items<E: Into<El<'ui, M>>>(self, count: usize, item: impl Fn(&Ui<'ui, M>, usize) -> E + 'ui) -> Self {",
-      "        self.0.items(count, move |ui, i| item(ui, i).into());",
-      "        self",
-      "    }",
-      "    pub fn groups<E: Into<El<'ui, M>>>(self, counts: &[i32], header: impl Fn(&Ui<'ui, M>, usize) -> E + 'ui) -> Self {",
-      "        self.0.groups(counts, move |ui, g| header(ui, g).into());",
-      "        self",
-      "    }")
+    if control.token == "tree" then
+      add(lines,
+        "    pub fn item<E: Into<El<'ui, M>>>(self, item: impl Fn(&Ui<'ui, M>, usize) -> E + 'ui) -> Self {",
+        "        self.0.items(0, move |ui, i| item(ui, i).into());",
+        "        self",
+        "    }")
+    else
+      add(lines,
+        "    pub fn items<E: Into<El<'ui, M>>>(self, count: usize, item: impl Fn(&Ui<'ui, M>, usize) -> E + 'ui) -> Self {",
+        "        self.0.items(count, move |ui, i| item(ui, i).into());",
+        "        self",
+        "    }",
+        "    pub fn groups<E: Into<El<'ui, M>>>(self, counts: &[i32], header: impl Fn(&Ui<'ui, M>, usize) -> E + 'ui) -> Self {",
+        "        self.0.groups(counts, move |ui, g| header(ui, g).into());",
+        "        self",
+        "    }")
+    end
   end
   for _, m in ipairs(rust_models[control.model] or {}) do
     add(lines, "    pub fn " .. m[1] .. "(self, " .. m[2] .. ") -> Self {", "        " .. m[3], "        self", "    }")
@@ -617,7 +625,9 @@ local function zig_schema(control)
       zig_decl(lines, (def.token:gsub("^on", "on_")), "rt.EventOf(c." .. def.id .. ", ." .. zig_pay[def.payload] .. ")")
     end
   end
-  if virtualized(control) then zig_decl(lines, "items", "rt.Virtual") end
+  if virtualized(control) then
+    zig_decl(lines, control.token == "tree" and "item" or "items", "rt.Virtual")
+  end
   for _, p in ipairs(control.extra or {}) do
     if p == "XTK_PROP_GROUPS" then zig_decl(lines, "groups", "rt.Groups") end
   end
@@ -695,6 +705,11 @@ local function zig()
     "pub const compose = rt.compose;",
     "pub const Str = rt.Str;",
     "pub const Style = rt.Style;",
+    "pub const PixelFormat = rt.PixelFormat;",
+    "pub const imageSource = rt.imageSource;",
+    "pub const imagePixels = rt.imagePixels;",
+    "pub const imagePixelsUpdate = rt.imagePixelsUpdate;",
+    "pub const imagePixelsFree = rt.imagePixelsFree;",
     "pub const sep = rt.sep;",
     "pub fn menusep(ui: anytype) El {",
     "    return rt.build(ui, schema.menuitem, c.XTK_CTRL_MENUITEM, &c.flux_ctrl_menuitem, .{});",
@@ -820,7 +835,7 @@ local function cython_ids()
     declare(s.prop)
     declare(s.value)
   end
-  for _, id in ipairs({"XTK_CTRL_LISTITEM", "XTK_CTRL_GROUPHEADER", "XTK_PROP_GROUPS", "XTK_PROP_REALIZED_FIRST", "XTK_PROP_ITEM_COUNT", "XTK_PROP_ITEM_HEIGHT",
+  for _, id in ipairs({"XTK_CTRL_TREE", "XTK_CTRL_LISTITEM", "XTK_CTRL_TREEITEM", "XTK_CTRL_GROUPHEADER", "XTK_PROP_GROUPS", "XTK_PROP_REALIZED_FIRST", "XTK_PROP_ITEM_COUNT", "XTK_PROP_ITEM_HEIGHT",
     "XTK_PROP_ENABLED", "XTK_PROP_TAB_STOP", "XTK_PROP_TAB_INDEX", "XTK_PROP_TAB_NAV",
     "XTK_EVENT_REALIZE", "XTK_EVENT_KEY_DOWN", "XTK_EVENT_KEY_UP",
     "XTK_KEY_MOD_NONE", "XTK_KEY_MOD_SHIFT", "XTK_KEY_MOD_CTRL", "XTK_KEY_MOD_ALT", "XTK_KEY_MOD_META", "XTK_KEY_MOD_REPEAT",
@@ -981,8 +996,14 @@ local function pyi_params(control)
   for _, def in ipairs(control_events(control)) do
     params[#params + 1] = py_event_name(def) .. ": " .. py_payload[def.payload][2] .. " | None = None"
   end
-  if virtualized(control) then params[#params + 1] = "virtual: Items[Msg] | None = None" 
-    params[#params + 1] = "groups: tuple[Sequence[int], Callable[[int], El[Msg]]] | None = None"
+  if virtualized(control) then
+    if control.token == "tree" then
+      params[#params + 1] = "item: Callable[[int], El[Msg]] | None = None"
+      params[#params + 1] = "virtual: Items[Msg] | None = None"
+    else
+      params[#params + 1] = "virtual: Items[Msg] | None = None"
+      params[#params + 1] = "groups: tuple[Sequence[int], Callable[[int], El[Msg]]] | None = None"
+    end
   end
   for _, param in ipairs(py_models[control.model] or {}) do params[#params + 1] = param end
   return params
@@ -1032,15 +1053,21 @@ local function cython_pyi()
     "def region(key: object, build: Callable[[], El[Msg]], /) -> El[Msg]: ...",
     "def invalidate(key: object, /) -> bool: ...",
     "def set_backdrop(backdrop: Backdrop | int, /) -> bool: ...",
+    "class PixelFormat(IntEnum):",
+    "    BGRA8: int",
+    "    RGBA8: int",
+    "    BGRA8_PREMUL: int",
+    "    RGBA8_PREMUL: int",
     "def image_source(path: str, /) -> int: ...",
+    "def image_pixels(pixels: bytes | bytearray | memoryview, width: int, height: int, stride: int = 0, format: PixelFormat | int = PixelFormat.BGRA8, /) -> int: ...",
+    "def image_pixels_update(res: int, pixels: bytes | bytearray | memoryview, width: int, height: int, stride: int = 0, format: PixelFormat | int = PixelFormat.BGRA8, /) -> bool: ...",
+    "def image_pixels_free(res: int, /) -> None: ...",
     "def animations_enabled() -> bool: ...",
     "def set_animations(mode: int, /) -> None: ...",
     "def styled(el: El[Msg], *, bg: int | None = None, border: int | None = None, radius: float | None = None, border_w: float | None = None, opacity: float | None = None, tx: float | None = None, ty: float | None = None, sx: float | None = None, sy: float | None = None, rot: float | None = None) -> El[Msg]: ...",
     "def motion(el: El[Msg], *, implicit_mask: int = 0, opacity_dur: float = 0, transform_dur: float = 0, brush_dur: float = 0, enter_exit: ThemeTransitionKind | int | None = None) -> El[Msg]: ...",
     "def connected(el: El[Msg], key: str, kind: ConnectedKind | int, /) -> El[Msg]: ...",
     "def connected_coord(el: El[Msg], key: str, /) -> El[Msg]: ...",
-    "def nav_transition(prev: int, next: int, mode: NavPaneMode | int, /) -> int: ...",
-    "def set_backdrop(backdrop: Backdrop | int, /) -> bool: ...",
     "def nav_transition(prev: int, next: int, mode: NavPaneMode | int, /) -> int: ...",
     "",
     "",
@@ -1245,6 +1272,8 @@ local function haskell_controls()
   add(lines, "",
     "menusep :: El msg",
     "menusep = element #{const XTK_CTRL_MENUITEM} [] []", "",
+    "colitemOf :: [Attr Colitem msg] -> [El msg] -> El msg",
+    "colitemOf = element #{const XTK_CTRL_COLITEM}", "",
     "contextMenu :: [El msg] -> El msg -> El msg",
     "contextMenu items el = withKids el [element #{const XTK_CTRL_MENUFLY} [] items]", "",
     "radiogroupOf :: P.Maybe T.Text -> [T.Text] -> [Attr Radiogroup msg] -> El msg",
@@ -1404,18 +1433,23 @@ local function haskell_attr()
       end
     end
   end
-  local virtual = {}
+  local virtual, grouped = {}, {}
   for _, control in ipairs(catalog.public) do
-    if virtualized(control) then virtual[#virtual + 1] = hs_tag(control) end
+    if virtualized(control) then
+      virtual[#virtual + 1] = hs_tag(control)
+      if control.token ~= "tree" then grouped[#grouped + 1] = hs_tag(control) end
+    end
   end
   add(lines, "", "class HasVirtualItems c where",
     "  virtualItems :: P.Int -> (P.Int -> El msg) -> Attr c msg",
     "  virtualItems = items_")
   for _, tag in ipairs(virtual) do add(lines, "", "instance HasVirtualItems " .. tag) end
+  add(lines, "", "treeItem :: (P.Int -> El msg) -> Attr Tree msg",
+    "treeItem = items_ 0")
   add(lines, "", "class HasGroups c where",
     "  groups :: [P.Int] -> (P.Int -> El msg) -> Attr c msg",
     "  groups = groups_")
-  for _, tag in ipairs(virtual) do add(lines, "", "instance HasGroups " .. tag) end
+  for _, tag in ipairs(grouped) do add(lines, "", "instance HasGroups " .. tag) end
   add(lines, "")
   return join(lines), order, groups
 end
@@ -1447,7 +1481,7 @@ local hs_common = {
   "w", "h", "grow", "shrink", "gap", "p", "px", "py", "m", "mx", "my", "ml", "mt", "mr", "mb", "padding", "margin",
   "items", "justify", "wrap", "fill", "alignself", "fontsize", "fontweight", "fontfamily", "fg", "textwrap", "style",
   "icon", "enabled", "checked", "sel", "selranges", "value", "tip", "a11y", "lang", "tabstop", "tabindex", "tabnav", "itemh",
-  "virtualItems", "dl", "stroke", "strokewidth", "stretch",
+  "virtualItems", "treeItem", "dl", "stroke", "strokewidth", "stretch",
 }
 
 local function haskell_prelude(attr_names, groups)
@@ -1712,8 +1746,12 @@ local function go_control(control)
   if has_a11y(control) then go_method(lines, "c", typ, "A11y", "a A11y", "c.el.a11y(a)") end
   for _, def in ipairs(control_events(control)) do go_event(lines, typ, def) end
   if virtualized(control) then
-    go_method(lines, "c", typ, "Items", "count int, item func(int) Child", "c.el.items(count, item)")
-    go_method(lines, "c", typ, "Groups", "counts []int, header func(int) Child", "c.el.groups(counts, header)")
+    if control.token == "tree" then
+      go_method(lines, "c", typ, "Item", "item func(int) Child", "c.el.items(0, item)")
+    else
+      go_method(lines, "c", typ, "Items", "count int, item func(int) Child", "c.el.items(count, item)")
+      go_method(lines, "c", typ, "Groups", "counts []int, header func(int) Child", "c.el.groups(counts, header)")
+    end
   end
   for _, m in ipairs(go_models[control.model] or {}) do go_method(lines, "c", typ, m[1], m[2], m[3]) end
   for _, m in ipairs(go_extras_for(control.token)) do go_method(lines, "c", typ, m[1], m[2], m[3]) end

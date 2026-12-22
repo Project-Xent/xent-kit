@@ -8,10 +8,12 @@
 
 enum
 {
-	XTK_TREE_MODEL_VERSION  = 1u,
-	XTK_TREE_MODEL_EXPANDED = 1u << 0,
-	XTK_TREE_MODEL_DISABLED = 1u << 1,
-	XTK_TREE_MODEL_CHECKED  = 1u << 2,
+	XTK_TREE_MODEL_VERSION    = 2u,
+	XTK_TREE_MODEL_EXPANDED   = 1u << 0,
+	XTK_TREE_MODEL_DISABLED   = 1u << 1,
+	XTK_TREE_MODEL_CHECKED    = 1u << 2,
+	XTK_TREE_MODEL_HEADER     = 1u << 3,
+	XTK_TREE_MODEL_UNREALIZED = 1u << 4,
 };
 
 typedef struct XtkTreeModelView {
@@ -25,6 +27,8 @@ typedef struct XtkTreeModelItemView {
 	uint32_t    flags;
 	char const *text;
 	char const *icon;
+	char const *expanded_glyph;
+	char const *collapsed_glyph;
 } XtkTreeModelItemView;
 
 uint32_t xtk_treemodel_size(XtkTreeDesc const *desc);

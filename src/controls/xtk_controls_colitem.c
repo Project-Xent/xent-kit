@@ -150,6 +150,22 @@ bool xtk_colitem_setalign(XtkScene *scene, XtkCtrl control, XtkTextAlign value, 
 	return xtk_ctrl_setenum(scene, control, XTK_PROP_TEXT_ALIGN, value, change);
 }
 
+bool xtk_colitem_setpl(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
+	return xtk_ctrl_setf32(scene, control, XTK_PROP_PADDING_LEFT, value, change);
+}
+
+bool xtk_colitem_setpt(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
+	return xtk_ctrl_setf32(scene, control, XTK_PROP_PADDING_TOP, value, change);
+}
+
+bool xtk_colitem_setpr(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
+	return xtk_ctrl_setf32(scene, control, XTK_PROP_PADDING_RIGHT, value, change);
+}
+
+bool xtk_colitem_setpb(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
+	return xtk_ctrl_setf32(scene, control, XTK_PROP_PADDING_BOTTOM, value, change);
+}
+
 bool xtk_colitem_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_ENABLED, value, change);
 }

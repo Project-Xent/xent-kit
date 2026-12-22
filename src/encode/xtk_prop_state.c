@@ -233,16 +233,76 @@ static bool is_model_prop(XtkPropertyId id) {
 	return id == XTK_PROP_ITEMS || id == XTK_PROP_NAV_MODEL || id == XTK_PROP_GROUPS || id == XTK_PROP_CANVAS_DL;
 }
 
-static XtkValue default_value(XtkPropertyId id, XtkValueKind kind) {
+static bool default_bool(XtkCtrlId type, XtkPropertyId id) {
+	switch (id) {
+	case XTK_PROP_ENABLED            :
+	case XTK_PROP_SETTINGS_VISIBLE   :
+	case XTK_PROP_ALWAYS_SHOW_HEADER :
+	case XTK_PROP_ICON_VISIBLE       :
+	case XTK_PROP_OPEN_CLOSE_ANIM    :
+	case XTK_PROP_PRIMARY_ENABLED    :
+	case XTK_PROP_SECONDARY_ENABLED  :
+	case XTK_PROP_CONSTRAIN_TO_ROOT  :
+	case XTK_PROP_CAN_REORDER        :
+	case XTK_PROP_THUMB_TOOLTIP      :
+	case XTK_PROP_A11Y_DATA_VALID    : return true;
+	case XTK_PROP_CLOSABLE           : return type == XTK_CTRL_DIALOG;
+	case XTK_PROP_SHOW_PANE_TOGGLE   : return type == XTK_CTRL_NAV;
+	case XTK_PROP_TEXT_WRAP          : return type == XTK_CTRL_TEXT;
+	case XTK_PROP_TAB_STOP           : return xtk_catalog_tabstop(type);
+	default                          : return false;
+	}
+}
+
+static int32_t default_i32(XtkCtrlId type, XtkPropertyId id) {
+	switch (id) {
+	case XTK_PROP_REPEAT_DELAY    : return XTK_REPEAT_DELAY_DEFAULT;
+	case XTK_PROP_REPEAT_INTERVAL : return XTK_REPEAT_INTERVAL_DEFAULT;
+	case XTK_PROP_TAB_INDEX       : return INT32_MAX;
+	case XTK_PROP_SELECTED_INDEX  : return type == XTK_CTRL_TREE ? -1 : 0;
+	default                       : return 0;
+	}
+}
+
+static float default_f32(XtkCtrlId type, XtkPropertyId id) {
+	switch (id) {
+	case XTK_PROP_WIDTH              :
+	case XTK_PROP_HEIGHT             :
+	case XTK_PROP_CACHE_LENGTH       : return NAN;
+	case XTK_PROP_STROKE_WIDTH       :
+	case XTK_PROP_STYLE_OPACITY      :
+	case XTK_PROP_STYLE_SX           :
+	case XTK_PROP_STYLE_SY           : return 1.0f;
+	case XTK_PROP_STROKE_MITER_LIMIT : return 10.0f;
+	case XTK_PROP_PADDING_LEFT       :
+	case XTK_PROP_PADDING_RIGHT      : return type == XTK_CTRL_COLITEM ? 8.0f : 0.0f;
+	default                          : return 0.0f;
+	}
+}
+
+static uint32_t default_enum(XtkCtrlId type, XtkPropertyId id) {
+	return type == XTK_CTRL_MENUFLY && id == XTK_PROP_PLACEMENT ? ( uint32_t ) XTK_FLYOUT_PLACE_AUTO : 0u;
+}
+
+static char const *default_string(XtkPropertyId id) {
+	if (id == XTK_PROP_ON_CONTENT) return "On";
+	return id == XTK_PROP_OFF_CONTENT ? "Off" : "";
+}
+
+static XtkValue default_value(XtkCtrlId type, XtkPropertyId id, XtkValueKind kind) {
 	XtkValue value = {.kind = kind};
-	if (id == XTK_PROP_WIDTH || id == XTK_PROP_HEIGHT) value.u.f32 = NAN;
-	if (id == XTK_PROP_STROKE_WIDTH) value.u.f32 = 1.0f;
-	if (id == XTK_PROP_STROKE_MITER_LIMIT) value.u.f32 = 10.0f;
-	if (id == XTK_PROP_ENABLED || id == XTK_PROP_SETTINGS_VISIBLE || id == XTK_PROP_ALWAYS_SHOW_HEADER)
-		value.u.b = true;
-	if (kind == XTK_VALUE_STRING) {
-		value.u.string.data = "";
-		value.u.string.len  = 0u;
+	switch (kind) {
+	case XTK_VALUE_BOOL   : value.u.b = default_bool(type, id); break;
+	case XTK_VALUE_I32    : value.u.i32 = default_i32(type, id); break;
+	case XTK_VALUE_F32    : value.u.f32 = default_f32(type, id); break;
+	case XTK_VALUE_ENUM   : value.u.u32 = default_enum(type, id); break;
+	case XTK_VALUE_STRING : {
+		char const *text    = default_string(id);
+		value.u.string.data = ( char * ) text;
+		value.u.string.len  = ( uint32_t ) strlen(text);
+		break;
+	}
+	default : break;
 	}
 	return value;
 }
@@ -262,10 +322,12 @@ static bool emit_same_id(
 	return xtk_batch_set(batch, target, next->id, next->value, echo->stamp);
 }
 
-static bool emit_removed(XtkBatch *batch, XtkNodeRef target, XtkPropSlot const *old, bool skip_model, bool *changed) {
+static bool emit_removed(
+  XtkBatch *batch, XtkNodeRef target, XtkCtrlId type, XtkPropSlot const *old, bool skip_model, bool *changed
+) {
 	if (skip_model && is_model_prop(old->id)) return true;
 	*changed       = true;
-	XtkValue value = default_value(old->id, old->value.kind);
+	XtkValue value = default_value(type, old->id, old->value.kind);
 	return xtk_batch_set(batch, target, old->id, value, (XtkChangeStamp) {0});
 }
 
@@ -276,8 +338,8 @@ emit_added(XtkBatch *batch, XtkNodeRef target, XtkPropPatch const *next, XtkEcho
 }
 
 static bool diff_step(
-  XtkBatch *batch, XtkNodeRef target, XtkPropState const *old, uint32_t old_count, XtkPropView next, bool skip_model,
-  XtkEcho const *echo, uint32_t *pi, uint32_t *pj, bool *changed
+  XtkBatch *batch, XtkNodeRef target, XtkCtrlId type, XtkPropState const *old, uint32_t old_count, XtkPropView next,
+  bool skip_model, XtkEcho const *echo, uint32_t *pi, uint32_t *pj, bool *changed
 ) {
 	XtkPropertyId oid = old->items [*pi].id;
 	XtkPropertyId nid = next.items [*pj].id;
@@ -287,33 +349,33 @@ static bool diff_step(
 		(*pj)++;
 		return true;
 	}
-	if (oid < nid) return emit_removed(batch, target, &old->items [(*pi)++], skip_model, changed);
+	if (oid < nid) return emit_removed(batch, target, type, &old->items [(*pi)++], skip_model, changed);
 	return emit_added(batch, target, &next.items [(*pj)++], echo, changed);
 	( void ) old_count;
 }
 
 static bool diff_drain_tails(
-  XtkBatch *batch, XtkNodeRef target, XtkPropState const *old, uint32_t old_count, XtkPropView next, bool skip_model,
-  XtkEcho const *echo, uint32_t i, uint32_t j, bool *changed
+  XtkBatch *batch, XtkNodeRef target, XtkCtrlId type, XtkPropState const *old, uint32_t old_count, XtkPropView next,
+  bool skip_model, XtkEcho const *echo, uint32_t i, uint32_t j, bool *changed
 ) {
 	while (i < old_count)
-		if (!emit_removed(batch, target, &old->items [i++], skip_model, changed)) return false;
+		if (!emit_removed(batch, target, type, &old->items [i++], skip_model, changed)) return false;
 	while (j < next.count)
 		if (!emit_added(batch, target, &next.items [j++], echo, changed)) return false;
 	return true;
 }
 
 bool xtk_propstate_diff(
-  XtkBatch *batch, XtkNodeRef target, XtkPropState const *old, XtkPropView next, bool skip_model, XtkEcho const *echo,
-  bool *changed
+  XtkBatch *batch, XtkNodeRef target, XtkCtrlId type, XtkPropState const *old, XtkPropView next, bool skip_model,
+  XtkEcho const *echo, bool *changed
 ) {
 	if (!batch || !changed) return false;
 	*changed           = false;
 	uint32_t old_count = old ? old->count : 0u;
 	uint32_t i = 0u, j = 0u;
 	while (i < old_count && j < next.count)
-		if (!diff_step(batch, target, old, old_count, next, skip_model, echo, &i, &j, changed)) return false;
-	return diff_drain_tails(batch, target, old, old_count, next, skip_model, echo, i, j, changed);
+		if (!diff_step(batch, target, type, old, old_count, next, skip_model, echo, &i, &j, changed)) return false;
+	return diff_drain_tails(batch, target, type, old, old_count, next, skip_model, echo, i, j, changed);
 }
 
 static bool detach_inline_blob(XtkPropSlot *dst, XtkPropSlot const *src) {

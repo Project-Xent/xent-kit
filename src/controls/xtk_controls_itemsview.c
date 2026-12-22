@@ -200,6 +200,18 @@ bool xtk_itemsview_setinvoked(XtkScene *scene, XtkCtrl control, bool value, XtkC
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_ITEM_INVOKED_ENABLED, value, change);
 }
 
+bool xtk_itemsview_setmulticheck(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_MULTI_CHECKBOX, value, change);
+}
+
+bool xtk_itemsview_setfollowfocus(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_SELECTION_FOLLOWS_FOCUS, value, change);
+}
+
+bool xtk_itemsview_setcachelen(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
+	return xtk_ctrl_setf32(scene, control, XTK_PROP_CACHE_LENGTH, value, change);
+}
+
 bool xtk_itemsview_setfirst(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
 	return xtk_ctrl_seti32(scene, control, XTK_PROP_REALIZED_FIRST, value, change);
 }

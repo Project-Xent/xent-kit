@@ -20,13 +20,21 @@ static_assert(sizeof(XtkAccessView) == sizeof(uint32_t), "enum size fits uint32_
 static_assert(sizeof(XtkAppBarMode) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkBadgeMode) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkButtonStyle) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkCalendarDisplayMode) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkCalendarMode) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkCasing) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkClickMode) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkClock) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkConnectedKind) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkDialogButton) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkDropOperation) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkDynamicOverflowAction) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkElementLabel) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkExpandDirection) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkFillRule) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkFlyoutPlacement) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkFlyoutShowMode) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkFontStyle) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkFontWeight) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkHeadingLevel) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkImageStretch) == sizeof(uint32_t), "enum size fits uint32_t");
@@ -34,31 +42,44 @@ static_assert(sizeof(XtkInfoBarSeverity) == sizeof(uint32_t), "enum size fits ui
 static_assert(sizeof(XtkKeyCode) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkLabelPosition) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkLandmark) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkLightDismissOverlay) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkLineCap) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkLineJoin) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkListSelMode) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkLiveSetting) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkMenuItemKind) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkNavBackButton) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkNavDisplayMode) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkNavKind) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkNavPaneMode) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkNavSlot) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkNavTitleBar) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkNavTransitionKind) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkNumberValidation) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkOverflowButton) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkPagerButtonVis) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkPagerDisplayMode) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkPipsNavVis) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkPipsWrap) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkProgressState) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkPullDirection) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkRevealMode) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkScrollBarIndicator) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkScrollBarVis) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkScrollMode) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkSliderSnap) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkSortDirection) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkSpectrum) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkSpectrumShape) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkSpinPlacement) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkSplitViewDisplayMode) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkSplitViewPanePlacement) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkStackDirection) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkStretch) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkTabCloseOverlay) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkTabNav) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkTabWidthMode) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkTeachTipHeroPlacement) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkTeachingTipPlacement) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkTeachingTipTail) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkTextAlign) == sizeof(uint32_t), "enum size fits uint32_t");
@@ -67,6 +88,7 @@ static_assert(sizeof(XtkThemeTransitionKind) == sizeof(uint32_t), "enum size fit
 static_assert(sizeof(XtkTickPlacement) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkTitleBarSlot) == sizeof(uint32_t), "enum size fits uint32_t");
 static_assert(sizeof(XtkTreeSelMode) == sizeof(uint32_t), "enum size fits uint32_t");
+static_assert(sizeof(XtkVerticalTipPlacement) == sizeof(uint32_t), "enum size fits uint32_t");
 
 static XtkCtrlField const k_a11y_fields [29] = {
   {( uint16_t ) (offsetof(XtkLayoutProps, tip) - offsetof(XtkLayoutProps, tip)),
@@ -293,7 +315,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_text [21] = {
+static XtkCtrlField const k_fields_text [23] = {
   {( uint16_t ) offsetof(XtkTextProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkTextProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkTextProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -306,23 +328,25 @@ static XtkCtrlField const k_fields_text [21] = {
    XTK_VALUE_STRING},
   {( uint16_t ) offsetof(XtkTextProps, fontsize), 0u, XTK_PROP_FONT_SIZE, 38u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkTextProps, fontweight), 0u, XTK_PROP_FONT_WEIGHT, 39u, XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkTextProps, textalign), 0u, XTK_PROP_TEXT_ALIGN, 40u, XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkTextProps, fg), 0u, XTK_PROP_FOREGROUND, 41u, XTK_VALUE_COLOR},
-  {( uint16_t ) offsetof(XtkTextProps, maxlines), 0u, XTK_PROP_MAX_LINES, 42u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkTextProps, trim), 0u, XTK_PROP_TEXT_TRIM, 43u, XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkTextProps, textwrap), 0u, XTK_PROP_TEXT_WRAP, 44u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkTextProps, selectable), 0u, XTK_PROP_SELECTABLE, 45u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkTextProps, fontstyle), 0u, XTK_PROP_FONT_STYLE, 40u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkTextProps, decorations), 0u, XTK_PROP_TEXT_DECORATIONS, 41u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkTextProps, textalign), 0u, XTK_PROP_TEXT_ALIGN, 42u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkTextProps, fg), 0u, XTK_PROP_FOREGROUND, 43u, XTK_VALUE_COLOR},
+  {( uint16_t ) offsetof(XtkTextProps, maxlines), 0u, XTK_PROP_MAX_LINES, 44u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkTextProps, trim), 0u, XTK_PROP_TEXT_TRIM, 45u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkTextProps, textwrap), 0u, XTK_PROP_TEXT_WRAP, 46u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkTextProps, selectable), 0u, XTK_PROP_SELECTABLE, 47u, XTK_VALUE_BOOL},
   {( uint16_t ) offsetof(XtkTextProps, fontfamily), ( uint16_t ) offsetof(XtkTextProps, fontfamily_len),
-   XTK_PROP_FONT_FAMILY, 46u, XTK_VALUE_STRING},
-  {( uint16_t ) offsetof(XtkTextProps, tabstop), 0u, XTK_PROP_TAB_STOP, 47u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkTextProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 48u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkTextProps, tabnav), 0u, XTK_PROP_TAB_NAV, 49u, XTK_VALUE_ENUM},
+   XTK_PROP_FONT_FAMILY, 48u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkTextProps, tabstop), 0u, XTK_PROP_TAB_STOP, 49u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkTextProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 50u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkTextProps, tabnav), 0u, XTK_PROP_TAB_NAV, 51u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_text = {
   .fields      = k_fields_text,
   .a11y_offset = ( uint16_t ) offsetof(XtkTextProps, tip),
   .pre_count   = 9u,
-  .field_count = 21u,
+  .field_count = 23u,
   .a11y_bit    = 9u,
   .has_a11y    = 1u,
 };
@@ -335,7 +359,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_button [15] = {
+static XtkCtrlField const k_fields_button [16] = {
   {( uint16_t ) offsetof(XtkButtonProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkButtonProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkButtonProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -350,15 +374,16 @@ static XtkCtrlField const k_fields_button [15] = {
   {( uint16_t ) offsetof(XtkButtonProps, icon), ( uint16_t ) offsetof(XtkButtonProps, icon_len), XTK_PROP_ICON, 39u,
    XTK_VALUE_STRING},
   {( uint16_t ) offsetof(XtkButtonProps, style), 0u, XTK_PROP_BUTTON_STYLE, 40u, XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkButtonProps, tabstop), 0u, XTK_PROP_TAB_STOP, 41u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkButtonProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 42u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkButtonProps, tabnav), 0u, XTK_PROP_TAB_NAV, 43u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkButtonProps, clickmode), 0u, XTK_PROP_CLICK_MODE, 41u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkButtonProps, tabstop), 0u, XTK_PROP_TAB_STOP, 44u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkButtonProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 45u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkButtonProps, tabnav), 0u, XTK_PROP_TAB_NAV, 46u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_button = {
   .fields      = k_fields_button,
   .a11y_offset = ( uint16_t ) offsetof(XtkButtonProps, tip),
   .pre_count   = 9u,
-  .field_count = 15u,
+  .field_count = 16u,
   .a11y_bit    = 9u,
   .has_a11y    = 1u,
 };
@@ -371,7 +396,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_toggle [14] = {
+static XtkCtrlField const k_fields_toggle [15] = {
   {( uint16_t ) offsetof(XtkToggleProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkToggleProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkToggleProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -384,15 +409,16 @@ static XtkCtrlField const k_fields_toggle [14] = {
    XTK_VALUE_STRING},
   {( uint16_t ) offsetof(XtkToggleProps, enabled), 0u, XTK_PROP_ENABLED, 38u, XTK_VALUE_BOOL},
   {( uint16_t ) offsetof(XtkToggleProps, checked), 0u, XTK_PROP_CHECKED, 39u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkToggleProps, tabstop), 0u, XTK_PROP_TAB_STOP, 40u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkToggleProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 41u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkToggleProps, tabnav), 0u, XTK_PROP_TAB_NAV, 42u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkToggleProps, clickmode), 0u, XTK_PROP_CLICK_MODE, 40u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkToggleProps, tabstop), 0u, XTK_PROP_TAB_STOP, 45u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkToggleProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 46u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkToggleProps, tabnav), 0u, XTK_PROP_TAB_NAV, 47u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_toggle = {
   .fields      = k_fields_toggle,
   .a11y_offset = ( uint16_t ) offsetof(XtkToggleProps, tip),
   .pre_count   = 9u,
-  .field_count = 14u,
+  .field_count = 15u,
   .a11y_bit    = 9u,
   .has_a11y    = 1u,
 };
@@ -405,7 +431,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_checkbox [16] = {
+static XtkCtrlField const k_fields_checkbox [17] = {
   {( uint16_t ) offsetof(XtkCheckBoxProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkCheckBoxProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkCheckBoxProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -420,15 +446,94 @@ static XtkCtrlField const k_fields_checkbox [16] = {
   {( uint16_t ) offsetof(XtkCheckBoxProps, checked), 0u, XTK_PROP_CHECKED, 39u, XTK_VALUE_BOOL},
   {( uint16_t ) offsetof(XtkCheckBoxProps, indeterminate), 0u, XTK_PROP_INDETERMINATE, 40u, XTK_VALUE_BOOL},
   {( uint16_t ) offsetof(XtkCheckBoxProps, threestate), 0u, XTK_PROP_IS_THREE_STATE, 41u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkCheckBoxProps, tabstop), 0u, XTK_PROP_TAB_STOP, 42u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkCheckBoxProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 43u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkCheckBoxProps, tabnav), 0u, XTK_PROP_TAB_NAV, 44u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkCheckBoxProps, clickmode), 0u, XTK_PROP_CLICK_MODE, 42u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkCheckBoxProps, tabstop), 0u, XTK_PROP_TAB_STOP, 43u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkCheckBoxProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 44u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkCheckBoxProps, tabnav), 0u, XTK_PROP_TAB_NAV, 45u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_checkbox = {
   .fields      = k_fields_checkbox,
   .a11y_offset = ( uint16_t ) offsetof(XtkCheckBoxProps, tip),
   .pre_count   = 9u,
+  .field_count = 17u,
+  .a11y_bit    = 9u,
+  .has_a11y    = 1u,
+};
+static_assert(
+  offsetof(XtkToggleProps, set) == 0u && offsetof(XtkToggleProps, stamp) == offsetof(XtkLayoutProps, stamp),
+  "header prefix"
+);
+static_assert(
+  offsetof(XtkToggleProps, lang_len) - offsetof(XtkToggleProps, tip)
+    == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
+  "a11y span"
+);
+static XtkCtrlField const k_fields_radio [16] = {
+  {( uint16_t ) offsetof(XtkToggleProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, self), 0u, XTK_PROP_ALIGN_SELF, 3u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkToggleProps, ml), 0u, XTK_PROP_MARGIN_LEFT, 4u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, mt), 0u, XTK_PROP_MARGIN_TOP, 5u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, mr), 0u, XTK_PROP_MARGIN_RIGHT, 6u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, mb), 0u, XTK_PROP_MARGIN_BOTTOM, 7u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, text), ( uint16_t ) offsetof(XtkToggleProps, text_len), XTK_PROP_TEXT, 8u,
+   XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkToggleProps, enabled), 0u, XTK_PROP_ENABLED, 38u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkToggleProps, checked), 0u, XTK_PROP_CHECKED, 39u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkToggleProps, clickmode), 0u, XTK_PROP_CLICK_MODE, 40u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkToggleProps, groupname), ( uint16_t ) offsetof(XtkToggleProps, groupname_len),
+   XTK_PROP_GROUP_NAME, 41u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkToggleProps, tabstop), 0u, XTK_PROP_TAB_STOP, 45u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkToggleProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 46u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkToggleProps, tabnav), 0u, XTK_PROP_TAB_NAV, 47u, XTK_VALUE_ENUM},
+};
+XtkCtrlPack const xtk_pack_radio = {
+  .fields      = k_fields_radio,
+  .a11y_offset = ( uint16_t ) offsetof(XtkToggleProps, tip),
+  .pre_count   = 9u,
   .field_count = 16u,
+  .a11y_bit    = 9u,
+  .has_a11y    = 1u,
+};
+static_assert(
+  offsetof(XtkToggleProps, set) == 0u && offsetof(XtkToggleProps, stamp) == offsetof(XtkLayoutProps, stamp),
+  "header prefix"
+);
+static_assert(
+  offsetof(XtkToggleProps, lang_len) - offsetof(XtkToggleProps, tip)
+    == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
+  "a11y span"
+);
+static XtkCtrlField const k_fields_switch [18] = {
+  {( uint16_t ) offsetof(XtkToggleProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, self), 0u, XTK_PROP_ALIGN_SELF, 3u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkToggleProps, ml), 0u, XTK_PROP_MARGIN_LEFT, 4u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, mt), 0u, XTK_PROP_MARGIN_TOP, 5u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, mr), 0u, XTK_PROP_MARGIN_RIGHT, 6u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, mb), 0u, XTK_PROP_MARGIN_BOTTOM, 7u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, text), ( uint16_t ) offsetof(XtkToggleProps, text_len), XTK_PROP_TEXT, 8u,
+   XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkToggleProps, enabled), 0u, XTK_PROP_ENABLED, 38u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkToggleProps, checked), 0u, XTK_PROP_CHECKED, 39u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkToggleProps, clickmode), 0u, XTK_PROP_CLICK_MODE, 40u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkToggleProps, header), ( uint16_t ) offsetof(XtkToggleProps, header_len), XTK_PROP_HEADER,
+   42u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkToggleProps, oncontent), ( uint16_t ) offsetof(XtkToggleProps, oncontent_len),
+   XTK_PROP_ON_CONTENT, 43u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkToggleProps, offcontent), ( uint16_t ) offsetof(XtkToggleProps, offcontent_len),
+   XTK_PROP_OFF_CONTENT, 44u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkToggleProps, tabstop), 0u, XTK_PROP_TAB_STOP, 45u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkToggleProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 46u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkToggleProps, tabnav), 0u, XTK_PROP_TAB_NAV, 47u, XTK_VALUE_ENUM},
+};
+XtkCtrlPack const xtk_pack_switch = {
+  .fields      = k_fields_switch,
+  .a11y_offset = ( uint16_t ) offsetof(XtkToggleProps, tip),
+  .pre_count   = 9u,
+  .field_count = 18u,
   .a11y_bit    = 9u,
   .has_a11y    = 1u,
 };
@@ -441,38 +546,43 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_slider [25] = {
-  {( uint16_t ) offsetof(XtkSliderProps, w),           0u, XTK_PROP_WIDTH,           0u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSliderProps, h),           0u, XTK_PROP_HEIGHT,          1u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSliderProps, grow),        0u, XTK_PROP_GROW,            2u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSliderProps, self),        0u, XTK_PROP_ALIGN_SELF,      3u,  XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkSliderProps, ml),          0u, XTK_PROP_MARGIN_LEFT,     4u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSliderProps, mt),          0u, XTK_PROP_MARGIN_TOP,      5u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSliderProps, mr),          0u, XTK_PROP_MARGIN_RIGHT,    6u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSliderProps, mb),          0u, XTK_PROP_MARGIN_BOTTOM,   7u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSliderProps, enabled),     0u, XTK_PROP_ENABLED,         37u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkSliderProps, min),         0u, XTK_PROP_MIN_F32,         38u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSliderProps, max),         0u, XTK_PROP_MAX_F32,         39u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSliderProps, value),       0u, XTK_PROP_VALUE_F32,       40u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSliderProps, step),        0u, XTK_PROP_STEP_F32,        41u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSliderProps, tick),        0u, XTK_PROP_TICK_FREQUENCY,  42u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSliderProps, tickplace),   0u, XTK_PROP_TICK_PLACEMENT,  43u, XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkSliderProps, snapsto),     0u, XTK_PROP_SLIDER_SNAPS_TO, 44u, XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkSliderProps, smallchange), 0u, XTK_PROP_SMALL_CHANGE,    45u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSliderProps, largechange), 0u, XTK_PROP_LARGE_CHANGE,    46u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSliderProps, dir),         0u, XTK_PROP_ORIENTATION,     47u, XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkSliderProps, range),       0u, XTK_PROP_IS_RANGE,        48u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkSliderProps, rangestart),  0u, XTK_PROP_RANGE_START,     49u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSliderProps, rangeend),    0u, XTK_PROP_RANGE_END,       50u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSliderProps, tabstop),     0u, XTK_PROP_TAB_STOP,        51u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkSliderProps, tabindex),    0u, XTK_PROP_TAB_INDEX,       52u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkSliderProps, tabnav),      0u, XTK_PROP_TAB_NAV,         53u, XTK_VALUE_ENUM},
+static XtkCtrlField const k_fields_slider [29] = {
+  {( uint16_t ) offsetof(XtkSliderProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkSliderProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkSliderProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkSliderProps, self), 0u, XTK_PROP_ALIGN_SELF, 3u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkSliderProps, ml), 0u, XTK_PROP_MARGIN_LEFT, 4u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkSliderProps, mt), 0u, XTK_PROP_MARGIN_TOP, 5u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkSliderProps, mr), 0u, XTK_PROP_MARGIN_RIGHT, 6u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkSliderProps, mb), 0u, XTK_PROP_MARGIN_BOTTOM, 7u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkSliderProps, enabled), 0u, XTK_PROP_ENABLED, 37u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkSliderProps, min), 0u, XTK_PROP_MIN_F32, 38u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkSliderProps, max), 0u, XTK_PROP_MAX_F32, 39u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkSliderProps, value), 0u, XTK_PROP_VALUE_F32, 40u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkSliderProps, step), 0u, XTK_PROP_STEP_F32, 41u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkSliderProps, tick), 0u, XTK_PROP_TICK_FREQUENCY, 42u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkSliderProps, tickplace), 0u, XTK_PROP_TICK_PLACEMENT, 43u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkSliderProps, snapsto), 0u, XTK_PROP_SLIDER_SNAPS_TO, 44u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkSliderProps, smallchange), 0u, XTK_PROP_SMALL_CHANGE, 45u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkSliderProps, largechange), 0u, XTK_PROP_LARGE_CHANGE, 46u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkSliderProps, dir), 0u, XTK_PROP_ORIENTATION, 47u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkSliderProps, range), 0u, XTK_PROP_IS_RANGE, 48u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkSliderProps, rangestart), 0u, XTK_PROP_RANGE_START, 49u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkSliderProps, rangeend), 0u, XTK_PROP_RANGE_END, 50u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkSliderProps, reversed), 0u, XTK_PROP_DIRECTION_REVERSED, 51u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkSliderProps, thumbtip), 0u, XTK_PROP_THUMB_TOOLTIP, 52u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkSliderProps, vtip), 0u, XTK_PROP_VERTICAL_TIP_PLACEMENT, 53u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkSliderProps, header), ( uint16_t ) offsetof(XtkSliderProps, header_len), XTK_PROP_HEADER,
+   54u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkSliderProps, tabstop), 0u, XTK_PROP_TAB_STOP, 55u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkSliderProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 56u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkSliderProps, tabnav), 0u, XTK_PROP_TAB_NAV, 57u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_slider = {
   .fields      = k_fields_slider,
   .a11y_offset = ( uint16_t ) offsetof(XtkSliderProps, tip),
   .pre_count   = 8u,
-  .field_count = 25u,
+  .field_count = 29u,
   .a11y_bit    = 8u,
   .has_a11y    = 1u,
 };
@@ -485,7 +595,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_textbox [16] = {
+static XtkCtrlField const k_fields_textbox [24] = {
   {( uint16_t ) offsetof(XtkTextBoxProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkTextBoxProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkTextBoxProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -501,15 +611,25 @@ static XtkCtrlField const k_fields_textbox [16] = {
    XTK_PROP_PLACEHOLDER, 39u, XTK_VALUE_STRING},
   {( uint16_t ) offsetof(XtkTextBoxProps, multiline), 0u, XTK_PROP_MULTILINE, 40u, XTK_VALUE_BOOL},
   {( uint16_t ) offsetof(XtkTextBoxProps, readonly), 0u, XTK_PROP_READ_ONLY, 41u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkTextBoxProps, tabstop), 0u, XTK_PROP_TAB_STOP, 42u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkTextBoxProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 43u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkTextBoxProps, tabnav), 0u, XTK_PROP_TAB_NAV, 44u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkTextBoxProps, header), ( uint16_t ) offsetof(XtkTextBoxProps, header_len), XTK_PROP_HEADER,
+   42u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkTextBoxProps, description), ( uint16_t ) offsetof(XtkTextBoxProps, description_len),
+   XTK_PROP_DESCRIPTION, 43u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkTextBoxProps, maxlength), 0u, XTK_PROP_MAX_LENGTH, 44u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkTextBoxProps, textalign), 0u, XTK_PROP_TEXT_ALIGN, 45u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkTextBoxProps, textwrap), 0u, XTK_PROP_TEXT_WRAP, 46u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkTextBoxProps, casing), 0u, XTK_PROP_CHARACTER_CASING, 47u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkTextBoxProps, selstart), 0u, XTK_PROP_SELECTION_START, 48u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkTextBoxProps, sellength), 0u, XTK_PROP_SELECTION_LENGTH, 49u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkTextBoxProps, tabstop), 0u, XTK_PROP_TAB_STOP, 50u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkTextBoxProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 51u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkTextBoxProps, tabnav), 0u, XTK_PROP_TAB_NAV, 52u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_textbox = {
   .fields      = k_fields_textbox,
   .a11y_offset = ( uint16_t ) offsetof(XtkTextBoxProps, tip),
   .pre_count   = 9u,
-  .field_count = 16u,
+  .field_count = 24u,
   .a11y_bit    = 9u,
   .has_a11y    = 1u,
 };
@@ -522,7 +642,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_scroll [26] = {
+static XtkCtrlField const k_fields_scroll [32] = {
   {( uint16_t ) offsetof(XtkScrollProps, w),        0u, XTK_PROP_WIDTH,           0u,  XTK_VALUE_F32 },
   {( uint16_t ) offsetof(XtkScrollProps, h),        0u, XTK_PROP_HEIGHT,          1u,  XTK_VALUE_F32 },
   {( uint16_t ) offsetof(XtkScrollProps, grow),     0u, XTK_PROP_GROW,            2u,  XTK_VALUE_F32 },
@@ -546,15 +666,21 @@ static XtkCtrlField const k_fields_scroll [26] = {
   {( uint16_t ) offsetof(XtkScrollProps, wrap),     0u, XTK_PROP_WRAP,            49u, XTK_VALUE_ENUM},
   {( uint16_t ) offsetof(XtkScrollProps, x),        0u, XTK_PROP_SCROLL_X,        50u, XTK_VALUE_F32 },
   {( uint16_t ) offsetof(XtkScrollProps, y),        0u, XTK_PROP_SCROLL_Y,        51u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkScrollProps, tabstop),  0u, XTK_PROP_TAB_STOP,        52u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkScrollProps, tabindex), 0u, XTK_PROP_TAB_INDEX,       53u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkScrollProps, tabnav),   0u, XTK_PROP_TAB_NAV,         54u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkScrollProps, hbar),     0u, XTK_PROP_H_SCROLLBAR_VIS, 52u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkScrollProps, vbar),     0u, XTK_PROP_V_SCROLLBAR_VIS, 53u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkScrollProps, hmode),    0u, XTK_PROP_H_SCROLL_MODE,   54u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkScrollProps, vmode),    0u, XTK_PROP_V_SCROLL_MODE,   55u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkScrollProps, hanchor),  0u, XTK_PROP_H_ANCHOR_RATIO,  56u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkScrollProps, vanchor),  0u, XTK_PROP_V_ANCHOR_RATIO,  57u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkScrollProps, tabstop),  0u, XTK_PROP_TAB_STOP,        58u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkScrollProps, tabindex), 0u, XTK_PROP_TAB_INDEX,       59u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkScrollProps, tabnav),   0u, XTK_PROP_TAB_NAV,         60u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_scroll = {
   .fields      = k_fields_scroll,
   .a11y_offset = ( uint16_t ) offsetof(XtkScrollProps, tip),
   .pre_count   = 9u,
-  .field_count = 26u,
+  .field_count = 32u,
   .a11y_bit    = 9u,
   .has_a11y    = 1u,
 };
@@ -642,36 +768,39 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_list [23] = {
-  {( uint16_t ) offsetof(XtkListProps, w),        0u, XTK_PROP_WIDTH,               0u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkListProps, h),        0u, XTK_PROP_HEIGHT,              1u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkListProps, grow),     0u, XTK_PROP_GROW,                2u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkListProps, self),     0u, XTK_PROP_ALIGN_SELF,          3u,  XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkListProps, ml),       0u, XTK_PROP_MARGIN_LEFT,         4u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkListProps, mt),       0u, XTK_PROP_MARGIN_TOP,          5u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkListProps, mr),       0u, XTK_PROP_MARGIN_RIGHT,        6u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkListProps, mb),       0u, XTK_PROP_MARGIN_BOTTOM,       7u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkListProps, enabled),  0u, XTK_PROP_ENABLED,             37u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkListProps, sel),      0u, XTK_PROP_SELECTED_INDEX,      38u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkListProps, nitem),    0u, XTK_PROP_ITEM_COUNT,          39u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkListProps, itemh),    0u, XTK_PROP_ITEM_HEIGHT,         40u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkListProps, itemw),    0u, XTK_PROP_ITEM_WIDTH,          41u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkListProps, ncol),     0u, XTK_PROP_COLUMN_COUNT,        42u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkListProps, mode),     0u, XTK_PROP_SELECTION_MODE,      43u, XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkListProps, first),    0u, XTK_PROP_REALIZED_FIRST,      44u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkListProps, rectsel),  0u, XTK_PROP_RECTANGLE_SELECTION, 45u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkListProps, contentw), 0u, XTK_PROP_CONTENT_WIDTH,       46u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkListProps, x),        0u, XTK_PROP_SCROLL_X,            47u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkListProps, y),        0u, XTK_PROP_SCROLL_Y,            48u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkListProps, tabstop),  0u, XTK_PROP_TAB_STOP,            49u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkListProps, tabindex), 0u, XTK_PROP_TAB_INDEX,           50u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkListProps, tabnav),   0u, XTK_PROP_TAB_NAV,             51u, XTK_VALUE_ENUM},
+static XtkCtrlField const k_fields_list [26] = {
+  {( uint16_t ) offsetof(XtkListProps, w),           0u, XTK_PROP_WIDTH,                   0u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkListProps, h),           0u, XTK_PROP_HEIGHT,                  1u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkListProps, grow),        0u, XTK_PROP_GROW,                    2u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkListProps, self),        0u, XTK_PROP_ALIGN_SELF,              3u,  XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkListProps, ml),          0u, XTK_PROP_MARGIN_LEFT,             4u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkListProps, mt),          0u, XTK_PROP_MARGIN_TOP,              5u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkListProps, mr),          0u, XTK_PROP_MARGIN_RIGHT,            6u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkListProps, mb),          0u, XTK_PROP_MARGIN_BOTTOM,           7u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkListProps, enabled),     0u, XTK_PROP_ENABLED,                 37u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkListProps, sel),         0u, XTK_PROP_SELECTED_INDEX,          38u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkListProps, nitem),       0u, XTK_PROP_ITEM_COUNT,              39u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkListProps, itemh),       0u, XTK_PROP_ITEM_HEIGHT,             40u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkListProps, itemw),       0u, XTK_PROP_ITEM_WIDTH,              41u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkListProps, ncol),        0u, XTK_PROP_COLUMN_COUNT,            42u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkListProps, mode),        0u, XTK_PROP_SELECTION_MODE,          43u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkListProps, first),       0u, XTK_PROP_REALIZED_FIRST,          44u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkListProps, rectsel),     0u, XTK_PROP_RECTANGLE_SELECTION,     45u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkListProps, multicheck),  0u, XTK_PROP_MULTI_CHECKBOX,          46u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkListProps, followfocus), 0u, XTK_PROP_SELECTION_FOLLOWS_FOCUS, 47u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkListProps, cachelen),    0u, XTK_PROP_CACHE_LENGTH,            48u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkListProps, contentw),    0u, XTK_PROP_CONTENT_WIDTH,           49u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkListProps, x),           0u, XTK_PROP_SCROLL_X,                50u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkListProps, y),           0u, XTK_PROP_SCROLL_Y,                51u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkListProps, tabstop),     0u, XTK_PROP_TAB_STOP,                52u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkListProps, tabindex),    0u, XTK_PROP_TAB_INDEX,               53u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkListProps, tabnav),      0u, XTK_PROP_TAB_NAV,                 54u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_list = {
   .fields      = k_fields_list,
   .a11y_offset = ( uint16_t ) offsetof(XtkListProps, tip),
   .pre_count   = 8u,
-  .field_count = 23u,
+  .field_count = 26u,
   .a11y_bit    = 8u,
   .has_a11y    = 1u,
 };
@@ -715,7 +844,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_input [14] = {
+static XtkCtrlField const k_fields_input [19] = {
   {( uint16_t ) offsetof(XtkInputProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkInputProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkInputProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -729,15 +858,23 @@ static XtkCtrlField const k_fields_input [14] = {
   {( uint16_t ) offsetof(XtkInputProps, enabled), 0u, XTK_PROP_ENABLED, 38u, XTK_VALUE_BOOL},
   {( uint16_t ) offsetof(XtkInputProps, placeholder), ( uint16_t ) offsetof(XtkInputProps, placeholder_len),
    XTK_PROP_PLACEHOLDER, 39u, XTK_VALUE_STRING},
-  {( uint16_t ) offsetof(XtkInputProps, tabstop), 0u, XTK_PROP_TAB_STOP, 40u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkInputProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 41u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkInputProps, tabnav), 0u, XTK_PROP_TAB_NAV, 42u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkInputProps, header), ( uint16_t ) offsetof(XtkInputProps, header_len), XTK_PROP_HEADER, 40u,
+   XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkInputProps, description), ( uint16_t ) offsetof(XtkInputProps, description_len),
+   XTK_PROP_DESCRIPTION, 41u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkInputProps, maxlength), 0u, XTK_PROP_MAX_LENGTH, 42u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkInputProps, passwordchar), ( uint16_t ) offsetof(XtkInputProps, passwordchar_len),
+   XTK_PROP_PASSWORD_CHAR, 43u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkInputProps, reveal), 0u, XTK_PROP_REVEAL_MODE, 44u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkInputProps, tabstop), 0u, XTK_PROP_TAB_STOP, 45u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkInputProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 46u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkInputProps, tabnav), 0u, XTK_PROP_TAB_NAV, 47u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_input = {
   .fields      = k_fields_input,
   .a11y_offset = ( uint16_t ) offsetof(XtkInputProps, tip),
   .pre_count   = 9u,
-  .field_count = 14u,
+  .field_count = 19u,
   .a11y_bit    = 9u,
   .has_a11y    = 1u,
 };
@@ -750,30 +887,41 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_number [17] = {
-  {( uint16_t ) offsetof(XtkNumberProps, w),        0u, XTK_PROP_WIDTH,         0u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkNumberProps, h),        0u, XTK_PROP_HEIGHT,        1u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkNumberProps, grow),     0u, XTK_PROP_GROW,          2u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkNumberProps, self),     0u, XTK_PROP_ALIGN_SELF,    3u,  XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkNumberProps, ml),       0u, XTK_PROP_MARGIN_LEFT,   4u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkNumberProps, mt),       0u, XTK_PROP_MARGIN_TOP,    5u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkNumberProps, mr),       0u, XTK_PROP_MARGIN_RIGHT,  6u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkNumberProps, mb),       0u, XTK_PROP_MARGIN_BOTTOM, 7u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkNumberProps, enabled),  0u, XTK_PROP_ENABLED,       37u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkNumberProps, value),    0u, XTK_PROP_VALUE_F64,     38u, XTK_VALUE_F64 },
-  {( uint16_t ) offsetof(XtkNumberProps, min),      0u, XTK_PROP_MIN_F64,       39u, XTK_VALUE_F64 },
-  {( uint16_t ) offsetof(XtkNumberProps, max),      0u, XTK_PROP_MAX_F64,       40u, XTK_VALUE_F64 },
-  {( uint16_t ) offsetof(XtkNumberProps, step),     0u, XTK_PROP_STEP_F64,      41u, XTK_VALUE_F64 },
-  {( uint16_t ) offsetof(XtkNumberProps, hidespin), 0u, XTK_PROP_HIDE_SPIN,     42u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkNumberProps, tabstop),  0u, XTK_PROP_TAB_STOP,      43u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkNumberProps, tabindex), 0u, XTK_PROP_TAB_INDEX,     44u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkNumberProps, tabnav),   0u, XTK_PROP_TAB_NAV,       45u, XTK_VALUE_ENUM},
+static XtkCtrlField const k_fields_number [25] = {
+  {( uint16_t ) offsetof(XtkNumberProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkNumberProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkNumberProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkNumberProps, self), 0u, XTK_PROP_ALIGN_SELF, 3u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkNumberProps, ml), 0u, XTK_PROP_MARGIN_LEFT, 4u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkNumberProps, mt), 0u, XTK_PROP_MARGIN_TOP, 5u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkNumberProps, mr), 0u, XTK_PROP_MARGIN_RIGHT, 6u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkNumberProps, mb), 0u, XTK_PROP_MARGIN_BOTTOM, 7u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkNumberProps, enabled), 0u, XTK_PROP_ENABLED, 37u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkNumberProps, value), 0u, XTK_PROP_VALUE_F64, 38u, XTK_VALUE_F64},
+  {( uint16_t ) offsetof(XtkNumberProps, min), 0u, XTK_PROP_MIN_F64, 39u, XTK_VALUE_F64},
+  {( uint16_t ) offsetof(XtkNumberProps, max), 0u, XTK_PROP_MAX_F64, 40u, XTK_VALUE_F64},
+  {( uint16_t ) offsetof(XtkNumberProps, step), 0u, XTK_PROP_STEP_F64, 41u, XTK_VALUE_F64},
+  {( uint16_t ) offsetof(XtkNumberProps, spin), 0u, XTK_PROP_SPIN_PLACEMENT, 42u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkNumberProps, largestep), 0u, XTK_PROP_LARGE_STEP_F64, 43u, XTK_VALUE_F64},
+  {( uint16_t ) offsetof(XtkNumberProps, validation), 0u, XTK_PROP_VALIDATION_MODE, 44u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkNumberProps, wrapenabled), 0u, XTK_PROP_WRAP_ENABLED, 45u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkNumberProps, expression), 0u, XTK_PROP_ACCEPTS_EXPRESSION, 46u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkNumberProps, placeholder), ( uint16_t ) offsetof(XtkNumberProps, placeholder_len),
+   XTK_PROP_PLACEHOLDER, 47u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkNumberProps, textalign), 0u, XTK_PROP_TEXT_ALIGN, 48u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkNumberProps, header), ( uint16_t ) offsetof(XtkNumberProps, header_len), XTK_PROP_HEADER,
+   49u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkNumberProps, description), ( uint16_t ) offsetof(XtkNumberProps, description_len),
+   XTK_PROP_DESCRIPTION, 50u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkNumberProps, tabstop), 0u, XTK_PROP_TAB_STOP, 51u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkNumberProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 52u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkNumberProps, tabnav), 0u, XTK_PROP_TAB_NAV, 53u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_number = {
   .fields      = k_fields_number,
   .a11y_offset = ( uint16_t ) offsetof(XtkNumberProps, tip),
   .pre_count   = 8u,
-  .field_count = 17u,
+  .field_count = 25u,
   .a11y_bit    = 8u,
   .has_a11y    = 1u,
 };
@@ -785,7 +933,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_link [14] = {
+static XtkCtrlField const k_fields_link [15] = {
   {( uint16_t ) offsetof(XtkLinkProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkLinkProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkLinkProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -799,15 +947,55 @@ static XtkCtrlField const k_fields_link [14] = {
   {( uint16_t ) offsetof(XtkLinkProps, enabled), 0u, XTK_PROP_ENABLED, 38u, XTK_VALUE_BOOL},
   {( uint16_t ) offsetof(XtkLinkProps, url), ( uint16_t ) offsetof(XtkLinkProps, url_len), XTK_PROP_URL, 39u,
    XTK_VALUE_STRING},
-  {( uint16_t ) offsetof(XtkLinkProps, tabstop), 0u, XTK_PROP_TAB_STOP, 40u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkLinkProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 41u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkLinkProps, tabnav), 0u, XTK_PROP_TAB_NAV, 42u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkLinkProps, clickmode), 0u, XTK_PROP_CLICK_MODE, 40u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkLinkProps, tabstop), 0u, XTK_PROP_TAB_STOP, 41u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkLinkProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 42u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkLinkProps, tabnav), 0u, XTK_PROP_TAB_NAV, 43u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_link = {
   .fields      = k_fields_link,
   .a11y_offset = ( uint16_t ) offsetof(XtkLinkProps, tip),
   .pre_count   = 9u,
-  .field_count = 14u,
+  .field_count = 15u,
+  .a11y_bit    = 9u,
+  .has_a11y    = 1u,
+};
+static_assert(
+  offsetof(XtkButtonProps, set) == 0u && offsetof(XtkButtonProps, stamp) == offsetof(XtkLayoutProps, stamp),
+  "header prefix"
+);
+static_assert(
+  offsetof(XtkButtonProps, lang_len) - offsetof(XtkButtonProps, tip)
+    == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
+  "a11y span"
+);
+static XtkCtrlField const k_fields_repeat [18] = {
+  {( uint16_t ) offsetof(XtkButtonProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, self), 0u, XTK_PROP_ALIGN_SELF, 3u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkButtonProps, ml), 0u, XTK_PROP_MARGIN_LEFT, 4u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, mt), 0u, XTK_PROP_MARGIN_TOP, 5u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, mr), 0u, XTK_PROP_MARGIN_RIGHT, 6u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, mb), 0u, XTK_PROP_MARGIN_BOTTOM, 7u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, text), ( uint16_t ) offsetof(XtkButtonProps, text_len), XTK_PROP_TEXT, 8u,
+   XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkButtonProps, enabled), 0u, XTK_PROP_ENABLED, 38u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkButtonProps, icon), ( uint16_t ) offsetof(XtkButtonProps, icon_len), XTK_PROP_ICON, 39u,
+   XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkButtonProps, style), 0u, XTK_PROP_BUTTON_STYLE, 40u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkButtonProps, clickmode), 0u, XTK_PROP_CLICK_MODE, 41u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkButtonProps, delay), 0u, XTK_PROP_REPEAT_DELAY, 42u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkButtonProps, interval), 0u, XTK_PROP_REPEAT_INTERVAL, 43u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkButtonProps, tabstop), 0u, XTK_PROP_TAB_STOP, 44u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkButtonProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 45u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkButtonProps, tabnav), 0u, XTK_PROP_TAB_NAV, 46u, XTK_VALUE_ENUM},
+};
+XtkCtrlPack const xtk_pack_repeat = {
+  .fields      = k_fields_repeat,
+  .a11y_offset = ( uint16_t ) offsetof(XtkButtonProps, tip),
+  .pre_count   = 9u,
+  .field_count = 18u,
   .a11y_bit    = 9u,
   .has_a11y    = 1u,
 };
@@ -891,7 +1079,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_overlay [14] = {
+static XtkCtrlField const k_fields_overlay [21] = {
   {( uint16_t ) offsetof(XtkOverlayProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkOverlayProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkOverlayProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -904,15 +1092,97 @@ static XtkCtrlField const k_fields_overlay [14] = {
    XTK_VALUE_STRING},
   {( uint16_t ) offsetof(XtkOverlayProps, open), 0u, XTK_PROP_OPEN, 38u, XTK_VALUE_BOOL},
   {( uint16_t ) offsetof(XtkOverlayProps, enabled), 0u, XTK_PROP_ENABLED, 39u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkOverlayProps, tabstop), 0u, XTK_PROP_TAB_STOP, 40u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkOverlayProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 41u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkOverlayProps, tabnav), 0u, XTK_PROP_TAB_NAV, 42u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkOverlayProps, placement), 0u, XTK_PROP_PLACEMENT, 40u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkOverlayProps, showmode), 0u, XTK_PROP_SHOW_MODE, 41u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkOverlayProps, overlaymode), 0u, XTK_PROP_OVERLAY_MODE, 42u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkOverlayProps, openanim), 0u, XTK_PROP_OPEN_CLOSE_ANIM, 43u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkOverlayProps, offsetx), 0u, XTK_PROP_OFFSET_X, 44u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkOverlayProps, offsety), 0u, XTK_PROP_OFFSET_Y, 45u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkOverlayProps, targetid), ( uint16_t ) offsetof(XtkOverlayProps, targetid_len),
+   XTK_PROP_TARGET_ID, 46u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkOverlayProps, tabstop), 0u, XTK_PROP_TAB_STOP, 47u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkOverlayProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 48u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkOverlayProps, tabnav), 0u, XTK_PROP_TAB_NAV, 49u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_overlay = {
   .fields      = k_fields_overlay,
   .a11y_offset = ( uint16_t ) offsetof(XtkOverlayProps, tip),
   .pre_count   = 9u,
-  .field_count = 14u,
+  .field_count = 21u,
+  .a11y_bit    = 9u,
+  .has_a11y    = 1u,
+};
+static_assert(
+  offsetof(XtkButtonProps, set) == 0u && offsetof(XtkButtonProps, stamp) == offsetof(XtkLayoutProps, stamp),
+  "header prefix"
+);
+static_assert(
+  offsetof(XtkButtonProps, lang_len) - offsetof(XtkButtonProps, tip)
+    == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
+  "a11y span"
+);
+static XtkCtrlField const k_fields_dropdown [16] = {
+  {( uint16_t ) offsetof(XtkButtonProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, self), 0u, XTK_PROP_ALIGN_SELF, 3u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkButtonProps, ml), 0u, XTK_PROP_MARGIN_LEFT, 4u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, mt), 0u, XTK_PROP_MARGIN_TOP, 5u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, mr), 0u, XTK_PROP_MARGIN_RIGHT, 6u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, mb), 0u, XTK_PROP_MARGIN_BOTTOM, 7u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, text), ( uint16_t ) offsetof(XtkButtonProps, text_len), XTK_PROP_TEXT, 8u,
+   XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkButtonProps, enabled), 0u, XTK_PROP_ENABLED, 38u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkButtonProps, icon), ( uint16_t ) offsetof(XtkButtonProps, icon_len), XTK_PROP_ICON, 39u,
+   XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkButtonProps, style), 0u, XTK_PROP_BUTTON_STYLE, 40u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkButtonProps, clickmode), 0u, XTK_PROP_CLICK_MODE, 41u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkButtonProps, tabstop), 0u, XTK_PROP_TAB_STOP, 44u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkButtonProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 45u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkButtonProps, tabnav), 0u, XTK_PROP_TAB_NAV, 46u, XTK_VALUE_ENUM},
+};
+XtkCtrlPack const xtk_pack_dropdown = {
+  .fields      = k_fields_dropdown,
+  .a11y_offset = ( uint16_t ) offsetof(XtkButtonProps, tip),
+  .pre_count   = 9u,
+  .field_count = 16u,
+  .a11y_bit    = 9u,
+  .has_a11y    = 1u,
+};
+static_assert(
+  offsetof(XtkButtonProps, set) == 0u && offsetof(XtkButtonProps, stamp) == offsetof(XtkLayoutProps, stamp),
+  "header prefix"
+);
+static_assert(
+  offsetof(XtkButtonProps, lang_len) - offsetof(XtkButtonProps, tip)
+    == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
+  "a11y span"
+);
+static XtkCtrlField const k_fields_split [16] = {
+  {( uint16_t ) offsetof(XtkButtonProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, self), 0u, XTK_PROP_ALIGN_SELF, 3u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkButtonProps, ml), 0u, XTK_PROP_MARGIN_LEFT, 4u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, mt), 0u, XTK_PROP_MARGIN_TOP, 5u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, mr), 0u, XTK_PROP_MARGIN_RIGHT, 6u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, mb), 0u, XTK_PROP_MARGIN_BOTTOM, 7u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkButtonProps, text), ( uint16_t ) offsetof(XtkButtonProps, text_len), XTK_PROP_TEXT, 8u,
+   XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkButtonProps, enabled), 0u, XTK_PROP_ENABLED, 38u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkButtonProps, icon), ( uint16_t ) offsetof(XtkButtonProps, icon_len), XTK_PROP_ICON, 39u,
+   XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkButtonProps, style), 0u, XTK_PROP_BUTTON_STYLE, 40u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkButtonProps, clickmode), 0u, XTK_PROP_CLICK_MODE, 41u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkButtonProps, tabstop), 0u, XTK_PROP_TAB_STOP, 44u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkButtonProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 45u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkButtonProps, tabnav), 0u, XTK_PROP_TAB_NAV, 46u, XTK_VALUE_ENUM},
+};
+XtkCtrlPack const xtk_pack_split = {
+  .fields      = k_fields_split,
+  .a11y_offset = ( uint16_t ) offsetof(XtkButtonProps, tip),
+  .pre_count   = 9u,
+  .field_count = 16u,
   .a11y_bit    = 9u,
   .has_a11y    = 1u,
 };
@@ -925,7 +1195,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_combo [16] = {
+static XtkCtrlField const k_fields_combo [21] = {
   {( uint16_t ) offsetof(XtkComboProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkComboProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkComboProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -941,15 +1211,22 @@ static XtkCtrlField const k_fields_combo [16] = {
   {( uint16_t ) offsetof(XtkComboProps, text), ( uint16_t ) offsetof(XtkComboProps, text_len), XTK_PROP_TEXT, 40u,
    XTK_VALUE_STRING},
   {( uint16_t ) offsetof(XtkComboProps, editable), 0u, XTK_PROP_IS_EDITABLE, 41u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkComboProps, tabstop), 0u, XTK_PROP_TAB_STOP, 42u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkComboProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 43u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkComboProps, tabnav), 0u, XTK_PROP_TAB_NAV, 44u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkComboProps, open), 0u, XTK_PROP_OPEN, 42u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkComboProps, maxdropdownh), 0u, XTK_PROP_MAX_DROPDOWN_HEIGHT, 43u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkComboProps, textsearch), 0u, XTK_PROP_TEXT_SEARCH, 44u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkComboProps, header), ( uint16_t ) offsetof(XtkComboProps, header_len), XTK_PROP_HEADER, 45u,
+   XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkComboProps, description), ( uint16_t ) offsetof(XtkComboProps, description_len),
+   XTK_PROP_DESCRIPTION, 46u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkComboProps, tabstop), 0u, XTK_PROP_TAB_STOP, 47u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkComboProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 48u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkComboProps, tabnav), 0u, XTK_PROP_TAB_NAV, 49u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_combo = {
   .fields      = k_fields_combo,
   .a11y_offset = ( uint16_t ) offsetof(XtkComboProps, tip),
   .pre_count   = 8u,
-  .field_count = 16u,
+  .field_count = 21u,
   .a11y_bit    = 8u,
   .has_a11y    = 1u,
 };
@@ -962,7 +1239,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_expander [14] = {
+static XtkCtrlField const k_fields_expander [15] = {
   {( uint16_t ) offsetof(XtkExpanderProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkExpanderProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkExpanderProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -975,15 +1252,16 @@ static XtkCtrlField const k_fields_expander [14] = {
    XTK_VALUE_STRING},
   {( uint16_t ) offsetof(XtkExpanderProps, expanded), 0u, XTK_PROP_EXPANDED, 38u, XTK_VALUE_BOOL},
   {( uint16_t ) offsetof(XtkExpanderProps, contenth), 0u, XTK_PROP_CONTENT_HEIGHT, 39u, XTK_VALUE_F32},
-  {( uint16_t ) offsetof(XtkExpanderProps, tabstop), 0u, XTK_PROP_TAB_STOP, 40u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkExpanderProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 41u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkExpanderProps, tabnav), 0u, XTK_PROP_TAB_NAV, 42u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkExpanderProps, direction), 0u, XTK_PROP_EXPAND_DIRECTION, 40u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkExpanderProps, tabstop), 0u, XTK_PROP_TAB_STOP, 41u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkExpanderProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 42u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkExpanderProps, tabnav), 0u, XTK_PROP_TAB_NAV, 43u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_expander = {
   .fields      = k_fields_expander,
   .a11y_offset = ( uint16_t ) offsetof(XtkExpanderProps, tip),
   .pre_count   = 9u,
-  .field_count = 14u,
+  .field_count = 15u,
   .a11y_bit    = 9u,
   .has_a11y    = 1u,
 };
@@ -995,7 +1273,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_item [16] = {
+static XtkCtrlField const k_fields_item [20] = {
   {( uint16_t ) offsetof(XtkItemProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkItemProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkItemProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -1011,15 +1289,21 @@ static XtkCtrlField const k_fields_item [16] = {
   {( uint16_t ) offsetof(XtkItemProps, enabled), 0u, XTK_PROP_ENABLED, 39u, XTK_VALUE_BOOL},
   {( uint16_t ) offsetof(XtkItemProps, selected), 0u, XTK_PROP_SELECTED, 40u, XTK_VALUE_BOOL},
   {( uint16_t ) offsetof(XtkItemProps, expanded), 0u, XTK_PROP_EXPANDED, 41u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkItemProps, tabstop), 0u, XTK_PROP_TAB_STOP, 42u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkItemProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 43u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkItemProps, tabnav), 0u, XTK_PROP_TAB_NAV, 44u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkItemProps, checked), 0u, XTK_PROP_CHECKED, 42u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkItemProps, menukind), 0u, XTK_PROP_MENU_ITEM_KIND, 43u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkItemProps, groupname), ( uint16_t ) offsetof(XtkItemProps, groupname_len),
+   XTK_PROP_GROUP_NAME, 44u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkItemProps, accel), ( uint16_t ) offsetof(XtkItemProps, accel_len),
+   XTK_PROP_ACCELERATOR_TEXT, 45u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkItemProps, tabstop), 0u, XTK_PROP_TAB_STOP, 46u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkItemProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 47u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkItemProps, tabnav), 0u, XTK_PROP_TAB_NAV, 48u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_item = {
   .fields      = k_fields_item,
   .a11y_offset = ( uint16_t ) offsetof(XtkItemProps, tip),
   .pre_count   = 9u,
-  .field_count = 16u,
+  .field_count = 20u,
   .a11y_bit    = 9u,
   .has_a11y    = 1u,
 };
@@ -1032,7 +1316,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_infobar [15] = {
+static XtkCtrlField const k_fields_infobar [19] = {
   {( uint16_t ) offsetof(XtkInfoBarProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkInfoBarProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkInfoBarProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -1047,15 +1331,21 @@ static XtkCtrlField const k_fields_infobar [15] = {
    XTK_PROP_MESSAGE, 9u, XTK_VALUE_STRING},
   {( uint16_t ) offsetof(XtkInfoBarProps, severity), 0u, XTK_PROP_SEVERITY, 39u, XTK_VALUE_ENUM},
   {( uint16_t ) offsetof(XtkInfoBarProps, closable), 0u, XTK_PROP_CLOSABLE, 40u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkInfoBarProps, tabstop), 0u, XTK_PROP_TAB_STOP, 41u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkInfoBarProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 42u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkInfoBarProps, tabnav), 0u, XTK_PROP_TAB_NAV, 43u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkInfoBarProps, open), 0u, XTK_PROP_OPEN, 41u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkInfoBarProps, iconvisible), 0u, XTK_PROP_ICON_VISIBLE, 42u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkInfoBarProps, icon), ( uint16_t ) offsetof(XtkInfoBarProps, icon_len), XTK_PROP_ICON, 43u,
+   XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkInfoBarProps, action), ( uint16_t ) offsetof(XtkInfoBarProps, action_len),
+   XTK_PROP_ACTION_TEXT, 44u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkInfoBarProps, tabstop), 0u, XTK_PROP_TAB_STOP, 45u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkInfoBarProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 46u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkInfoBarProps, tabnav), 0u, XTK_PROP_TAB_NAV, 47u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_infobar = {
   .fields      = k_fields_infobar,
   .a11y_offset = ( uint16_t ) offsetof(XtkInfoBarProps, tip),
   .pre_count   = 10u,
-  .field_count = 15u,
+  .field_count = 19u,
   .a11y_bit    = 10u,
   .has_a11y    = 1u,
 };
@@ -1068,7 +1358,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_dialog [19] = {
+static XtkCtrlField const k_fields_dialog [24] = {
   {( uint16_t ) offsetof(XtkDialogProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkDialogProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkDialogProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -1089,15 +1379,20 @@ static XtkCtrlField const k_fields_dialog [19] = {
   {( uint16_t ) offsetof(XtkDialogProps, contenth), 0u, XTK_PROP_CONTENT_HEIGHT, 42u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkDialogProps, default_button), 0u, XTK_PROP_DIALOG_DEFAULT_BUTTON, 43u, XTK_VALUE_ENUM},
   {( uint16_t ) offsetof(XtkDialogProps, open), 0u, XTK_PROP_OPEN, 44u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkDialogProps, tabstop), 0u, XTK_PROP_TAB_STOP, 45u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkDialogProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 46u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkDialogProps, tabnav), 0u, XTK_PROP_TAB_NAV, 47u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkDialogProps, primary_enabled), 0u, XTK_PROP_PRIMARY_ENABLED, 45u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkDialogProps, secondary_enabled), 0u, XTK_PROP_SECONDARY_ENABLED, 46u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkDialogProps, full_size), 0u, XTK_PROP_FULL_SIZE, 47u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkDialogProps, closable), 0u, XTK_PROP_CLOSABLE, 48u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkDialogProps, defer_close), 0u, XTK_PROP_DEFER_CLOSE, 49u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkDialogProps, tabstop), 0u, XTK_PROP_TAB_STOP, 50u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkDialogProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 51u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkDialogProps, tabnav), 0u, XTK_PROP_TAB_NAV, 52u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_dialog = {
   .fields      = k_fields_dialog,
   .a11y_offset = ( uint16_t ) offsetof(XtkDialogProps, tip),
   .pre_count   = 9u,
-  .field_count = 19u,
+  .field_count = 24u,
   .a11y_bit    = 9u,
   .has_a11y    = 1u,
 };
@@ -1109,7 +1404,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_nav [19] = {
+static XtkCtrlField const k_fields_nav [25] = {
   {( uint16_t ) offsetof(XtkNavProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkNavProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkNavProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -1127,15 +1422,21 @@ static XtkCtrlField const k_fields_nav [19] = {
   {( uint16_t ) offsetof(XtkNavProps, always_show_header), 0u, XTK_PROP_ALWAYS_SHOW_HEADER, 42u, XTK_VALUE_BOOL},
   {( uint16_t ) offsetof(XtkNavProps, back_button), 0u, XTK_PROP_NAV_BACK_BUTTON, 43u, XTK_VALUE_ENUM},
   {( uint16_t ) offsetof(XtkNavProps, back_enabled), 0u, XTK_PROP_NAV_BACK_ENABLED, 44u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkNavProps, tabstop), 0u, XTK_PROP_TAB_STOP, 45u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkNavProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 46u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkNavProps, tabnav), 0u, XTK_PROP_TAB_NAV, 47u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkNavProps, showtoggle), 0u, XTK_PROP_SHOW_PANE_TOGGLE, 45u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkNavProps, openlen), 0u, XTK_PROP_OPEN_PANE_LENGTH, 46u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkNavProps, compactlen), 0u, XTK_PROP_COMPACT_PANE_LENGTH, 47u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkNavProps, compactthresh), 0u, XTK_PROP_COMPACT_THRESHOLD, 48u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkNavProps, expandedthresh), 0u, XTK_PROP_EXPANDED_THRESHOLD, 49u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkNavProps, followfocus), 0u, XTK_PROP_SELECTION_FOLLOWS_FOCUS, 50u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkNavProps, tabstop), 0u, XTK_PROP_TAB_STOP, 51u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkNavProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 52u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkNavProps, tabnav), 0u, XTK_PROP_TAB_NAV, 53u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_nav = {
   .fields      = k_fields_nav,
   .a11y_offset = ( uint16_t ) offsetof(XtkNavProps, tip),
   .pre_count   = 8u,
-  .field_count = 19u,
+  .field_count = 25u,
   .a11y_bit    = 8u,
   .has_a11y    = 1u,
 };
@@ -1181,37 +1482,40 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_itemsview [24] = {
-  {( uint16_t ) offsetof(XtkItemsViewProps, w),        0u, XTK_PROP_WIDTH,                0u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkItemsViewProps, h),        0u, XTK_PROP_HEIGHT,               1u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkItemsViewProps, grow),     0u, XTK_PROP_GROW,                 2u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkItemsViewProps, self),     0u, XTK_PROP_ALIGN_SELF,           3u,  XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkItemsViewProps, ml),       0u, XTK_PROP_MARGIN_LEFT,          4u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkItemsViewProps, mt),       0u, XTK_PROP_MARGIN_TOP,           5u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkItemsViewProps, mr),       0u, XTK_PROP_MARGIN_RIGHT,         6u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkItemsViewProps, mb),       0u, XTK_PROP_MARGIN_BOTTOM,        7u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkItemsViewProps, enabled),  0u, XTK_PROP_ENABLED,              37u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkItemsViewProps, sel),      0u, XTK_PROP_SELECTED_INDEX,       38u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkItemsViewProps, nitem),    0u, XTK_PROP_ITEM_COUNT,           39u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkItemsViewProps, itemh),    0u, XTK_PROP_ITEM_HEIGHT,          40u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkItemsViewProps, itemw),    0u, XTK_PROP_ITEM_WIDTH,           41u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkItemsViewProps, ncol),     0u, XTK_PROP_COLUMN_COUNT,         42u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkItemsViewProps, mode),     0u, XTK_PROP_SELECTION_MODE,       43u, XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkItemsViewProps, invoked),  0u, XTK_PROP_ITEM_INVOKED_ENABLED, 44u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkItemsViewProps, first),    0u, XTK_PROP_REALIZED_FIRST,       45u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkItemsViewProps, gap),      0u, XTK_PROP_GAP,                  46u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkItemsViewProps, contentw), 0u, XTK_PROP_CONTENT_WIDTH,        47u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkItemsViewProps, x),        0u, XTK_PROP_SCROLL_X,             48u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkItemsViewProps, y),        0u, XTK_PROP_SCROLL_Y,             49u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkItemsViewProps, tabstop),  0u, XTK_PROP_TAB_STOP,             50u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkItemsViewProps, tabindex), 0u, XTK_PROP_TAB_INDEX,            51u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkItemsViewProps, tabnav),   0u, XTK_PROP_TAB_NAV,              52u, XTK_VALUE_ENUM},
+static XtkCtrlField const k_fields_itemsview [27] = {
+  {( uint16_t ) offsetof(XtkItemsViewProps, w),           0u, XTK_PROP_WIDTH,                   0u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, h),           0u, XTK_PROP_HEIGHT,                  1u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, grow),        0u, XTK_PROP_GROW,                    2u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, self),        0u, XTK_PROP_ALIGN_SELF,              3u,  XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkItemsViewProps, ml),          0u, XTK_PROP_MARGIN_LEFT,             4u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, mt),          0u, XTK_PROP_MARGIN_TOP,              5u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, mr),          0u, XTK_PROP_MARGIN_RIGHT,            6u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, mb),          0u, XTK_PROP_MARGIN_BOTTOM,           7u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, enabled),     0u, XTK_PROP_ENABLED,                 37u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkItemsViewProps, sel),         0u, XTK_PROP_SELECTED_INDEX,          38u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, nitem),       0u, XTK_PROP_ITEM_COUNT,              39u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, itemh),       0u, XTK_PROP_ITEM_HEIGHT,             40u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, itemw),       0u, XTK_PROP_ITEM_WIDTH,              41u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, ncol),        0u, XTK_PROP_COLUMN_COUNT,            42u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, mode),        0u, XTK_PROP_SELECTION_MODE,          43u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkItemsViewProps, invoked),     0u, XTK_PROP_ITEM_INVOKED_ENABLED,    44u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkItemsViewProps, multicheck),  0u, XTK_PROP_MULTI_CHECKBOX,          45u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkItemsViewProps, followfocus), 0u, XTK_PROP_SELECTION_FOLLOWS_FOCUS, 46u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkItemsViewProps, cachelen),    0u, XTK_PROP_CACHE_LENGTH,            47u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, first),       0u, XTK_PROP_REALIZED_FIRST,          48u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, gap),         0u, XTK_PROP_GAP,                     49u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, contentw),    0u, XTK_PROP_CONTENT_WIDTH,           50u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, x),           0u, XTK_PROP_SCROLL_X,                51u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, y),           0u, XTK_PROP_SCROLL_Y,                52u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, tabstop),     0u, XTK_PROP_TAB_STOP,                53u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkItemsViewProps, tabindex),    0u, XTK_PROP_TAB_INDEX,               54u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkItemsViewProps, tabnav),      0u, XTK_PROP_TAB_NAV,                 55u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_itemsview = {
   .fields      = k_fields_itemsview,
   .a11y_offset = ( uint16_t ) offsetof(XtkItemsViewProps, tip),
   .pre_count   = 8u,
-  .field_count = 24u,
+  .field_count = 27u,
   .a11y_bit    = 8u,
   .has_a11y    = 1u,
 };
@@ -1254,29 +1558,32 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_pips [16] = {
-  {( uint16_t ) offsetof(XtkPipsProps, w),          0u, XTK_PROP_WIDTH,          0u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkPipsProps, h),          0u, XTK_PROP_HEIGHT,         1u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkPipsProps, grow),       0u, XTK_PROP_GROW,           2u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkPipsProps, self),       0u, XTK_PROP_ALIGN_SELF,     3u,  XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkPipsProps, ml),         0u, XTK_PROP_MARGIN_LEFT,    4u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkPipsProps, mt),         0u, XTK_PROP_MARGIN_TOP,     5u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkPipsProps, mr),         0u, XTK_PROP_MARGIN_RIGHT,   6u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkPipsProps, mb),         0u, XTK_PROP_MARGIN_BOTTOM,  7u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkPipsProps, sel),        0u, XTK_PROP_SELECTED_INDEX, 37u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkPipsProps, nitem),      0u, XTK_PROP_ITEM_COUNT,     38u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkPipsProps, dir),        0u, XTK_PROP_ORIENTATION,    39u, XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkPipsProps, maxvisible), 0u, XTK_PROP_MAX_VISIBLE,    40u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkPipsProps, nav),        0u, XTK_PROP_NAV_VISIBILITY, 41u, XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkPipsProps, tabstop),    0u, XTK_PROP_TAB_STOP,       42u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkPipsProps, tabindex),   0u, XTK_PROP_TAB_INDEX,      43u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkPipsProps, tabnav),     0u, XTK_PROP_TAB_NAV,        44u, XTK_VALUE_ENUM},
+static XtkCtrlField const k_fields_pips [19] = {
+  {( uint16_t ) offsetof(XtkPipsProps, w),          0u, XTK_PROP_WIDTH,           0u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkPipsProps, h),          0u, XTK_PROP_HEIGHT,          1u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkPipsProps, grow),       0u, XTK_PROP_GROW,            2u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkPipsProps, self),       0u, XTK_PROP_ALIGN_SELF,      3u,  XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkPipsProps, ml),         0u, XTK_PROP_MARGIN_LEFT,     4u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkPipsProps, mt),         0u, XTK_PROP_MARGIN_TOP,      5u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkPipsProps, mr),         0u, XTK_PROP_MARGIN_RIGHT,    6u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkPipsProps, mb),         0u, XTK_PROP_MARGIN_BOTTOM,   7u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkPipsProps, sel),        0u, XTK_PROP_SELECTED_INDEX,  37u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkPipsProps, nitem),      0u, XTK_PROP_ITEM_COUNT,      38u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkPipsProps, dir),        0u, XTK_PROP_ORIENTATION,     39u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkPipsProps, maxvisible), 0u, XTK_PROP_MAX_VISIBLE,     40u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkPipsProps, nav),        0u, XTK_PROP_NAV_VISIBILITY,  41u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkPipsProps, wrap),       0u, XTK_PROP_WRAP_MODE,       42u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkPipsProps, prevvis),    0u, XTK_PROP_PREV_VISIBILITY, 43u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkPipsProps, nextvis),    0u, XTK_PROP_NEXT_VISIBILITY, 44u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkPipsProps, tabstop),    0u, XTK_PROP_TAB_STOP,        45u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkPipsProps, tabindex),   0u, XTK_PROP_TAB_INDEX,       46u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkPipsProps, tabnav),     0u, XTK_PROP_TAB_NAV,         47u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_pips = {
   .fields      = k_fields_pips,
   .a11y_offset = ( uint16_t ) offsetof(XtkPipsProps, tip),
   .pre_count   = 8u,
-  .field_count = 16u,
+  .field_count = 19u,
   .a11y_bit    = 8u,
   .has_a11y    = 1u,
 };
@@ -1289,7 +1596,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_suggest [15] = {
+static XtkCtrlField const k_fields_suggest [20] = {
   {( uint16_t ) offsetof(XtkSuggestProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkSuggestProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkSuggestProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -1305,13 +1612,55 @@ static XtkCtrlField const k_fields_suggest [15] = {
    XTK_PROP_PLACEHOLDER, 39u, XTK_VALUE_STRING},
   {( uint16_t ) offsetof(XtkSuggestProps, icon), ( uint16_t ) offsetof(XtkSuggestProps, icon_len), XTK_PROP_ICON, 40u,
    XTK_VALUE_STRING},
-  {( uint16_t ) offsetof(XtkSuggestProps, tabstop), 0u, XTK_PROP_TAB_STOP, 41u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkSuggestProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 42u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkSuggestProps, tabnav), 0u, XTK_PROP_TAB_NAV, 43u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkSuggestProps, open), 0u, XTK_PROP_OPEN, 41u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkSuggestProps, maxlist), 0u, XTK_PROP_MAX_SUGGESTION_HEIGHT, 42u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkSuggestProps, updatetext), 0u, XTK_PROP_UPDATE_TEXT_ON_SELECT, 43u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkSuggestProps, header), ( uint16_t ) offsetof(XtkSuggestProps, header_len), XTK_PROP_HEADER,
+   44u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkSuggestProps, description), ( uint16_t ) offsetof(XtkSuggestProps, description_len),
+   XTK_PROP_DESCRIPTION, 45u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkSuggestProps, tabstop), 0u, XTK_PROP_TAB_STOP, 46u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkSuggestProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 47u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkSuggestProps, tabnav), 0u, XTK_PROP_TAB_NAV, 48u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_suggest = {
   .fields      = k_fields_suggest,
   .a11y_offset = ( uint16_t ) offsetof(XtkSuggestProps, tip),
+  .pre_count   = 9u,
+  .field_count = 20u,
+  .a11y_bit    = 9u,
+  .has_a11y    = 1u,
+};
+static_assert(
+  offsetof(XtkToggleProps, set) == 0u && offsetof(XtkToggleProps, stamp) == offsetof(XtkLayoutProps, stamp),
+  "header prefix"
+);
+static_assert(
+  offsetof(XtkToggleProps, lang_len) - offsetof(XtkToggleProps, tip)
+    == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
+  "a11y span"
+);
+static XtkCtrlField const k_fields_togglesplit [15] = {
+  {( uint16_t ) offsetof(XtkToggleProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, self), 0u, XTK_PROP_ALIGN_SELF, 3u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkToggleProps, ml), 0u, XTK_PROP_MARGIN_LEFT, 4u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, mt), 0u, XTK_PROP_MARGIN_TOP, 5u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, mr), 0u, XTK_PROP_MARGIN_RIGHT, 6u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, mb), 0u, XTK_PROP_MARGIN_BOTTOM, 7u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkToggleProps, text), ( uint16_t ) offsetof(XtkToggleProps, text_len), XTK_PROP_TEXT, 8u,
+   XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkToggleProps, enabled), 0u, XTK_PROP_ENABLED, 38u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkToggleProps, checked), 0u, XTK_PROP_CHECKED, 39u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkToggleProps, clickmode), 0u, XTK_PROP_CLICK_MODE, 40u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkToggleProps, tabstop), 0u, XTK_PROP_TAB_STOP, 45u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkToggleProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 46u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkToggleProps, tabnav), 0u, XTK_PROP_TAB_NAV, 47u, XTK_VALUE_ENUM},
+};
+XtkCtrlPack const xtk_pack_togglesplit = {
+  .fields      = k_fields_togglesplit,
+  .a11y_offset = ( uint16_t ) offsetof(XtkToggleProps, tip),
   .pre_count   = 9u,
   .field_count = 15u,
   .a11y_bit    = 9u,
@@ -1360,7 +1709,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_rating [19] = {
+static XtkCtrlField const k_fields_rating [31] = {
   {( uint16_t ) offsetof(XtkRatingProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkRatingProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkRatingProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -1378,15 +1727,36 @@ static XtkCtrlField const k_fields_rating [19] = {
   {( uint16_t ) offsetof(XtkRatingProps, initial), 0u, XTK_PROP_INITIAL_VALUE, 42u, XTK_VALUE_I32},
   {( uint16_t ) offsetof(XtkRatingProps, clear), 0u, XTK_PROP_CLEAR_ENABLED, 43u, XTK_VALUE_BOOL},
   {( uint16_t ) offsetof(XtkRatingProps, readonly), 0u, XTK_PROP_READ_ONLY, 44u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkRatingProps, tabstop), 0u, XTK_PROP_TAB_STOP, 45u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkRatingProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 46u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkRatingProps, tabnav), 0u, XTK_PROP_TAB_NAV, 47u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkRatingProps, glyph), ( uint16_t ) offsetof(XtkRatingProps, glyph_len),
+   XTK_PROP_RATING_GLYPH, 45u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkRatingProps, unsetglyph), ( uint16_t ) offsetof(XtkRatingProps, unsetglyph_len),
+   XTK_PROP_RATING_UNSET_GLYPH, 46u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkRatingProps, image), 0u, XTK_PROP_RATING_IMAGE, 47u, XTK_VALUE_RESOURCE},
+  {( uint16_t ) offsetof(XtkRatingProps, unsetimage), 0u, XTK_PROP_RATING_UNSET_IMAGE, 48u, XTK_VALUE_RESOURCE},
+  {( uint16_t ) offsetof(XtkRatingProps, placeholderglyph), ( uint16_t ) offsetof(XtkRatingProps, placeholderglyph_len),
+   XTK_PROP_RATING_PLACEHOLDER_GLYPH, 49u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkRatingProps, placeholderimage), 0u, XTK_PROP_RATING_PLACEHOLDER_IMAGE, 50u,
+   XTK_VALUE_RESOURCE},
+  {( uint16_t ) offsetof(XtkRatingProps, hoverglyph), ( uint16_t ) offsetof(XtkRatingProps, hoverglyph_len),
+   XTK_PROP_RATING_HOVER_GLYPH, 51u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkRatingProps, hoverimage), 0u, XTK_PROP_RATING_HOVER_IMAGE, 52u, XTK_VALUE_RESOURCE},
+  {( uint16_t ) offsetof(XtkRatingProps, hoverplaceholderglyph),
+   ( uint16_t ) offsetof(XtkRatingProps, hoverplaceholderglyph_len), XTK_PROP_RATING_HOVER_PLACEHOLDER_GLYPH, 53u,
+   XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkRatingProps, hoverplaceholderimage), 0u, XTK_PROP_RATING_HOVER_PLACEHOLDER_IMAGE, 54u,
+   XTK_VALUE_RESOURCE},
+  {( uint16_t ) offsetof(XtkRatingProps, disabledglyph), ( uint16_t ) offsetof(XtkRatingProps, disabledglyph_len),
+   XTK_PROP_RATING_DISABLED_GLYPH, 55u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkRatingProps, disabledimage), 0u, XTK_PROP_RATING_DISABLED_IMAGE, 56u, XTK_VALUE_RESOURCE},
+  {( uint16_t ) offsetof(XtkRatingProps, tabstop), 0u, XTK_PROP_TAB_STOP, 57u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkRatingProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 58u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkRatingProps, tabnav), 0u, XTK_PROP_TAB_NAV, 59u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_rating = {
   .fields      = k_fields_rating,
   .a11y_offset = ( uint16_t ) offsetof(XtkRatingProps, tip),
   .pre_count   = 9u,
-  .field_count = 19u,
+  .field_count = 31u,
   .a11y_bit    = 9u,
   .has_a11y    = 1u,
 };
@@ -1399,7 +1769,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_teachtip [24] = {
+static XtkCtrlField const k_fields_teachtip [26] = {
   {( uint16_t ) offsetof(XtkTeachingTipProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkTeachingTipProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkTeachingTipProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -1425,16 +1795,18 @@ static XtkCtrlField const k_fields_teachtip [24] = {
   {( uint16_t ) offsetof(XtkTeachingTipProps, lightdismiss), 0u, XTK_PROP_LIGHT_DISMISS, 46u, XTK_VALUE_BOOL},
   {( uint16_t ) offsetof(XtkTeachingTipProps, tail), 0u, XTK_PROP_TAIL_VISIBILITY, 47u, XTK_VALUE_ENUM},
   {( uint16_t ) offsetof(XtkTeachingTipProps, placementmargin), 0u, XTK_PROP_PLACEMENT_MARGIN, 48u, XTK_VALUE_F32},
-  {( uint16_t ) offsetof(XtkTeachingTipProps, open), 0u, XTK_PROP_OPEN, 49u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkTeachingTipProps, tabstop), 0u, XTK_PROP_TAB_STOP, 50u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkTeachingTipProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 51u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkTeachingTipProps, tabnav), 0u, XTK_PROP_TAB_NAV, 52u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkTeachingTipProps, constrain), 0u, XTK_PROP_CONSTRAIN_TO_ROOT, 49u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkTeachingTipProps, heroplacement), 0u, XTK_PROP_HERO_PLACEMENT, 50u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkTeachingTipProps, open), 0u, XTK_PROP_OPEN, 51u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkTeachingTipProps, tabstop), 0u, XTK_PROP_TAB_STOP, 52u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkTeachingTipProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 53u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkTeachingTipProps, tabnav), 0u, XTK_PROP_TAB_NAV, 54u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_teachtip = {
   .fields      = k_fields_teachtip,
   .a11y_offset = ( uint16_t ) offsetof(XtkTeachingTipProps, tip),
   .pre_count   = 9u,
-  .field_count = 24u,
+  .field_count = 26u,
   .a11y_bit    = 9u,
   .has_a11y    = 1u,
 };
@@ -1446,28 +1818,36 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_tree [15] = {
-  {( uint16_t ) offsetof(XtkTreeProps, w),        0u, XTK_PROP_WIDTH,          0u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkTreeProps, h),        0u, XTK_PROP_HEIGHT,         1u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkTreeProps, grow),     0u, XTK_PROP_GROW,           2u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkTreeProps, self),     0u, XTK_PROP_ALIGN_SELF,     3u,  XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkTreeProps, ml),       0u, XTK_PROP_MARGIN_LEFT,    4u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkTreeProps, mt),       0u, XTK_PROP_MARGIN_TOP,     5u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkTreeProps, mr),       0u, XTK_PROP_MARGIN_RIGHT,   6u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkTreeProps, mb),       0u, XTK_PROP_MARGIN_BOTTOM,  7u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkTreeProps, enabled),  0u, XTK_PROP_ENABLED,        37u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkTreeProps, sel),      0u, XTK_PROP_SELECTED_INDEX, 38u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkTreeProps, nitem),    0u, XTK_PROP_ITEM_COUNT,     39u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkTreeProps, itemh),    0u, XTK_PROP_ITEM_HEIGHT,    40u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkTreeProps, tabstop),  0u, XTK_PROP_TAB_STOP,       41u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkTreeProps, tabindex), 0u, XTK_PROP_TAB_INDEX,      42u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkTreeProps, tabnav),   0u, XTK_PROP_TAB_NAV,        43u, XTK_VALUE_ENUM},
+static XtkCtrlField const k_fields_tree [21] = {
+  {( uint16_t ) offsetof(XtkTreeProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkTreeProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkTreeProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkTreeProps, self), 0u, XTK_PROP_ALIGN_SELF, 3u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkTreeProps, ml), 0u, XTK_PROP_MARGIN_LEFT, 4u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkTreeProps, mt), 0u, XTK_PROP_MARGIN_TOP, 5u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkTreeProps, mr), 0u, XTK_PROP_MARGIN_RIGHT, 6u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkTreeProps, mb), 0u, XTK_PROP_MARGIN_BOTTOM, 7u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkTreeProps, enabled), 0u, XTK_PROP_ENABLED, 37u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkTreeProps, sel), 0u, XTK_PROP_SELECTED_INDEX, 38u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkTreeProps, nitem), 0u, XTK_PROP_ITEM_COUNT, 39u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkTreeProps, itemh), 0u, XTK_PROP_ITEM_HEIGHT, 40u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkTreeProps, first), 0u, XTK_PROP_REALIZED_FIRST, 41u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkTreeProps, expandedglyph), ( uint16_t ) offsetof(XtkTreeProps, expandedglyph_len),
+   XTK_PROP_EXPANDED_GLYPH, 42u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkTreeProps, collapsedglyph), ( uint16_t ) offsetof(XtkTreeProps, collapsedglyph_len),
+   XTK_PROP_COLLAPSED_GLYPH, 43u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkTreeProps, contentw), 0u, XTK_PROP_CONTENT_WIDTH, 44u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkTreeProps, x), 0u, XTK_PROP_SCROLL_X, 45u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkTreeProps, y), 0u, XTK_PROP_SCROLL_Y, 46u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkTreeProps, tabstop), 0u, XTK_PROP_TAB_STOP, 47u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkTreeProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 48u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkTreeProps, tabnav), 0u, XTK_PROP_TAB_NAV, 49u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_tree = {
   .fields      = k_fields_tree,
   .a11y_offset = ( uint16_t ) offsetof(XtkTreeProps, tip),
   .pre_count   = 8u,
-  .field_count = 15u,
+  .field_count = 21u,
   .a11y_bit    = 8u,
   .has_a11y    = 1u,
 };
@@ -1600,37 +1980,38 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_splitview [24] = {
-  {( uint16_t ) offsetof(XtkSplitViewProps, w),          0u, XTK_PROP_WIDTH,               0u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSplitViewProps, h),          0u, XTK_PROP_HEIGHT,              1u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSplitViewProps, grow),       0u, XTK_PROP_GROW,                2u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSplitViewProps, shrink),     0u, XTK_PROP_SHRINK,              3u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSplitViewProps, self),       0u, XTK_PROP_ALIGN_SELF,          4u,  XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkSplitViewProps, ml),         0u, XTK_PROP_MARGIN_LEFT,         5u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSplitViewProps, mt),         0u, XTK_PROP_MARGIN_TOP,          6u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSplitViewProps, mr),         0u, XTK_PROP_MARGIN_RIGHT,        7u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSplitViewProps, mb),         0u, XTK_PROP_MARGIN_BOTTOM,       8u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSplitViewProps, dir),        0u, XTK_PROP_ORIENTATION,         38u, XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkSplitViewProps, gap),        0u, XTK_PROP_GAP,                 39u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSplitViewProps, pl),         0u, XTK_PROP_PADDING_LEFT,        40u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSplitViewProps, pt),         0u, XTK_PROP_PADDING_TOP,         41u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSplitViewProps, pr),         0u, XTK_PROP_PADDING_RIGHT,       42u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSplitViewProps, pb),         0u, XTK_PROP_PADDING_BOTTOM,      43u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSplitViewProps, fill),       0u, XTK_PROP_FILL,                44u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkSplitViewProps, open),       0u, XTK_PROP_OPEN,                45u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkSplitViewProps, display),    0u, XTK_PROP_DISPLAY_MODE,        46u, XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkSplitViewProps, placement),  0u, XTK_PROP_PANE_PLACEMENT,      47u, XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkSplitViewProps, openlen),    0u, XTK_PROP_OPEN_PANE_LENGTH,    48u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSplitViewProps, compactlen), 0u, XTK_PROP_COMPACT_PANE_LENGTH, 49u, XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkSplitViewProps, tabstop),    0u, XTK_PROP_TAB_STOP,            50u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkSplitViewProps, tabindex),   0u, XTK_PROP_TAB_INDEX,           51u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkSplitViewProps, tabnav),     0u, XTK_PROP_TAB_NAV,             52u, XTK_VALUE_ENUM},
+static XtkCtrlField const k_fields_splitview [25] = {
+  {( uint16_t ) offsetof(XtkSplitViewProps, w),           0u, XTK_PROP_WIDTH,               0u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkSplitViewProps, h),           0u, XTK_PROP_HEIGHT,              1u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkSplitViewProps, grow),        0u, XTK_PROP_GROW,                2u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkSplitViewProps, shrink),      0u, XTK_PROP_SHRINK,              3u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkSplitViewProps, self),        0u, XTK_PROP_ALIGN_SELF,          4u,  XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkSplitViewProps, ml),          0u, XTK_PROP_MARGIN_LEFT,         5u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkSplitViewProps, mt),          0u, XTK_PROP_MARGIN_TOP,          6u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkSplitViewProps, mr),          0u, XTK_PROP_MARGIN_RIGHT,        7u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkSplitViewProps, mb),          0u, XTK_PROP_MARGIN_BOTTOM,       8u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkSplitViewProps, dir),         0u, XTK_PROP_ORIENTATION,         38u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkSplitViewProps, gap),         0u, XTK_PROP_GAP,                 39u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkSplitViewProps, pl),          0u, XTK_PROP_PADDING_LEFT,        40u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkSplitViewProps, pt),          0u, XTK_PROP_PADDING_TOP,         41u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkSplitViewProps, pr),          0u, XTK_PROP_PADDING_RIGHT,       42u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkSplitViewProps, pb),          0u, XTK_PROP_PADDING_BOTTOM,      43u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkSplitViewProps, fill),        0u, XTK_PROP_FILL,                44u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkSplitViewProps, open),        0u, XTK_PROP_OPEN,                45u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkSplitViewProps, display),     0u, XTK_PROP_DISPLAY_MODE,        46u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkSplitViewProps, placement),   0u, XTK_PROP_PANE_PLACEMENT,      47u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkSplitViewProps, openlen),     0u, XTK_PROP_OPEN_PANE_LENGTH,    48u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkSplitViewProps, compactlen),  0u, XTK_PROP_COMPACT_PANE_LENGTH, 49u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkSplitViewProps, overlaymode), 0u, XTK_PROP_OVERLAY_MODE,        50u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkSplitViewProps, tabstop),     0u, XTK_PROP_TAB_STOP,            51u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkSplitViewProps, tabindex),    0u, XTK_PROP_TAB_INDEX,           52u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkSplitViewProps, tabnav),      0u, XTK_PROP_TAB_NAV,             53u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_splitview = {
   .fields      = k_fields_splitview,
   .a11y_offset = ( uint16_t ) offsetof(XtkSplitViewProps, tip),
   .pre_count   = 9u,
-  .field_count = 24u,
+  .field_count = 25u,
   .a11y_bit    = 9u,
   .has_a11y    = 1u,
 };
@@ -1643,7 +2024,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_titlebar [19] = {
+static XtkCtrlField const k_fields_titlebar [20] = {
   {( uint16_t ) offsetof(XtkTitleBarProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkTitleBarProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkTitleBarProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -1659,19 +2040,20 @@ static XtkCtrlField const k_fields_titlebar [19] = {
    XTK_PROP_SUBTITLE, 39u, XTK_VALUE_STRING},
   {( uint16_t ) offsetof(XtkTitleBarProps, icon), ( uint16_t ) offsetof(XtkTitleBarProps, icon_len), XTK_PROP_ICON, 40u,
    XTK_VALUE_STRING},
-  {( uint16_t ) offsetof(XtkTitleBarProps, showback), 0u, XTK_PROP_SHOW_BACK, 41u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkTitleBarProps, backdisabled), 0u, XTK_PROP_BACK_DISABLED, 42u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkTitleBarProps, showtoggle), 0u, XTK_PROP_SHOW_PANE_TOGGLE, 43u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkTitleBarProps, integrate), 0u, XTK_PROP_INTEGRATE_WINDOW, 44u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkTitleBarProps, tabstop), 0u, XTK_PROP_TAB_STOP, 45u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkTitleBarProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 46u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkTitleBarProps, tabnav), 0u, XTK_PROP_TAB_NAV, 47u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkTitleBarProps, iconimage), 0u, XTK_PROP_IMAGE_SOURCE, 41u, XTK_VALUE_RESOURCE},
+  {( uint16_t ) offsetof(XtkTitleBarProps, showback), 0u, XTK_PROP_SHOW_BACK, 42u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkTitleBarProps, backdisabled), 0u, XTK_PROP_BACK_DISABLED, 43u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkTitleBarProps, showtoggle), 0u, XTK_PROP_SHOW_PANE_TOGGLE, 44u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkTitleBarProps, integrate), 0u, XTK_PROP_INTEGRATE_WINDOW, 45u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkTitleBarProps, tabstop), 0u, XTK_PROP_TAB_STOP, 46u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkTitleBarProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 47u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkTitleBarProps, tabnav), 0u, XTK_PROP_TAB_NAV, 48u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_titlebar = {
   .fields      = k_fields_titlebar,
   .a11y_offset = ( uint16_t ) offsetof(XtkTitleBarProps, tip),
   .pre_count   = 9u,
-  .field_count = 19u,
+  .field_count = 20u,
   .a11y_bit    = 9u,
   .has_a11y    = 1u,
 };
@@ -1759,7 +2141,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_datepicker [16] = {
+static XtkCtrlField const k_fields_datepicker [23] = {
   {( uint16_t ) offsetof(XtkDatePickerProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkDatePickerProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkDatePickerProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -1774,15 +2156,26 @@ static XtkCtrlField const k_fields_datepicker [16] = {
   {( uint16_t ) offsetof(XtkDatePickerProps, date), 0u, XTK_PROP_DATE, 39u, XTK_VALUE_I32},
   {( uint16_t ) offsetof(XtkDatePickerProps, minyear), 0u, XTK_PROP_MIN_YEAR, 40u, XTK_VALUE_I32},
   {( uint16_t ) offsetof(XtkDatePickerProps, maxyear), 0u, XTK_PROP_MAX_YEAR, 41u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkDatePickerProps, tabstop), 0u, XTK_PROP_TAB_STOP, 42u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkDatePickerProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 43u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkDatePickerProps, tabnav), 0u, XTK_PROP_TAB_NAV, 44u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkDatePickerProps, dayvisible), 0u, XTK_PROP_DAY_VISIBLE, 42u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkDatePickerProps, monthvisible), 0u, XTK_PROP_MONTH_VISIBLE, 43u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkDatePickerProps, yearvisible), 0u, XTK_PROP_YEAR_VISIBLE, 44u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkDatePickerProps, dayformat), ( uint16_t ) offsetof(XtkDatePickerProps, dayformat_len),
+   XTK_PROP_DAY_FORMAT, 45u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkDatePickerProps, monthformat), ( uint16_t ) offsetof(XtkDatePickerProps, monthformat_len),
+   XTK_PROP_MONTH_FORMAT, 46u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkDatePickerProps, yearformat), ( uint16_t ) offsetof(XtkDatePickerProps, yearformat_len),
+   XTK_PROP_YEAR_FORMAT, 47u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkDatePickerProps, calendarid), ( uint16_t ) offsetof(XtkDatePickerProps, calendarid_len),
+   XTK_PROP_CALENDAR_ID, 48u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkDatePickerProps, tabstop), 0u, XTK_PROP_TAB_STOP, 49u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkDatePickerProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 50u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkDatePickerProps, tabnav), 0u, XTK_PROP_TAB_NAV, 51u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_datepicker = {
   .fields      = k_fields_datepicker,
   .a11y_offset = ( uint16_t ) offsetof(XtkDatePickerProps, tip),
   .pre_count   = 8u,
-  .field_count = 16u,
+  .field_count = 23u,
   .a11y_bit    = 8u,
   .has_a11y    = 1u,
 };
@@ -1831,30 +2224,37 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_calendar [17] = {
-  {( uint16_t ) offsetof(XtkCalendarProps, w),        0u, XTK_PROP_WIDTH,          0u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkCalendarProps, h),        0u, XTK_PROP_HEIGHT,         1u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkCalendarProps, grow),     0u, XTK_PROP_GROW,           2u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkCalendarProps, self),     0u, XTK_PROP_ALIGN_SELF,     3u,  XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkCalendarProps, ml),       0u, XTK_PROP_MARGIN_LEFT,    4u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkCalendarProps, mt),       0u, XTK_PROP_MARGIN_TOP,     5u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkCalendarProps, mr),       0u, XTK_PROP_MARGIN_RIGHT,   6u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkCalendarProps, mb),       0u, XTK_PROP_MARGIN_BOTTOM,  7u,  XTK_VALUE_F32 },
-  {( uint16_t ) offsetof(XtkCalendarProps, enabled),  0u, XTK_PROP_ENABLED,        37u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkCalendarProps, date),     0u, XTK_PROP_DATE,           38u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkCalendarProps, mode),     0u, XTK_PROP_SELECTION_MODE, 39u, XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkCalendarProps, mindate),  0u, XTK_PROP_MIN_DATE,       40u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkCalendarProps, maxdate),  0u, XTK_PROP_MAX_DATE,       41u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkCalendarProps, firstday), 0u, XTK_PROP_FIRST_DAY,      42u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkCalendarProps, tabstop),  0u, XTK_PROP_TAB_STOP,       43u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkCalendarProps, tabindex), 0u, XTK_PROP_TAB_INDEX,      44u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkCalendarProps, tabnav),   0u, XTK_PROP_TAB_NAV,        45u, XTK_VALUE_ENUM},
+static XtkCtrlField const k_fields_calendar [23] = {
+  {( uint16_t ) offsetof(XtkCalendarProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkCalendarProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkCalendarProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkCalendarProps, self), 0u, XTK_PROP_ALIGN_SELF, 3u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkCalendarProps, ml), 0u, XTK_PROP_MARGIN_LEFT, 4u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkCalendarProps, mt), 0u, XTK_PROP_MARGIN_TOP, 5u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkCalendarProps, mr), 0u, XTK_PROP_MARGIN_RIGHT, 6u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkCalendarProps, mb), 0u, XTK_PROP_MARGIN_BOTTOM, 7u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkCalendarProps, enabled), 0u, XTK_PROP_ENABLED, 37u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkCalendarProps, date), 0u, XTK_PROP_DATE, 38u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkCalendarProps, mode), 0u, XTK_PROP_SELECTION_MODE, 39u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkCalendarProps, display), 0u, XTK_PROP_DISPLAY_MODE, 40u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkCalendarProps, mindate), 0u, XTK_PROP_MIN_DATE, 41u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkCalendarProps, maxdate), 0u, XTK_PROP_MAX_DATE, 42u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkCalendarProps, firstday), 0u, XTK_PROP_FIRST_DAY, 43u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkCalendarProps, weeks), 0u, XTK_PROP_WEEKS_IN_VIEW, 44u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkCalendarProps, outofscope), 0u, XTK_PROP_OUT_OF_SCOPE_ENABLED, 45u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkCalendarProps, todayhighlighted), 0u, XTK_PROP_TODAY_HIGHLIGHTED, 46u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkCalendarProps, grouplabel), 0u, XTK_PROP_GROUP_LABEL_VISIBLE, 47u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkCalendarProps, dayofweekformat),
+   ( uint16_t ) offsetof(XtkCalendarProps, dayofweekformat_len), XTK_PROP_DAY_OF_WEEK_FORMAT, 48u, XTK_VALUE_STRING},
+  {( uint16_t ) offsetof(XtkCalendarProps, tabstop), 0u, XTK_PROP_TAB_STOP, 49u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkCalendarProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 50u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkCalendarProps, tabnav), 0u, XTK_PROP_TAB_NAV, 51u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_calendar = {
   .fields      = k_fields_calendar,
   .a11y_offset = ( uint16_t ) offsetof(XtkCalendarProps, tip),
   .pre_count   = 8u,
-  .field_count = 17u,
+  .field_count = 23u,
   .a11y_bit    = 8u,
   .has_a11y    = 1u,
 };
@@ -1867,29 +2267,46 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_colorpicker [16] = {
-  {( uint16_t ) offsetof(XtkColorPickerProps, w),          0u, XTK_PROP_WIDTH,               0u,  XTK_VALUE_F32  },
-  {( uint16_t ) offsetof(XtkColorPickerProps, h),          0u, XTK_PROP_HEIGHT,              1u,  XTK_VALUE_F32  },
-  {( uint16_t ) offsetof(XtkColorPickerProps, grow),       0u, XTK_PROP_GROW,                2u,  XTK_VALUE_F32  },
-  {( uint16_t ) offsetof(XtkColorPickerProps, self),       0u, XTK_PROP_ALIGN_SELF,          3u,  XTK_VALUE_ENUM },
-  {( uint16_t ) offsetof(XtkColorPickerProps, ml),         0u, XTK_PROP_MARGIN_LEFT,         4u,  XTK_VALUE_F32  },
-  {( uint16_t ) offsetof(XtkColorPickerProps, mt),         0u, XTK_PROP_MARGIN_TOP,          5u,  XTK_VALUE_F32  },
-  {( uint16_t ) offsetof(XtkColorPickerProps, mr),         0u, XTK_PROP_MARGIN_RIGHT,        6u,  XTK_VALUE_F32  },
-  {( uint16_t ) offsetof(XtkColorPickerProps, mb),         0u, XTK_PROP_MARGIN_BOTTOM,       7u,  XTK_VALUE_F32  },
-  {( uint16_t ) offsetof(XtkColorPickerProps, enabled),    0u, XTK_PROP_ENABLED,             37u, XTK_VALUE_BOOL },
-  {( uint16_t ) offsetof(XtkColorPickerProps, color),      0u, XTK_PROP_COLOR,               38u, XTK_VALUE_COLOR},
-  {( uint16_t ) offsetof(XtkColorPickerProps, alpha),      0u, XTK_PROP_ALPHA_ENABLED,       39u, XTK_VALUE_BOOL },
-  {( uint16_t ) offsetof(XtkColorPickerProps, morebutton), 0u, XTK_PROP_MORE_BUTTON_VISIBLE, 40u, XTK_VALUE_BOOL },
-  {( uint16_t ) offsetof(XtkColorPickerProps, spectrum),   0u, XTK_PROP_SPECTRUM,            41u, XTK_VALUE_ENUM },
-  {( uint16_t ) offsetof(XtkColorPickerProps, tabstop),    0u, XTK_PROP_TAB_STOP,            42u, XTK_VALUE_BOOL },
-  {( uint16_t ) offsetof(XtkColorPickerProps, tabindex),   0u, XTK_PROP_TAB_INDEX,           43u, XTK_VALUE_I32  },
-  {( uint16_t ) offsetof(XtkColorPickerProps, tabnav),     0u, XTK_PROP_TAB_NAV,             44u, XTK_VALUE_ENUM },
+static XtkCtrlField const k_fields_colorpicker [32] = {
+  {( uint16_t ) offsetof(XtkColorPickerProps, w),               0u, XTK_PROP_WIDTH,                 0u,  XTK_VALUE_F32  },
+  {( uint16_t ) offsetof(XtkColorPickerProps, h),               0u, XTK_PROP_HEIGHT,                1u,  XTK_VALUE_F32  },
+  {( uint16_t ) offsetof(XtkColorPickerProps, grow),            0u, XTK_PROP_GROW,                  2u,  XTK_VALUE_F32  },
+  {( uint16_t ) offsetof(XtkColorPickerProps, self),            0u, XTK_PROP_ALIGN_SELF,            3u,  XTK_VALUE_ENUM },
+  {( uint16_t ) offsetof(XtkColorPickerProps, ml),              0u, XTK_PROP_MARGIN_LEFT,           4u,  XTK_VALUE_F32  },
+  {( uint16_t ) offsetof(XtkColorPickerProps, mt),              0u, XTK_PROP_MARGIN_TOP,            5u,  XTK_VALUE_F32  },
+  {( uint16_t ) offsetof(XtkColorPickerProps, mr),              0u, XTK_PROP_MARGIN_RIGHT,          6u,  XTK_VALUE_F32  },
+  {( uint16_t ) offsetof(XtkColorPickerProps, mb),              0u, XTK_PROP_MARGIN_BOTTOM,         7u,  XTK_VALUE_F32  },
+  {( uint16_t ) offsetof(XtkColorPickerProps, enabled),         0u, XTK_PROP_ENABLED,               37u, XTK_VALUE_BOOL },
+  {( uint16_t ) offsetof(XtkColorPickerProps, color),           0u, XTK_PROP_COLOR,                 38u, XTK_VALUE_COLOR},
+  {( uint16_t ) offsetof(XtkColorPickerProps, prevcolor),       0u, XTK_PROP_PREV_COLOR,            39u, XTK_VALUE_COLOR},
+  {( uint16_t ) offsetof(XtkColorPickerProps, hasprevcolor),    0u, XTK_PROP_HAS_PREV_COLOR,        40u, XTK_VALUE_BOOL },
+  {( uint16_t ) offsetof(XtkColorPickerProps, alpha),           0u, XTK_PROP_ALPHA_ENABLED,         41u, XTK_VALUE_BOOL },
+  {( uint16_t ) offsetof(XtkColorPickerProps, morebutton),      0u, XTK_PROP_MORE_BUTTON_VISIBLE,   42u, XTK_VALUE_BOOL },
+  {( uint16_t ) offsetof(XtkColorPickerProps, spectrumvis),     0u, XTK_PROP_SPECTRUM_VISIBLE,      43u, XTK_VALUE_BOOL },
+  {( uint16_t ) offsetof(XtkColorPickerProps, previewvis),      0u, XTK_PROP_COLOR_PREVIEW_VISIBLE, 44u, XTK_VALUE_BOOL },
+  {( uint16_t ) offsetof(XtkColorPickerProps, slidervis),       0u, XTK_PROP_COLOR_SLIDER_VISIBLE,  45u, XTK_VALUE_BOOL },
+  {( uint16_t ) offsetof(XtkColorPickerProps, alphaslidervis),  0u, XTK_PROP_ALPHA_SLIDER_VISIBLE,  46u, XTK_VALUE_BOOL },
+  {( uint16_t ) offsetof(XtkColorPickerProps, channelinputvis), 0u, XTK_PROP_CHANNEL_INPUT_VISIBLE, 47u,
+   XTK_VALUE_BOOL                                                                                                       },
+  {( uint16_t ) offsetof(XtkColorPickerProps, alphainputvis),   0u, XTK_PROP_ALPHA_INPUT_VISIBLE,   48u, XTK_VALUE_BOOL },
+  {( uint16_t ) offsetof(XtkColorPickerProps, hexinputvis),     0u, XTK_PROP_HEX_INPUT_VISIBLE,     49u, XTK_VALUE_BOOL },
+  {( uint16_t ) offsetof(XtkColorPickerProps, spectrum),        0u, XTK_PROP_SPECTRUM,              50u, XTK_VALUE_ENUM },
+  {( uint16_t ) offsetof(XtkColorPickerProps, spectrumshape),   0u, XTK_PROP_SPECTRUM_SHAPE,        51u, XTK_VALUE_ENUM },
+  {( uint16_t ) offsetof(XtkColorPickerProps, minhue),          0u, XTK_PROP_MIN_HUE,               52u, XTK_VALUE_I32  },
+  {( uint16_t ) offsetof(XtkColorPickerProps, maxhue),          0u, XTK_PROP_MAX_HUE,               53u, XTK_VALUE_I32  },
+  {( uint16_t ) offsetof(XtkColorPickerProps, minsat),          0u, XTK_PROP_MIN_SATURATION,        54u, XTK_VALUE_I32  },
+  {( uint16_t ) offsetof(XtkColorPickerProps, maxsat),          0u, XTK_PROP_MAX_SATURATION,        55u, XTK_VALUE_I32  },
+  {( uint16_t ) offsetof(XtkColorPickerProps, minval),          0u, XTK_PROP_MIN_VALUE,             56u, XTK_VALUE_I32  },
+  {( uint16_t ) offsetof(XtkColorPickerProps, maxval),          0u, XTK_PROP_MAX_VALUE,             57u, XTK_VALUE_I32  },
+  {( uint16_t ) offsetof(XtkColorPickerProps, tabstop),         0u, XTK_PROP_TAB_STOP,              58u, XTK_VALUE_BOOL },
+  {( uint16_t ) offsetof(XtkColorPickerProps, tabindex),        0u, XTK_PROP_TAB_INDEX,             59u, XTK_VALUE_I32  },
+  {( uint16_t ) offsetof(XtkColorPickerProps, tabnav),          0u, XTK_PROP_TAB_NAV,               60u, XTK_VALUE_ENUM },
 };
 XtkCtrlPack const xtk_pack_colorpicker = {
   .fields      = k_fields_colorpicker,
   .a11y_offset = ( uint16_t ) offsetof(XtkColorPickerProps, tip),
   .pre_count   = 8u,
-  .field_count = 16u,
+  .field_count = 32u,
   .a11y_bit    = 8u,
   .has_a11y    = 1u,
 };
@@ -1934,25 +2351,29 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_column [11] = {
+static XtkCtrlField const k_fields_column [15] = {
   {( uint16_t ) offsetof(XtkColumnProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkColumnProps, minw), 0u, XTK_PROP_MIN_WIDTH, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkColumnProps, maxw), 0u, XTK_PROP_MAX_WIDTH, 2u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkColumnProps, text), ( uint16_t ) offsetof(XtkColumnProps, text_len), XTK_PROP_TEXT, 3u,
    XTK_VALUE_STRING},
   {( uint16_t ) offsetof(XtkColumnProps, align), 0u, XTK_PROP_TEXT_ALIGN, 33u, XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkColumnProps, enabled), 0u, XTK_PROP_ENABLED, 34u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkColumnProps, resizable), 0u, XTK_PROP_RESIZABLE, 35u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkColumnProps, sort), 0u, XTK_PROP_SORT_DIRECTION, 36u, XTK_VALUE_ENUM},
-  {( uint16_t ) offsetof(XtkColumnProps, tabstop), 0u, XTK_PROP_TAB_STOP, 37u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkColumnProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 38u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkColumnProps, tabnav), 0u, XTK_PROP_TAB_NAV, 39u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkColumnProps, pl), 0u, XTK_PROP_PADDING_LEFT, 34u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkColumnProps, pt), 0u, XTK_PROP_PADDING_TOP, 35u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkColumnProps, pr), 0u, XTK_PROP_PADDING_RIGHT, 36u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkColumnProps, pb), 0u, XTK_PROP_PADDING_BOTTOM, 37u, XTK_VALUE_F32},
+  {( uint16_t ) offsetof(XtkColumnProps, enabled), 0u, XTK_PROP_ENABLED, 38u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkColumnProps, resizable), 0u, XTK_PROP_RESIZABLE, 39u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkColumnProps, sort), 0u, XTK_PROP_SORT_DIRECTION, 40u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkColumnProps, tabstop), 0u, XTK_PROP_TAB_STOP, 41u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkColumnProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 42u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkColumnProps, tabnav), 0u, XTK_PROP_TAB_NAV, 43u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_column = {
   .fields      = k_fields_column,
   .a11y_offset = ( uint16_t ) offsetof(XtkColumnProps, tip),
   .pre_count   = 4u,
-  .field_count = 11u,
+  .field_count = 15u,
   .a11y_bit    = 4u,
   .has_a11y    = 1u,
 };
@@ -1965,7 +2386,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_commandbar [18] = {
+static XtkCtrlField const k_fields_commandbar [19] = {
   {( uint16_t ) offsetof(XtkCommandBarProps, w),        0u, XTK_PROP_WIDTH,                      0u,  XTK_VALUE_F32 },
   {( uint16_t ) offsetof(XtkCommandBarProps, h),        0u, XTK_PROP_HEIGHT,                     1u,  XTK_VALUE_F32 },
   {( uint16_t ) offsetof(XtkCommandBarProps, grow),     0u, XTK_PROP_GROW,                       2u,  XTK_VALUE_F32 },
@@ -1981,15 +2402,16 @@ static XtkCtrlField const k_fields_commandbar [18] = {
   {( uint16_t ) offsetof(XtkCommandBarProps, labels),   0u, XTK_PROP_DEFAULT_LABEL_POSITION,     41u, XTK_VALUE_ENUM},
   {( uint16_t ) offsetof(XtkCommandBarProps, more),     0u, XTK_PROP_OVERFLOW_BUTTON_VISIBILITY, 42u, XTK_VALUE_ENUM},
   {( uint16_t ) offsetof(XtkCommandBarProps, dynamic),  0u, XTK_PROP_DYNAMIC_OVERFLOW,           43u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkCommandBarProps, tabstop),  0u, XTK_PROP_TAB_STOP,                   44u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkCommandBarProps, tabindex), 0u, XTK_PROP_TAB_INDEX,                  45u, XTK_VALUE_I32 },
-  {( uint16_t ) offsetof(XtkCommandBarProps, tabnav),   0u, XTK_PROP_TAB_NAV,                    46u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkCommandBarProps, flat),     0u, XTK_PROP_FLAT,                       44u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkCommandBarProps, tabstop),  0u, XTK_PROP_TAB_STOP,                   45u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkCommandBarProps, tabindex), 0u, XTK_PROP_TAB_INDEX,                  46u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkCommandBarProps, tabnav),   0u, XTK_PROP_TAB_NAV,                    47u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_commandbar = {
   .fields      = k_fields_commandbar,
   .a11y_offset = ( uint16_t ) offsetof(XtkCommandBarProps, tip),
   .pre_count   = 8u,
-  .field_count = 18u,
+  .field_count = 19u,
   .a11y_bit    = 8u,
   .has_a11y    = 1u,
 };
@@ -2002,7 +2424,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_appbarbutton [18] = {
+static XtkCtrlField const k_fields_appbarbutton [19] = {
   {( uint16_t ) offsetof(XtkAppBarButtonProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkAppBarButtonProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkAppBarButtonProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -2021,15 +2443,16 @@ static XtkCtrlField const k_fields_appbarbutton [18] = {
    XTK_PROP_ACCELERATOR_TEXT, 41u, XTK_VALUE_STRING},
   {( uint16_t ) offsetof(XtkAppBarButtonProps, secondary), 0u, XTK_PROP_SECONDARY, 42u, XTK_VALUE_BOOL},
   {( uint16_t ) offsetof(XtkAppBarButtonProps, order), 0u, XTK_PROP_DYNAMIC_OVERFLOW_ORDER, 43u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkAppBarButtonProps, tabstop), 0u, XTK_PROP_TAB_STOP, 44u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkAppBarButtonProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 45u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkAppBarButtonProps, tabnav), 0u, XTK_PROP_TAB_NAV, 46u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkAppBarButtonProps, clickmode), 0u, XTK_PROP_CLICK_MODE, 44u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkAppBarButtonProps, tabstop), 0u, XTK_PROP_TAB_STOP, 45u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkAppBarButtonProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 46u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkAppBarButtonProps, tabnav), 0u, XTK_PROP_TAB_NAV, 47u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_appbarbutton = {
   .fields      = k_fields_appbarbutton,
   .a11y_offset = ( uint16_t ) offsetof(XtkAppBarButtonProps, tip),
   .pre_count   = 8u,
-  .field_count = 18u,
+  .field_count = 19u,
   .a11y_bit    = 8u,
   .has_a11y    = 1u,
 };
@@ -2042,7 +2465,7 @@ static_assert(
     == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
   "a11y span"
 );
-static XtkCtrlField const k_fields_appbartoggle [19] = {
+static XtkCtrlField const k_fields_appbartoggle [20] = {
   {( uint16_t ) offsetof(XtkAppBarToggleProps, w), 0u, XTK_PROP_WIDTH, 0u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkAppBarToggleProps, h), 0u, XTK_PROP_HEIGHT, 1u, XTK_VALUE_F32},
   {( uint16_t ) offsetof(XtkAppBarToggleProps, grow), 0u, XTK_PROP_GROW, 2u, XTK_VALUE_F32},
@@ -2062,15 +2485,16 @@ static XtkCtrlField const k_fields_appbartoggle [19] = {
   {( uint16_t ) offsetof(XtkAppBarToggleProps, checked), 0u, XTK_PROP_CHECKED, 42u, XTK_VALUE_BOOL},
   {( uint16_t ) offsetof(XtkAppBarToggleProps, secondary), 0u, XTK_PROP_SECONDARY, 43u, XTK_VALUE_BOOL},
   {( uint16_t ) offsetof(XtkAppBarToggleProps, order), 0u, XTK_PROP_DYNAMIC_OVERFLOW_ORDER, 44u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkAppBarToggleProps, tabstop), 0u, XTK_PROP_TAB_STOP, 45u, XTK_VALUE_BOOL},
-  {( uint16_t ) offsetof(XtkAppBarToggleProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 46u, XTK_VALUE_I32},
-  {( uint16_t ) offsetof(XtkAppBarToggleProps, tabnav), 0u, XTK_PROP_TAB_NAV, 47u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkAppBarToggleProps, clickmode), 0u, XTK_PROP_CLICK_MODE, 45u, XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkAppBarToggleProps, tabstop), 0u, XTK_PROP_TAB_STOP, 46u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkAppBarToggleProps, tabindex), 0u, XTK_PROP_TAB_INDEX, 47u, XTK_VALUE_I32},
+  {( uint16_t ) offsetof(XtkAppBarToggleProps, tabnav), 0u, XTK_PROP_TAB_NAV, 48u, XTK_VALUE_ENUM},
 };
 XtkCtrlPack const xtk_pack_appbartoggle = {
   .fields      = k_fields_appbartoggle,
   .a11y_offset = ( uint16_t ) offsetof(XtkAppBarToggleProps, tip),
   .pre_count   = 8u,
-  .field_count = 19u,
+  .field_count = 20u,
   .a11y_bit    = 8u,
   .has_a11y    = 1u,
 };
@@ -2105,6 +2529,44 @@ XtkCtrlPack const xtk_pack_appbarsep = {
   .pre_count   = 8u,
   .field_count = 13u,
   .a11y_bit    = 8u,
+  .has_a11y    = 1u,
+};
+static_assert(
+  offsetof(XtkAppBarElementProps, set) == 0u
+    && offsetof(XtkAppBarElementProps, stamp) == offsetof(XtkLayoutProps, stamp),
+  "header prefix"
+);
+static_assert(
+  offsetof(XtkAppBarElementProps, lang_len) - offsetof(XtkAppBarElementProps, tip)
+    == offsetof(XtkLayoutProps, lang_len) - offsetof(XtkLayoutProps, tip),
+  "a11y span"
+);
+static XtkCtrlField const k_fields_appbarelement [18] = {
+  {( uint16_t ) offsetof(XtkAppBarElementProps, w),         0u, XTK_PROP_WIDTH,                  0u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkAppBarElementProps, h),         0u, XTK_PROP_HEIGHT,                 1u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkAppBarElementProps, grow),      0u, XTK_PROP_GROW,                   2u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkAppBarElementProps, self),      0u, XTK_PROP_ALIGN_SELF,             3u,  XTK_VALUE_ENUM},
+  {( uint16_t ) offsetof(XtkAppBarElementProps, ml),        0u, XTK_PROP_MARGIN_LEFT,            4u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkAppBarElementProps, mt),        0u, XTK_PROP_MARGIN_TOP,             5u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkAppBarElementProps, mr),        0u, XTK_PROP_MARGIN_RIGHT,           6u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkAppBarElementProps, mb),        0u, XTK_PROP_MARGIN_BOTTOM,          7u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkAppBarElementProps, pl),        0u, XTK_PROP_PADDING_LEFT,           8u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkAppBarElementProps, pt),        0u, XTK_PROP_PADDING_TOP,            9u,  XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkAppBarElementProps, pr),        0u, XTK_PROP_PADDING_RIGHT,          10u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkAppBarElementProps, pb),        0u, XTK_PROP_PADDING_BOTTOM,         11u, XTK_VALUE_F32 },
+  {( uint16_t ) offsetof(XtkAppBarElementProps, enabled),   0u, XTK_PROP_ENABLED,                41u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkAppBarElementProps, secondary), 0u, XTK_PROP_SECONDARY,              42u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkAppBarElementProps, order),     0u, XTK_PROP_DYNAMIC_OVERFLOW_ORDER, 43u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkAppBarElementProps, tabstop),   0u, XTK_PROP_TAB_STOP,               44u, XTK_VALUE_BOOL},
+  {( uint16_t ) offsetof(XtkAppBarElementProps, tabindex),  0u, XTK_PROP_TAB_INDEX,              45u, XTK_VALUE_I32 },
+  {( uint16_t ) offsetof(XtkAppBarElementProps, tabnav),    0u, XTK_PROP_TAB_NAV,                46u, XTK_VALUE_ENUM},
+};
+XtkCtrlPack const xtk_pack_appbarelement = {
+  .fields      = k_fields_appbarelement,
+  .a11y_offset = ( uint16_t ) offsetof(XtkAppBarElementProps, tip),
+  .pre_count   = 12u,
+  .field_count = 18u,
+  .a11y_bit    = 12u,
   .has_a11y    = 1u,
 };
 static_assert(

@@ -186,6 +186,10 @@ bool xtk_checkbox_setthreestate(XtkScene *scene, XtkCtrl control, bool value, Xt
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_IS_THREE_STATE, value, change);
 }
 
+bool xtk_checkbox_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_CLICK_MODE, value, change);
+}
+
 bool xtk_checkbox_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }

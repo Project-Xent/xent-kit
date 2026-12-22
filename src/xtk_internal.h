@@ -77,9 +77,13 @@ typedef struct XtkDragDropDetail {
 } XtkDragDropDetail;
 
 typedef struct XtkMenuItemDetail {
-	char const *icon;
-	bool        disabled;
-	XtkMsg      click;
+	char const     *icon;
+	char const     *accel;
+	char const     *group_name;
+	XtkMenuItemKind kind;
+	bool            checked;
+	bool            disabled;
+	XtkMsg          click;
 } XtkMenuItemDetail;
 
 typedef struct XtkComposition {

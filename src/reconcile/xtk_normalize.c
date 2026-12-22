@@ -128,6 +128,61 @@ static bool list_realize(XtkRt *rt, XtkNode const *committed, XtkEl *el) {
 	return xtk_el_setchildren(el, rows, list_fill_rows(rt, el, &ctx, rows));
 }
 
+static int32_t tree_flat_count(XtkTreeNodeDesc const *nodes, int32_t n) {
+	int32_t total = 0;
+	for (int32_t i = 0; i < n; i++) {
+		total++;
+		if (nodes [i].expanded && nodes [i].child_count > 0)
+			total += tree_flat_count(nodes [i].children, nodes [i].child_count);
+	}
+	return total;
+}
+
+static void
+tree_window(XtkNode const *committed, XtkEl const *el, XtkTreeDesc const *d, int32_t count, XtkRealized *w) {
+	XtkBinding const *b = committed ? committed->binding : NULL;
+	if (b && b->realized.lanes > 0) *w = b->realized;
+	else {
+		float extent = isnan(XTK_EL_DATA(el)->height) ? 600.0f : XTK_EL_DATA(el)->height;
+		float pitch  = (d->rowh > 0.0f ? d->rowh : 32.0f) + 4.0f;
+		*w           = (XtkRealized) {0, ( int ) ceilf(extent / pitch) + 4, 1};
+	}
+	if (w->last > count - 1) {
+		int span = w->last - w->first;
+		w->last  = count - 1;
+		w->first = w->last - span > 0 ? w->last - span : 0;
+	}
+	if (w->first < 0) w->first = 0;
+}
+
+static bool tree_realize(XtkRt *rt, XtkNode const *committed, XtkEl *el) {
+	XtkTreeDesc const *src = XTK_EL_DETAIL(el, XtkTreeDesc);
+	if (!src) return true;
+	XtkTreeDesc d     = *src;
+	int32_t     count = tree_flat_count(d.roots, d.nroot);
+	XtkRealized range = {0, -1, 1};
+	if (count > 0 && d.item) tree_window(committed, el, &d, count, &range);
+	int window                     = range.last >= range.first ? range.last - range.first + 1 : 0;
+	XTK_EL_DATA(el)->virtual_first = range.first;
+	if (window == 0) return xtk_el_setchildren(el, NULL, 0);
+	XtkEl **rows = ( XtkEl ** ) xtk_arena_alloc(xtk_ui_arena(rt->ui), sizeof(XtkEl *) * ( size_t ) window);
+	if (!rows) return false;
+	for (int i = 0; i < window; i++) {
+		int    r   = range.first + i;
+		XtkEl *row = xtk_el_new(rt->ui, XTK_CTRL_TREEITEM, NULL);
+		if (!row) return false;
+		xtk_keyed_u64(row, ( uint64_t ) (r % window));
+		if (!list_attach(row, d.item(rt->ui, d.env, r))) return false;
+		rows [i] = row;
+	}
+	return xtk_el_setchildren(el, rows, window);
+}
+
+static bool virtual_realize(XtkRt *rt, XtkNode const *committed, XtkEl *el) {
+	if (XTK_EL_DATA(el)->type == XTK_CTRL_TREE) return tree_realize(rt, committed, el);
+	return list_realize(rt, committed, el);
+}
+
 static XtkNode *committed_child(XtkNode *parent, XtkEl const *want, int index) {
 	if (!parent || !want || index < 0 || index >= parent->child_count) return NULL;
 	XtkNode *n = parent->children [index];
@@ -163,7 +218,7 @@ static bool normalize_radio_buttons(XtkUi *ui, XtkEl *el) {
 static bool normalize_walk(XtkRt *rt, XtkEl *el, XtkNode *committed, bool compounds, bool lists) {
 	if (!el) return true;
 	if (compounds && !normalize_radio_buttons(rt->ui, el)) return false;
-	if (lists && XTK_EL_DATA(el)->virtualized && !list_realize(rt, committed, el)) return false;
+	if (lists && XTK_EL_DATA(el)->virtualized && !virtual_realize(rt, committed, el)) return false;
 	for (int i = 0; i < XTK_EL_DATA(el)->child_count; i++) {
 		XtkEl   *child_el = xtk_el_child(el, i);
 		XtkNode *child    = committed_child(committed, child_el, i);

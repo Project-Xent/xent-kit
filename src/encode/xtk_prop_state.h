@@ -49,8 +49,8 @@ typedef struct XtkEcho {
 } XtkEcho;
 
 bool xtk_propstate_diff(
-  XtkBatch *batch, XtkNodeRef target, XtkPropState const *old, XtkPropView next, bool skip_model, XtkEcho const *echo,
-  bool *changed
+  XtkBatch *batch, XtkNodeRef target, XtkCtrlId type, XtkPropState const *old, XtkPropView next, bool skip_model,
+  XtkEcho const *echo, bool *changed
 );
 bool xtk_propstate_prepare(
   XtkPropState *old, XtkPropView next, XtkModelVer model_ver, bool skip_model, XtkArena *patch_arena,

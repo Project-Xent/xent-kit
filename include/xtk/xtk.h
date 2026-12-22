@@ -33,14 +33,20 @@ typedef struct XtkKey {
 	} value;
 } XtkKey;
 
-#define XTK_END       (( XtkEl * ) ( uintptr_t ) 1u)
+#define XTK_END                 (( XtkEl * ) ( uintptr_t ) 1u)
 
-#define xtk_kids(...) (( XtkEl *[] ) {__VA_ARGS__ __VA_OPT__(, ) XTK_END})
+#define xtk_kids(...)           (( XtkEl *[] ) {__VA_ARGS__ __VA_OPT__(, ) XTK_END})
+
+#define XTK_TEXT_DECO_NONE      0
+#define XTK_TEXT_DECO_UNDERLINE 1
+#define XTK_TEXT_DECO_STRIKE    2
 
 typedef struct XtkTextDesc {
 	char const   *font_family;
 	float         size;
 	XtkFontWeight weight;
+	XtkFontStyle  font_style;
+	int32_t       decorations;
 	XtkTextAlign  align;
 	XtkColor      color;
 	uint32_t      max_lines;
@@ -61,35 +67,50 @@ typedef struct XtkButtonDesc {
 	XtkButtonStyle style;
 	bool           disabled;
 	char const    *icon;
+	XtkClickMode   click_mode;
+	bool           has_delay;
+	int32_t        delay_ms;
+	int32_t        interval_ms;
 	XtkMsg         click;
 } XtkButtonDesc;
 
 typedef struct XtkToggleDesc {
-	bool   checked;
-	bool   disabled;
-	bool   indeterminate;
-	bool   three_state;
-	XtkMsg change;
-	XtkMsg change_state;
+	bool         checked;
+	bool         disabled;
+	bool         indeterminate;
+	bool         three_state;
+	XtkClickMode click_mode;
+	char const  *group_name;
+	char const  *header;
+	char const  *on_content;
+	char const  *off_content;
+	XtkMsg       change;
+	XtkMsg       change_state;
 } XtkToggleDesc;
 
 typedef struct XtkSliderDesc {
-	float            min;
-	float            max;
-	float            value;
-	float            step;
-	float            tick;
-	XtkTickPlacement tick_placement;
-	bool             snap_to_ticks;
-	float            small_change;
-	float            large_change;
-	bool             disabled;
-	bool             vertical;
-	bool             range;
-	float            range_start;
-	float            range_end;
-	XtkMsg           change;
-	XtkMsg           change_range;
+	float                   min;
+	float                   max;
+	float                   value;
+	float                   step;
+	float                   tick;
+	XtkTickPlacement        tick_placement;
+	bool                    snap_to_ticks;
+	float                   small_change;
+	float                   large_change;
+	bool                    disabled;
+	bool                    vertical;
+	bool                    range;
+	float                   range_start;
+	float                   range_end;
+	bool                    reversed;
+	bool                    no_thumb_tooltip;
+	char const             *header;
+	XtkVerticalTipPlacement vtip;
+	XtkMsg                  change;
+	XtkMsg                  change_range;
+	XtkMsg                  thumb_drag_start;
+	XtkMsg                  thumb_drag_end;
 } XtkSliderDesc;
 
 typedef struct XtkScrollBarDesc {
@@ -105,11 +126,23 @@ typedef struct XtkScrollBarDesc {
 } XtkScrollBarDesc;
 
 typedef struct XtkTextBoxDesc {
-	char const *content;
-	bool        disabled;
-	bool        multiline;
-	bool        readonly;
-	XtkMsg      change;
+	char const   *content;
+	char const   *header;
+	char const   *description;
+	char const   *password_char;
+	int32_t       max_length;
+	int32_t       sel_start;
+	int32_t       sel_length;
+	XtkTextAlign  align;
+	XtkCasing     casing;
+	XtkRevealMode reveal;
+	bool          disabled;
+	bool          multiline;
+	bool          wrap;
+	bool          readonly;
+	XtkMsg        change;
+	XtkMsg        selection;
+	XtkMsg        paste;
 } XtkTextBoxDesc;
 
 typedef struct XtkProgressDesc {
@@ -138,9 +171,10 @@ typedef struct XtkImageDesc {
 } XtkImageDesc;
 
 typedef struct XtkHyperlinkDesc {
-	char const *url;
-	bool        disabled;
-	XtkMsg      click;
+	char const  *url;
+	bool         disabled;
+	XtkClickMode click_mode;
+	XtkMsg       click;
 } XtkHyperlinkDesc;
 
 typedef struct XtkStackDesc {
@@ -164,10 +198,21 @@ static XtkScrollPos inline xtk_msg_scrollpos(XtkMsg msg) {
 	return msg.ptr ? *( XtkScrollPos const * ) msg.ptr : ( XtkScrollPos ) {0};
 }
 
+static int32_t inline xtk_msg_selstart(XtkMsg msg) { return ( int32_t ) msg.f; }
+
+static int32_t inline xtk_msg_sellength(XtkMsg msg) { return ( int32_t ) msg.d; }
+
 typedef struct XtkScrollDesc {
-	float  x;
-	float  y;
-	XtkMsg scroll;
+	float           x;
+	float           y;
+	XtkScrollBarVis hbar;
+	XtkScrollBarVis vbar;
+	XtkScrollMode   hmode;
+	XtkScrollMode   vmode;
+	float           hanchor;
+	float           vanchor;
+	XtkMsg          scroll;
+	XtkMsg          completed;
 } XtkScrollDesc;
 
 typedef struct XtkDragDropDesc {
@@ -206,6 +251,13 @@ typedef struct XtkDatePickerDesc {
 	int32_t     date;
 	int         minyear;
 	int         maxyear;
+	bool        hide_day;
+	bool        hide_month;
+	bool        hide_year;
+	char const *day_format;
+	char const *month_format;
+	char const *year_format;
+	char const *calendar_id;
 	bool        disabled;
 	XtkMsg      change;
 } XtkDatePickerDesc;
@@ -215,6 +267,7 @@ typedef struct XtkTimePickerDesc {
 	bool        has_time;
 	int32_t     minutes;
 	XtkClock    clock;
+	bool        has_step;
 	int         step;
 	bool        disabled;
 	XtkMsg      change;
@@ -227,14 +280,36 @@ typedef enum XtkCalendarMode
 	XTK_CALENDAR_MULTIPLE,
 } XtkCalendarMode;
 
+typedef struct XtkCalendarDensity {
+	int32_t  date;
+	uint32_t ncolor;
+	XtkColor colors [10];
+} XtkCalendarDensity;
+
 typedef struct XtkCalendarDesc {
-	int32_t         date;
-	XtkCalendarMode mode;
-	int32_t         mindate;
-	int32_t         maxdate;
-	int             firstday;
-	bool            disabled;
-	XtkMsg          select;
+	int32_t                   date;
+	int32_t const            *dates;
+	int32_t                   ndate;
+	int32_t const            *blackout_dates;
+	int32_t                   nblackout;
+	XtkCalendarDensity const *densities;
+	int32_t                   ndensity;
+	XtkCalendarMode           mode;
+	XtkCalendarDisplayMode    display_mode;
+	bool                      has_display_mode;
+	int32_t                   mindate;
+	int32_t                   maxdate;
+	int                       firstday;
+	int                       weeks_in_view;
+	bool                      no_out_of_scope;
+	bool                      no_today_highlighted;
+	bool                      group_label;
+	char const               *day_of_week_format;
+	bool                      disabled;
+	XtkMsg                    select;
+	XtkMsg                    display_changed;
+	/** The days about to show, `i` to `d`: supply blackout and density for that span only. */
+	XtkMsg                    realize;
 } XtkCalendarDesc;
 
 typedef enum XtkSpectrum
@@ -242,15 +317,34 @@ typedef enum XtkSpectrum
 	XTK_SPECTRUM_HUE_SATURATION = 0,
 	XTK_SPECTRUM_HUE_VALUE,
 	XTK_SPECTRUM_SATURATION_VALUE,
+	XTK_SPECTRUM_VALUE_HUE,
+	XTK_SPECTRUM_SATURATION_HUE,
+	XTK_SPECTRUM_VALUE_SATURATION,
 } XtkSpectrum;
 
 typedef struct XtkColorPickerDesc {
-	XtkColor    color;
-	bool        alpha;
-	bool        morebutton;
-	XtkSpectrum spectrum;
-	bool        disabled;
-	XtkMsg      change;
+	XtkColor         color;
+	XtkColor         previous_color;
+	bool             has_previous_color;
+	bool             alpha;
+	bool             morebutton;
+	bool             hide_spectrum;
+	bool             hide_preview;
+	bool             hide_slider;
+	bool             hide_alpha_slider;
+	bool             hide_channel_input;
+	bool             hide_alpha_input;
+	bool             hide_hex_input;
+	XtkSpectrum      spectrum;
+	XtkSpectrumShape shape;
+	int              min_hue;
+	int              max_hue;
+	int              min_saturation;
+	int              max_saturation;
+	int              min_value;
+	int              max_value;
+	bool             disabled;
+	XtkMsg           change;
 } XtkColorPickerDesc;
 
 typedef struct XtkComboDesc {
@@ -259,41 +353,100 @@ typedef struct XtkComboDesc {
 	int                sel;
 	bool               editable;
 	char const        *content;
+	char const        *header;
+	char const        *description;
+	float              max_dropdown_h;
+	bool               no_text_search;
+	bool               open;
 	XtkMsg             select;
 	XtkMsg             submit;
+	XtkMsg             on_open;
 	XtkModelVer        version;
 } XtkComboDesc;
 
 typedef struct XtkExpanderDesc {
-	bool   expanded;
-	float  w;
-	float  contenth;
-	XtkMsg toggle;
+	bool               expanded;
+	float              w;
+	float              contenth;
+	XtkExpandDirection direction;
+	XtkMsg             toggle;
+	XtkMsg             expanding;
+	XtkMsg             collapsed;
 } XtkExpanderDesc;
 
 typedef struct XtkInfoBarDesc {
 	XtkInfoBarSeverity severity;
 	bool               closable;
+	bool               closed;
+	bool               hide_icon;
+	char const        *icon;
+	char const        *action_text;
 	char const        *message;
+	XtkMsg             on_action;
 	XtkMsg             close;
+	XtkMsg             opened;
+	XtkMsg             closing;
+	XtkMsg             on_closed;
 } XtkInfoBarDesc;
 
 typedef struct XtkNumberDesc {
-	double min;
-	double max;
-	double step;
-	double value;
-	bool   disabled;
-	bool   hide_spin;
-	XtkMsg change;
+	double              min;
+	double              max;
+	double              step;
+	double              large_step;
+	double              value;
+	char const         *placeholder;
+	char const         *header;
+	char const         *description;
+	XtkSpinPlacement    spin;
+	XtkNumberValidation validation;
+	XtkTextAlign        align;
+	bool                wrap;
+	bool                expression;
+	bool                disabled;
+	XtkMsg              change;
 } XtkNumberDesc;
 
-typedef struct XtkMenuItemDesc {
-	char const *label;
-	char const *icon;
-	bool        disabled;
-	XtkMsg      click;
-} XtkMenuItemDesc;
+typedef struct XtkMenuItemDesc XtkMenuItemDesc;
+
+struct XtkMenuItemDesc {
+	char const            *label;
+	char const            *icon;
+	bool                   disabled;
+	XtkMsg                 click;
+	XtkMenuItemDesc const *items;
+	int                    nitem;
+	char const            *accel;
+	char const            *group_name;
+	XtkMenuItemKind        kind;
+	bool                   checked;
+};
+
+typedef struct XtkMenuFlyoutDesc {
+	bool                   open;
+	bool                   has_open;
+	XtkFlyoutPlacement     placement;
+	bool                   has_placement;
+	XtkFlyoutShowMode      show_mode;
+	XtkLightDismissOverlay overlay_mode;
+	bool                   no_open_close_anim;
+	XtkMsg                 opening;
+	XtkMsg                 opened;
+	XtkMsg                 closing;
+	XtkMsg                 closed;
+} XtkMenuFlyoutDesc;
+
+typedef XtkMenuFlyoutDesc XtkFlyoutDesc;
+
+typedef struct XtkTooltipDesc {
+	XtkFlyoutPlacement placement;
+	float              offset_x;
+	float              offset_y;
+	char const        *target_id;
+	bool               disabled;
+	XtkMsg             opened;
+	XtkMsg             closed;
+} XtkTooltipDesc;
 
 typedef struct XtkDropdownDesc {
 	XtkButtonStyle         style;
@@ -301,6 +454,7 @@ typedef struct XtkDropdownDesc {
 	char const            *icon;
 	XtkMenuItemDesc const *items;
 	int                    nitem;
+	XtkMenuFlyoutDesc      flyout;
 } XtkDropdownDesc;
 
 typedef struct XtkSplitDesc {
@@ -311,22 +465,27 @@ typedef struct XtkSplitDesc {
 	int                    nitem;
 	bool                   checked;
 	XtkMsg                 toggle;
+	XtkMenuFlyoutDesc      flyout;
 } XtkSplitDesc;
 
 typedef struct XtkTabDesc {
 	char const *icon;
 	char const *label;
+	bool        not_closable;
 } XtkTabDesc;
 
 typedef struct XtkTabViewDesc {
-	XtkTabDesc const *tabs;
-	int               ntab;
-	int               sel;
-	XtkMsg            select;
-	XtkMsg            close;
-	XtkMsg            add;
-	XtkMsg            move;
-	XtkModelVer       version;
+	XtkTabDesc const  *tabs;
+	int                ntab;
+	int                sel;
+	XtkTabWidthMode    width_mode;
+	XtkTabCloseOverlay close_overlay;
+	bool               no_reorder;
+	XtkMsg             select;
+	XtkMsg             close;
+	XtkMsg             add;
+	XtkMsg             move;
+	XtkModelVer        version;
 } XtkTabViewDesc;
 
 typedef struct XtkMenuDesc {
@@ -349,6 +508,14 @@ typedef struct XtkDialogDesc {
 	float           contenth;
 	XtkMsg          result;
 	XtkDialogButton default_button;
+	bool            no_primary;
+	bool            no_secondary;
+	bool            full_size;
+	bool            cancel_close;
+	/** Holds a close request open. Clearing it finishes the close, or drops it when `cancel_close` is set. */
+	bool            defer_close;
+	XtkMsg          opened;
+	XtkMsg          closing;
 } XtkDialogDesc;
 
 typedef enum XtkListSelMode
@@ -395,6 +562,10 @@ typedef struct XtkListDesc {
 	float              contentw;
 	float              scroll_x;
 	float              scroll_y;
+	bool               no_multi_checkbox;
+	bool               no_follow_focus;
+	bool               has_cache_length;
+	float              cache_length;
 	XtkMsg             scroll;
 } XtkListDesc;
 
@@ -440,6 +611,10 @@ typedef struct XtkItemsViewDesc {
 	float              contentw;
 	float              scroll_x;
 	float              scroll_y;
+	bool               no_multi_checkbox;
+	bool               no_follow_focus;
+	bool               has_cache_length;
+	float              cache_length;
 	XtkMsg             scroll;
 } XtkItemsViewDesc;
 
@@ -463,10 +638,16 @@ typedef struct XtkAutoSuggestDesc {
 	char const *const *suggestions;
 	int                nitem;
 	char const        *query_icon;
+	char const        *header;
+	char const        *description;
+	float              max_list_h;
+	bool               keep_text_on_select;
+	bool               open;
 	bool               disabled;
 	XtkMsg             on_text;
 	XtkMsg             query;
 	XtkMsg             on_chosen;
+	XtkMsg             on_open;
 	XtkModelVer        version;
 } XtkAutoSuggestDesc;
 
@@ -505,6 +686,9 @@ typedef struct XtkPipsDesc {
 	int           max_visible;
 	bool          vertical;
 	XtkPipsNavVis nav;
+	XtkPipsNavVis prev;
+	XtkPipsNavVis next;
+	XtkPipsWrap   wrap;
 	XtkMsg        select;
 } XtkPipsDesc;
 
@@ -538,6 +722,18 @@ typedef struct XtkRatingDesc {
 	bool        is_clear_enabled;
 	bool        is_read_only;
 	char const *caption;
+	char const *glyph;
+	char const *unset_glyph;
+	XtkResource image;
+	XtkResource unset_image;
+	char const *placeholder_glyph;
+	XtkResource placeholder_image;
+	char const *hover_glyph;
+	XtkResource hover_image;
+	char const *hover_placeholder_glyph;
+	XtkResource hover_placeholder_image;
+	char const *disabled_glyph;
+	XtkResource disabled_image;
 	XtkMsg      change;
 } XtkRatingDesc;
 
@@ -567,9 +763,15 @@ typedef enum XtkNavKind
 } XtkNavKind;
 
 typedef struct XtkNavItemDesc {
-	XtkNavKind  kind;
-	char const *icon;
-	char const *label;
+	XtkNavKind   kind;
+	char const  *icon;
+	char const  *label;
+	bool         unrealized;
+	bool         expanded;
+	bool         has_badge;
+	XtkBadgeMode badge_mode;
+	int32_t      badge_value;
+	char const  *badge_icon;
 } XtkNavItemDesc;
 
 typedef enum XtkPullDirection
@@ -603,18 +805,31 @@ typedef struct XtkTreeNodeDesc {
 	bool                          checked;
 	struct XtkTreeNodeDesc const *children;
 	int32_t                       child_count;
+	bool                          header;
+	bool                          unrealized;
+	char const                   *expanded_glyph;
+	char const                   *collapsed_glyph;
 } XtkTreeNodeDesc;
 
 typedef struct XtkTreeDesc {
 	XtkTreeNodeDesc const *roots;
 	int32_t                nroot;
+	XtkEl                 *(*item)(XtkUi *ui, void *env, int index);
+	void                  *env;
 	XtkTreeSelMode         sel_mode;
 	int32_t                sel;
 	float                  rowh;
+	float                  contentw;
+	float                  scroll_x;
+	float                  scroll_y;
+	char const            *expanded_glyph;
+	char const            *collapsed_glyph;
+	XtkMsg                 scroll;
 	XtkMsg                 invoke;
 	XtkMsg                 expand;
 	XtkMsg                 select;
 	XtkModelVer            version;
+	int32_t                cells;
 } XtkTreeDesc;
 
 typedef enum XtkNavPaneMode
@@ -640,6 +855,7 @@ typedef enum XtkNavSlot
 	XTK_NAV_SLOT_SEARCH,
 	XTK_NAV_SLOT_PAGE_HEADER = 8,
 	XTK_NAV_SLOT_CONTENT_OVERLAY,
+	XTK_TIP_SLOT_HERO,
 } XtkNavSlot;
 
 typedef enum XtkNavTitleBar
@@ -671,24 +887,40 @@ typedef struct XtkNavDesc {
 	bool                  hide_header;
 	XtkNavBackButton      back_button;
 	bool                  back_enabled;
+	bool                  hide_pane_toggle;
+	float                 open_pane_length;
+	float                 compact_pane_length;
+	float                 compact_threshold;
+	float                 expanded_threshold;
+	bool                  selection_follows_focus;
 	XtkMsg                back_requested;
+	XtkMsg                expand;
+	XtkMsg                pane_opening;
+	XtkMsg                pane_opened;
+	XtkMsg                pane_closing;
+	XtkMsg                pane_closed;
+	XtkMsg                display_changed;
 	XtkModelVer           version;
 } XtkNavDesc;
 
 typedef struct XtkTeachingTipDesc {
-	bool                    open;
-	char const             *subtitle;
-	char const             *icon;
-	char const             *action_text;
-	bool                    action_accent;
-	char const             *close_text;
-	XtkTeachingTipPlacement placement;
-	bool                    untargeted;
-	bool                    light_dismiss;
-	int8_t                  tail;
-	float                   placement_margin;
-	XtkMsg                  on_action;
-	XtkMsg                  close;
+	bool                     open;
+	char const              *subtitle;
+	char const              *icon;
+	char const              *action_text;
+	bool                     action_accent;
+	char const              *close_text;
+	XtkTeachingTipPlacement  placement;
+	bool                     untargeted;
+	bool                     light_dismiss;
+	int8_t                   tail;
+	float                    placement_margin;
+	bool                     unconstrained;
+	XtkTeachTipHeroPlacement hero_placement;
+	XtkMsg                   on_action;
+	XtkMsg                   close;
+	XtkMsg                   opened;
+	XtkMsg                   closing;
 } XtkTeachingTipDesc;
 
 typedef struct XtkPersonPictureDesc {
@@ -723,7 +955,12 @@ typedef struct XtkSplitViewDesc {
 	XtkSplitViewPanePlacement pane_placement;
 	float                     open_pane_length;
 	float                     compact_pane_length;
+	XtkLightDismissOverlay    overlay_mode;
 	XtkMsg                    change;
+	XtkMsg                    pane_opening;
+	XtkMsg                    pane_opened;
+	XtkMsg                    pane_closing;
+	XtkMsg                    pane_closed;
 } XtkSplitViewDesc;
 
 typedef struct XtkTitleBarDesc {
@@ -735,6 +972,7 @@ typedef struct XtkTitleBarDesc {
 	bool        integrate_window;
 	XtkMsg      on_back;
 	XtkMsg      on_pane_toggle;
+	XtkResource icon_image;
 } XtkTitleBarDesc;
 
 typedef enum XtkTitleBarSlot
@@ -752,6 +990,8 @@ typedef struct XtkColItemDesc {
 	XtkSortDirection sort;
 	bool             unsortable;
 	bool             fixed;
+	bool             has_padding;
+	XentInsets       padding;
 	XtkMsg           click;
 	XtkMsg           resize;
 	XtkMsg           fit;
@@ -762,23 +1002,35 @@ typedef struct XtkCommandBarDesc {
 	bool              open;
 	bool              sticky;
 	bool              dynamic;
+	bool              flat;
 	bool              disabled;
 	XtkAppBarMode     mode;
 	XtkLabelPosition  labels;
 	XtkOverflowButton more;
 	XtkMsg            change;
+	XtkMsg            opening;
+	XtkMsg            opened;
+	XtkMsg            closing;
+	XtkMsg            closed;
+	XtkMsg            overflow_changing;
 } XtkCommandBarDesc;
 
 typedef struct XtkAppBarDesc {
-	char const *icon;
-	char const *accel;
-	bool        disabled;
-	bool        checked;
-	bool        secondary;
-	bool        label_collapsed;
-	int32_t     order;
-	XtkMsg      click;
-	XtkMsg      change;
+	char const            *icon;
+	char const            *accel;
+	bool                   disabled;
+	bool                   checked;
+	bool                   secondary;
+	bool                   label_collapsed;
+	int32_t                order;
+	XtkClickMode           click_mode;
+	bool                   has_padding;
+	XentInsets             padding;
+	XtkMenuItemDesc const *items;
+	int                    nitem;
+	XtkMenuFlyoutDesc      flyout;
+	XtkMsg                 click;
+	XtkMsg                 change;
 } XtkAppBarDesc;
 
 typedef enum XtkNavTransitionKind
@@ -813,6 +1065,20 @@ typedef struct XtkFrameDesc {
 	bool                 is_back;
 	int32_t              page_key;
 } XtkFrameDesc;
+
+typedef struct XtkFrameEntry {
+	int32_t              page_key;
+	XtkNavTransitionKind transition;
+} XtkFrameEntry;
+
+/** Owns `entries`: release it with xtk_framestack_free. Zero-initialised is an empty stack. */
+typedef struct XtkFrameStack {
+	XtkFrameEntry *entries;
+	int32_t        count;
+	int32_t        capacity;
+	int32_t        current;
+	bool           is_back;
+} XtkFrameStack;
 
 enum
 {
@@ -969,64 +1235,81 @@ XtkEl                *xtk_time_picker(XtkUi *ui, XtkTimePickerDesc desc);
 XtkEl                *xtk_calendar_view(XtkUi *ui, XtkCalendarDesc desc);
 XtkEl                *xtk_color_picker(XtkUi *ui, XtkColorPickerDesc desc);
 XtkEl                *xtk_infobar(XtkUi *ui, char const *title, char const *message, XtkInfoBarDesc desc);
-XtkEl                *xtk_number(XtkUi *ui, XtkNumberDesc desc);
-XtkEl                *xtk_dropdown(XtkUi *ui, char const *label, XtkDropdownDesc desc);
-XtkEl                *xtk_split(XtkUi *ui, char const *label, XtkSplitDesc desc);
-XtkEl                *xtk_togglesplit(XtkUi *ui, char const *label, XtkSplitDesc desc);
-XtkEl                *xtk_radiogroup(XtkUi *ui, XtkRadioButtonsDesc desc);
-XtkEl                *xtk_rating(XtkUi *ui, XtkRatingDesc desc);
-XtkEl                *xtk_selector(XtkUi *ui, XtkSelectorBarDesc desc);
-XtkEl                *xtk_breadcrumb(XtkUi *ui, XtkBreadcrumbDesc desc);
-XtkEl                *xtk_menubar(XtkUi *ui, XtkMenuBarDesc desc);
-XtkEl                *xtk_list(XtkUi *ui, XtkListDesc desc);
-XtkListRow            xtk_list_row(int32_t const *groups, int32_t ngroup, int32_t row);
-XtkEl                *xtk_listbox(XtkUi *ui, XtkListDesc desc);
-XtkEl                *xtk_gridview(XtkUi *ui, XtkListDesc desc);
-XtkEl                *xtk_repeater(XtkUi *ui, XtkListDesc desc);
-XtkEl                *xtk_itemsview(XtkUi *ui, XtkItemsViewDesc desc);
-XtkEl                *xtk_tree(XtkUi *ui, XtkTreeDesc desc);
-XtkEl                *xtk_pips(XtkUi *ui, XtkPipsDesc desc);
-XtkEl                *xtk_avatar(XtkUi *ui, XtkPersonPictureDesc desc);
-XtkEl                *xtk_pager(XtkUi *ui, XtkPagerDesc desc);
-XtkEl                *xtk_suggest(XtkUi *ui, char const *placeholder, XtkAutoSuggestDesc desc);
-XtkEl                *xtk_colitem(XtkUi *ui, char const *label, XtkColItemDesc desc);
-XtkEl                *xtk_appbarbutton(XtkUi *ui, char const *label, XtkAppBarDesc desc);
-XtkEl                *xtk_appbartoggle(XtkUi *ui, char const *label, XtkAppBarDesc desc);
-XtkEl                *xtk_appbarsep(XtkUi *ui, XtkAppBarDesc desc);
+XtkEl *xtk_infobar_content(XtkUi *ui, char const *title, char const *message, XtkInfoBarDesc desc, XtkEl *children []);
+XtkEl *xtk_number(XtkUi *ui, XtkNumberDesc desc);
+XtkEl *xtk_dropdown(XtkUi *ui, char const *label, XtkDropdownDesc desc);
+XtkEl *xtk_split(XtkUi *ui, char const *label, XtkSplitDesc desc);
+XtkEl *xtk_togglesplit(XtkUi *ui, char const *label, XtkSplitDesc desc);
+XtkEl *xtk_radiogroup(XtkUi *ui, XtkRadioButtonsDesc desc);
+XtkEl *xtk_rating(XtkUi *ui, XtkRatingDesc desc);
+XtkEl *xtk_selector(XtkUi *ui, XtkSelectorBarDesc desc);
+XtkEl *xtk_breadcrumb(XtkUi *ui, XtkBreadcrumbDesc desc);
+XtkEl *xtk_menubar(XtkUi *ui, XtkMenuBarDesc desc);
+XtkEl *xtk_list(XtkUi *ui, XtkListDesc desc);
+XtkListRow xtk_list_row(int32_t const *groups, int32_t ngroup, int32_t row);
+XtkEl     *xtk_listbox(XtkUi *ui, XtkListDesc desc);
+XtkEl     *xtk_gridview(XtkUi *ui, XtkListDesc desc);
+XtkEl     *xtk_repeater(XtkUi *ui, XtkListDesc desc);
+XtkEl     *xtk_itemsview(XtkUi *ui, XtkItemsViewDesc desc);
+XtkEl     *xtk_tree(XtkUi *ui, XtkTreeDesc desc);
+XtkEl     *xtk_pips(XtkUi *ui, XtkPipsDesc desc);
+XtkEl     *xtk_avatar(XtkUi *ui, XtkPersonPictureDesc desc);
+XtkEl     *xtk_pager(XtkUi *ui, XtkPagerDesc desc);
+XtkEl     *xtk_suggest(XtkUi *ui, char const *placeholder, XtkAutoSuggestDesc desc);
+XtkEl     *xtk_colitem(XtkUi *ui, char const *label, XtkColItemDesc desc);
+XtkEl     *xtk_colitem_content(XtkUi *ui, char const *label, XtkColItemDesc desc, XtkEl *child);
+XtkEl     *xtk_appbarbutton(XtkUi *ui, char const *label, XtkAppBarDesc desc);
+XtkEl     *xtk_appbartoggle(XtkUi *ui, char const *label, XtkAppBarDesc desc);
+XtkEl     *xtk_appbarsep(XtkUi *ui, XtkAppBarDesc desc);
+XtkEl     *xtk_appbarelement(XtkUi *ui, XtkAppBarDesc desc, XtkEl *child);
 
-XtkEl                *xtk_column(XtkUi *ui, XtkStackDesc desc, XtkEl *children []);
-XtkEl                *xtk_row(XtkUi *ui, XtkStackDesc desc, XtkEl *children []);
-XtkEl                *xtk_card(XtkUi *ui, XtkStackDesc desc, XtkEl *children []);
-XtkEl                *xtk_dragdrop(XtkUi *ui, XtkDragDropDesc desc, XtkEl *child);
-XtkEl                *xtk_scroll(XtkUi *ui, XtkScrollDesc desc, XtkEl *children []);
-XtkEl                *xtk_expander(XtkUi *ui, char const *header, XtkExpanderDesc desc, XtkEl *children []);
-XtkEl                *xtk_nav(XtkUi *ui, XtkNavDesc desc, XtkEl *children []);
-XtkEl                *xtk_nav_slot(XtkUi *ui, XtkNavSlot slot, XtkEl *child);
-XtkEl                *xtk_nav_headertemplate(XtkUi *ui, void const *header, XtkNavHeaderTemplate render);
-XtkEl                *xtk_tabs(XtkUi *ui, XtkTabViewDesc desc, XtkEl *children []);
-XtkEl                *xtk_flip(XtkUi *ui, XtkFlipDesc desc, XtkEl *children []);
-XtkEl                *xtk_dialog(XtkUi *ui, char const *title, XtkDialogDesc desc, XtkEl *children []);
-XtkEl                *xtk_teachtip(XtkUi *ui, char const *title, XtkTeachingTipDesc desc, XtkEl *children []);
-XtkEl                *xtk_splitview(XtkUi *ui, XtkSplitViewDesc desc, XtkEl *pane, XtkEl *content);
-XtkEl                *xtk_titlebar(XtkUi *ui, char const *title, XtkTitleBarDesc desc);
-XtkEl                *xtk_titlebar_slots(
+XtkEl     *xtk_column(XtkUi *ui, XtkStackDesc desc, XtkEl *children []);
+XtkEl     *xtk_row(XtkUi *ui, XtkStackDesc desc, XtkEl *children []);
+XtkEl     *xtk_card(XtkUi *ui, XtkStackDesc desc, XtkEl *children []);
+XtkEl     *xtk_dragdrop(XtkUi *ui, XtkDragDropDesc desc, XtkEl *child);
+XtkEl     *xtk_scroll(XtkUi *ui, XtkScrollDesc desc, XtkEl *children []);
+XtkEl     *xtk_expander(XtkUi *ui, char const *header, XtkExpanderDesc desc, XtkEl *children []);
+XtkEl     *xtk_nav(XtkUi *ui, XtkNavDesc desc, XtkEl *children []);
+XtkEl     *xtk_nav_slot(XtkUi *ui, XtkNavSlot slot, XtkEl *child);
+XtkEl     *xtk_nav_headertemplate(XtkUi *ui, void const *header, XtkNavHeaderTemplate render);
+XtkEl     *xtk_tabs(XtkUi *ui, XtkTabViewDesc desc, XtkEl *children []);
+XtkEl     *xtk_flip(XtkUi *ui, XtkFlipDesc desc, XtkEl *children []);
+XtkEl     *xtk_dialog(XtkUi *ui, char const *title, XtkDialogDesc desc, XtkEl *children []);
+XtkEl     *xtk_teachtip(XtkUi *ui, char const *title, XtkTeachingTipDesc desc, XtkEl *children []);
+XtkEl     *xtk_teachtip_hero(XtkUi *ui, XtkEl *child);
+XtkEl     *xtk_flyout(XtkUi *ui, XtkEl *target, XtkFlyoutDesc desc, XtkEl *children []);
+XtkEl     *xtk_splitview(XtkUi *ui, XtkSplitViewDesc desc, XtkEl *pane, XtkEl *content);
+XtkEl     *xtk_titlebar(XtkUi *ui, char const *title, XtkTitleBarDesc desc);
+XtkEl     *xtk_titlebar_slots(
   XtkUi *ui, char const *title, XtkTitleBarDesc desc, XtkEl *left_header, XtkEl *content, XtkEl *right_header
 );
-XtkEl                 *xtk_commandbar(XtkUi *ui, XtkCommandBarDesc desc, XtkEl *children []);
-XtkEl                 *xtk_canvas(XtkUi *ui, XtkCanvasDesc desc, XtkEl *children []);
-XtkEl                 *xtk_rectangle(XtkUi *ui, XtkRectDesc desc);
-XtkEl                 *xtk_ellipse(XtkUi *ui, XtkEllipseDesc desc);
-XtkEl                 *xtk_line(XtkUi *ui, XtkLineDesc desc);
-XtkEl                 *xtk_polyline(XtkUi *ui, XtkPolyDesc desc);
-XtkEl                 *xtk_polygon(XtkUi *ui, XtkPolyDesc desc);
-XtkEl                 *xtk_path(XtkUi *ui, char const *data, XtkPathDesc desc);
-XtkEl                 *xtk_refresh(XtkUi *ui, XtkRefreshDesc desc, XtkEl *children []);
-XtkEl                 *xtk_colheader(XtkUi *ui, XtkEl *children []);
-XtkEl                 *xtk_colheader_scroll(XtkEl *colheader, float x, XtkMsg scroll);
-XtkEl                 *xtk_menufly(XtkUi *ui, XtkMenuItemDesc const *items, int count);
-XtkEl                 *xtk_context_menu(XtkUi *ui, XtkEl *target, XtkMenuItemDesc const *items, int count);
-XtkEl                 *xtk_frame(XtkUi *ui, XtkFrameDesc desc, XtkEl *child);
+XtkEl *xtk_commandbar(XtkUi *ui, XtkCommandBarDesc desc, XtkEl *children []);
+XtkEl *xtk_canvas(XtkUi *ui, XtkCanvasDesc desc, XtkEl *children []);
+XtkEl *xtk_rectangle(XtkUi *ui, XtkRectDesc desc);
+XtkEl *xtk_ellipse(XtkUi *ui, XtkEllipseDesc desc);
+XtkEl *xtk_line(XtkUi *ui, XtkLineDesc desc);
+XtkEl *xtk_polyline(XtkUi *ui, XtkPolyDesc desc);
+XtkEl *xtk_polygon(XtkUi *ui, XtkPolyDesc desc);
+XtkEl *xtk_path(XtkUi *ui, char const *data, XtkPathDesc desc);
+XtkEl *xtk_refresh(XtkUi *ui, XtkRefreshDesc desc, XtkEl *children []);
+XtkEl *xtk_colheader(XtkUi *ui, XtkEl *children []);
+XtkEl *xtk_colheader_scroll(XtkEl *colheader, float x, XtkMsg scroll);
+XtkEl *xtk_menufly(XtkUi *ui, XtkMenuItemDesc const *items, int count);
+XtkEl *xtk_menufly_ex(XtkUi *ui, XtkMenuItemDesc const *items, int count, XtkMenuFlyoutDesc desc);
+XtkEl *xtk_context_menu(XtkUi *ui, XtkEl *target, XtkMenuItemDesc const *items, int count);
+XtkEl *xtk_context_menu_ex(XtkUi *ui, XtkEl *target, XtkMenuItemDesc const *items, int count, XtkMenuFlyoutDesc desc);
+XtkEl *xtk_frame(XtkUi *ui, XtkFrameDesc desc, XtkEl *child);
 XtkNavTransitionKind   xtk_nav_transition(int prev_index, int next_index, XtkNavPaneMode mode);
+bool                   xtk_framestack_init(XtkFrameStack *stack, int32_t initial_key);
+void                   xtk_framestack_free(XtkFrameStack *stack);
+bool                   xtk_framestack_navigate(XtkFrameStack *stack, int32_t page_key, XtkNavTransitionKind transition);
+bool                   xtk_framestack_goback(XtkFrameStack *stack);
+bool                   xtk_framestack_goforward(XtkFrameStack *stack);
+bool                   xtk_framestack_cangoback(XtkFrameStack const *stack);
+bool                   xtk_framestack_cangoforward(XtkFrameStack const *stack);
+int32_t                xtk_framestack_backdepth(XtkFrameStack const *stack);
+int32_t                xtk_framestack_forwarddepth(XtkFrameStack const *stack);
+XtkFrameDesc           xtk_framestack_desc(XtkFrameStack const *stack);
 
 XENT_NODISCARD XtkEl **xtk_children_alloc(XtkUi *ui, int capacity);
 
@@ -1034,6 +1317,7 @@ XtkEl                 *xtk_keyed(XtkUi *ui, char const *key, XtkEl *el);
 XtkEl                 *xtk_keyed_u64(XtkEl *el, uint64_t key);
 
 XtkEl                 *xtk_tooltip(XtkUi *ui, XtkEl *el, char const *text);
+XtkEl                 *xtk_tooltip_ex(XtkUi *ui, XtkEl *target, char const *text, XtkTooltipDesc desc);
 XtkEl                 *xtk_lang(XtkUi *ui, XtkEl *el, char const *lang);
 XtkEl                 *xtk_tabstop(XtkEl *el, bool stop);
 XtkEl                 *xtk_tabindex(XtkEl *el, int32_t index);

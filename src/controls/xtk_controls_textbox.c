@@ -184,6 +184,40 @@ bool xtk_textbox_setreadonly(XtkScene *scene, XtkCtrl control, bool value, XtkCh
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_READ_ONLY, value, change);
 }
 
+bool xtk_textbox_setheader(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_HEADER, data, xtk_controls_textlen(data, len), change);
+}
+
+bool xtk_textbox_setdescription(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_DESCRIPTION, data, xtk_controls_textlen(data, len), change);
+}
+
+bool xtk_textbox_setmaxlength(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
+	return xtk_ctrl_seti32(scene, control, XTK_PROP_MAX_LENGTH, value, change);
+}
+
+bool xtk_textbox_settextalign(XtkScene *scene, XtkCtrl control, XtkTextAlign value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_TEXT_ALIGN, value, change);
+}
+
+bool xtk_textbox_settextwrap(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_TEXT_WRAP, value, change);
+}
+
+bool xtk_textbox_setcasing(XtkScene *scene, XtkCtrl control, XtkCasing value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_CHARACTER_CASING, value, change);
+}
+
+bool xtk_textbox_setselstart(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
+	return xtk_ctrl_seti32(scene, control, XTK_PROP_SELECTION_START, value, change);
+}
+
+bool xtk_textbox_setsellength(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
+	return xtk_ctrl_seti32(scene, control, XTK_PROP_SELECTION_LENGTH, value, change);
+}
+
 bool xtk_textbox_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }
@@ -198,6 +232,14 @@ bool xtk_textbox_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, Xt
 
 XtkSubRef xtk_textbox_onchange(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
 	return xtk_txn_on(txn, target, XTK_EVENT_CHANGE_STRING, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_textbox_onselection(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_SELECTION_CHANGED, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_textbox_onpaste(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_PASTE, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
 }
 
 XtkSubRef xtk_textbox_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {

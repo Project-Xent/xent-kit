@@ -174,6 +174,34 @@ bool xtk_tooltip_setenabled(XtkScene *scene, XtkCtrl control, bool value, XtkCha
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_ENABLED, value, change);
 }
 
+bool xtk_tooltip_setplacement(XtkScene *scene, XtkCtrl control, XtkFlyoutPlacement value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_PLACEMENT, value, change);
+}
+
+bool xtk_tooltip_setshowmode(XtkScene *scene, XtkCtrl control, XtkFlyoutShowMode value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_SHOW_MODE, value, change);
+}
+
+bool xtk_tooltip_setoverlaymode(XtkScene *scene, XtkCtrl control, XtkLightDismissOverlay value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_OVERLAY_MODE, value, change);
+}
+
+bool xtk_tooltip_setopenanim(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_OPEN_CLOSE_ANIM, value, change);
+}
+
+bool xtk_tooltip_setoffsetx(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
+	return xtk_ctrl_setf32(scene, control, XTK_PROP_OFFSET_X, value, change);
+}
+
+bool xtk_tooltip_setoffsety(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
+	return xtk_ctrl_setf32(scene, control, XTK_PROP_OFFSET_Y, value, change);
+}
+
+bool xtk_tooltip_settargetid(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_TARGET_ID, data, xtk_controls_textlen(data, len), change);
+}
+
 bool xtk_tooltip_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }
@@ -184,6 +212,14 @@ bool xtk_tooltip_settabindex(XtkScene *scene, XtkCtrl control, int32_t value, Xt
 
 bool xtk_tooltip_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, XtkChangeStamp change) {
 	return xtk_ctrl_setenum(scene, control, XTK_PROP_TAB_NAV, value, change);
+}
+
+XtkSubRef xtk_tooltip_onopened(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_OPENED, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_tooltip_onclosed(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_CLOSED, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
 }
 
 XtkSubRef xtk_tooltip_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {

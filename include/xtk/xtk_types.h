@@ -64,6 +64,73 @@ typedef enum XtkFontWeight
 	XTK_FONT_BLACK       = 900,
 } XtkFontWeight;
 
+typedef enum XtkFontStyle
+{
+	XTK_FONT_STYLE_NORMAL = 0,
+	XTK_FONT_STYLE_OBLIQUE,
+	XTK_FONT_STYLE_ITALIC,
+} XtkFontStyle;
+
+typedef enum XtkClickMode
+{
+	XTK_CLICK_RELEASE = 0,
+	XTK_CLICK_PRESS,
+	XTK_CLICK_HOVER,
+} XtkClickMode;
+
+enum
+{
+	XTK_ITEMS_CACHE_LENGTH_DEFAULT = 2,
+};
+
+enum
+{
+	XTK_REPEAT_DELAY_DEFAULT    = 500,
+	XTK_REPEAT_INTERVAL_DEFAULT = 33,
+};
+
+typedef enum XtkVerticalTipPlacement
+{
+	XTK_VTIP_RIGHT = 0,
+	XTK_VTIP_LEFT,
+	XTK_VTIP_NONE,
+} XtkVerticalTipPlacement;
+
+typedef enum XtkScrollBarVis
+{
+	XTK_SCROLLBAR_VIS_AUTO = 0,
+	XTK_SCROLLBAR_VIS_VISIBLE,
+	XTK_SCROLLBAR_VIS_HIDDEN,
+	XTK_SCROLLBAR_VIS_DISABLED,
+} XtkScrollBarVis;
+
+typedef enum XtkScrollMode
+{
+	XTK_SCROLL_MODE_ENABLED = 0,
+	XTK_SCROLL_MODE_DISABLED,
+	XTK_SCROLL_MODE_AUTO,
+} XtkScrollMode;
+
+typedef enum XtkTabWidthMode
+{
+	XTK_TAB_WIDTH_EQUAL = 0,
+	XTK_TAB_WIDTH_SIZE_TO_CONTENT,
+	XTK_TAB_WIDTH_COMPACT,
+} XtkTabWidthMode;
+
+typedef enum XtkTabCloseOverlay
+{
+	XTK_TAB_CLOSE_AUTO = 0,
+	XTK_TAB_CLOSE_ON_HOVER,
+	XTK_TAB_CLOSE_ALWAYS,
+} XtkTabCloseOverlay;
+
+typedef enum XtkPipsWrap
+{
+	XTK_PIPS_WRAP_NONE = 0,
+	XTK_PIPS_WRAP_WRAP,
+} XtkPipsWrap;
+
 typedef enum XtkTextAlign
 {
 	XTK_TEXT_LEFT,
@@ -71,6 +138,33 @@ typedef enum XtkTextAlign
 	XTK_TEXT_RIGHT,
 	XTK_TEXT_JUSTIFY,
 } XtkTextAlign;
+
+typedef enum XtkCasing
+{
+	XTK_CASING_NORMAL,
+	XTK_CASING_LOWER,
+	XTK_CASING_UPPER,
+} XtkCasing;
+
+typedef enum XtkRevealMode
+{
+	XTK_REVEAL_PEEK,
+	XTK_REVEAL_HIDDEN,
+	XTK_REVEAL_VISIBLE,
+} XtkRevealMode;
+
+typedef enum XtkSpinPlacement
+{
+	XTK_SPIN_HIDDEN,
+	XTK_SPIN_COMPACT,
+	XTK_SPIN_INLINE,
+} XtkSpinPlacement;
+
+typedef enum XtkNumberValidation
+{
+	XTK_NUMBER_VALIDATE_OVERWRITE,
+	XTK_NUMBER_VALIDATE_DISABLED,
+} XtkNumberValidation;
 
 typedef enum XtkTextTrim
 {
@@ -393,6 +487,9 @@ typedef enum XtkKeyMod
 } XtkKeyMod;
 
 static_assert(sizeof(XtkFontWeight) == 4, "XtkFontWeight crosses the ABI as int32");
+static_assert(sizeof(XtkFontStyle) == 4, "XtkFontStyle crosses the ABI as int32");
+static_assert(sizeof(XtkClickMode) == 4, "XtkClickMode crosses the ABI as int32");
+static_assert(sizeof(XtkVerticalTipPlacement) == 4, "XtkVerticalTipPlacement crosses the ABI as int32");
 static_assert(sizeof(XtkTextAlign) == 4, "XtkTextAlign crosses the ABI as int32");
 static_assert(sizeof(XtkTextTrim) == 4, "XtkTextTrim crosses the ABI as int32");
 static_assert(sizeof(XtkButtonStyle) == 4, "XtkButtonStyle crosses the ABI as int32");
@@ -444,6 +541,85 @@ typedef enum XtkLineJoin
 	XTK_JOIN_ROUND,
 } XtkLineJoin;
 
+typedef enum XtkNavDisplayMode
+{
+	XTK_NAV_DISPLAY_MINIMAL = 0,
+	XTK_NAV_DISPLAY_COMPACT,
+	XTK_NAV_DISPLAY_EXPANDED,
+} XtkNavDisplayMode;
+
+typedef enum XtkFlyoutPlacement
+{
+	XTK_FLYOUT_PLACE_TOP = 0,
+	XTK_FLYOUT_PLACE_BOTTOM,
+	XTK_FLYOUT_PLACE_LEFT,
+	XTK_FLYOUT_PLACE_RIGHT,
+	XTK_FLYOUT_PLACE_FULL,
+	XTK_FLYOUT_PLACE_TOP_EDGE_LEFT,
+	XTK_FLYOUT_PLACE_TOP_EDGE_RIGHT,
+	XTK_FLYOUT_PLACE_BOTTOM_EDGE_LEFT,
+	XTK_FLYOUT_PLACE_BOTTOM_EDGE_RIGHT,
+	XTK_FLYOUT_PLACE_LEFT_EDGE_TOP,
+	XTK_FLYOUT_PLACE_LEFT_EDGE_BOTTOM,
+	XTK_FLYOUT_PLACE_RIGHT_EDGE_TOP,
+	XTK_FLYOUT_PLACE_RIGHT_EDGE_BOTTOM,
+	XTK_FLYOUT_PLACE_AUTO,
+} XtkFlyoutPlacement;
+
+typedef enum XtkFlyoutShowMode
+{
+	XTK_FLYOUT_SHOW_AUTO = 0,
+	XTK_FLYOUT_SHOW_STANDARD,
+	XTK_FLYOUT_SHOW_TRANSIENT,
+	XTK_FLYOUT_SHOW_TRANSIENT_DISMISS_ON_MOVE_AWAY,
+} XtkFlyoutShowMode;
+
+typedef enum XtkLightDismissOverlay
+{
+	XTK_LIGHT_DISMISS_AUTO = 0,
+	XTK_LIGHT_DISMISS_ON,
+	XTK_LIGHT_DISMISS_OFF,
+} XtkLightDismissOverlay;
+
+typedef enum XtkMenuItemKind
+{
+	XTK_MENU_ITEM_NORMAL = 0,
+	XTK_MENU_ITEM_TOGGLE,
+	XTK_MENU_ITEM_RADIO,
+} XtkMenuItemKind;
+
+typedef enum XtkExpandDirection
+{
+	XTK_EXPAND_DOWN = 0,
+	XTK_EXPAND_UP,
+} XtkExpandDirection;
+
+typedef enum XtkTeachTipHeroPlacement
+{
+	XTK_TIP_HERO_AUTO = 0,
+	XTK_TIP_HERO_TOP,
+	XTK_TIP_HERO_BOTTOM,
+} XtkTeachTipHeroPlacement;
+
+typedef enum XtkCalendarDisplayMode
+{
+	XTK_CALENDAR_DISPLAY_MONTH = 0,
+	XTK_CALENDAR_DISPLAY_YEAR,
+	XTK_CALENDAR_DISPLAY_DECADE,
+} XtkCalendarDisplayMode;
+
+typedef enum XtkSpectrumShape
+{
+	XTK_SPECTRUM_BOX = 0,
+	XTK_SPECTRUM_RING,
+} XtkSpectrumShape;
+
+typedef enum XtkDynamicOverflowAction
+{
+	XTK_OVERFLOW_ADDING = 0,
+	XTK_OVERFLOW_REMOVING,
+} XtkDynamicOverflowAction;
+
 typedef struct XtkSelRange {
 	int32_t first;
 	int32_t last;
@@ -478,5 +654,20 @@ static_assert(sizeof(XtkLineJoin) == 4, "XtkLineJoin crosses the ABI as int32");
 static_assert(sizeof(XtkSelRange) == 8, "XtkSelRange crosses the ABI as int32[2]");
 static_assert(sizeof(XtkKeyCode) == 4, "XtkKeyCode crosses the ABI as int32");
 static_assert(sizeof(XtkKeyMod) == 4, "XtkKeyMod crosses the ABI as int32");
+static_assert(sizeof(XtkScrollBarVis) == 4, "XtkScrollBarVis crosses the ABI as int32");
+static_assert(sizeof(XtkScrollMode) == 4, "XtkScrollMode crosses the ABI as int32");
+static_assert(sizeof(XtkTabWidthMode) == 4, "XtkTabWidthMode crosses the ABI as int32");
+static_assert(sizeof(XtkTabCloseOverlay) == 4, "XtkTabCloseOverlay crosses the ABI as int32");
+static_assert(sizeof(XtkPipsWrap) == 4, "XtkPipsWrap crosses the ABI as int32");
+static_assert(sizeof(XtkNavDisplayMode) == 4, "XtkNavDisplayMode crosses the ABI as int32");
+static_assert(sizeof(XtkFlyoutPlacement) == 4, "XtkFlyoutPlacement crosses the ABI as int32");
+static_assert(sizeof(XtkFlyoutShowMode) == 4, "XtkFlyoutShowMode crosses the ABI as int32");
+static_assert(sizeof(XtkLightDismissOverlay) == 4, "XtkLightDismissOverlay crosses the ABI as int32");
+static_assert(sizeof(XtkMenuItemKind) == 4, "XtkMenuItemKind crosses the ABI as int32");
+static_assert(sizeof(XtkExpandDirection) == 4, "XtkExpandDirection crosses the ABI as int32");
+static_assert(sizeof(XtkTeachTipHeroPlacement) == 4, "XtkTeachTipHeroPlacement crosses the ABI as int32");
+static_assert(sizeof(XtkCalendarDisplayMode) == 4, "XtkCalendarDisplayMode crosses the ABI as int32");
+static_assert(sizeof(XtkSpectrumShape) == 4, "XtkSpectrumShape crosses the ABI as int32");
+static_assert(sizeof(XtkDynamicOverflowAction) == 4, "XtkDynamicOverflowAction crosses the ABI as int32");
 
 #endif

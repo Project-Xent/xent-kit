@@ -112,6 +112,10 @@ static XtkListDesc itemsview_list_desc(XtkItemsViewDesc const *desc) {
 	  .contentw             = desc->contentw,
 	  .scroll_x             = desc->scroll_x,
 	  .scroll_y             = desc->scroll_y,
+	  .no_multi_checkbox    = desc->no_multi_checkbox,
+	  .no_follow_focus      = desc->no_follow_focus,
+	  .has_cache_length     = desc->has_cache_length,
+	  .cache_length         = desc->cache_length,
 	  .scroll               = desc->scroll,
 	};
 	if (list.itemh <= 0.0f) list.itemh = 40.0f;
@@ -134,10 +138,12 @@ static XtkTreeNodeDesc const *tree_nodes_dup(XtkUi *ui, XtkTreeNodeDesc const *n
 	XtkTreeNodeDesc *copy = ( XtkTreeNodeDesc * ) xtk_arena_alloc(xtk_ui_arena(ui), sizeof(*copy) * ( size_t ) count);
 	if (!copy) return NULL;
 	for (int32_t i = 0; i < count; i++) {
-		copy [i]          = nodes [i];
-		copy [i].text     = xtk_strdup(ui, nodes [i].text);
-		copy [i].icon     = xtk_strdup(ui, nodes [i].icon);
-		copy [i].children = tree_nodes_dup(ui, nodes [i].children, nodes [i].child_count);
+		copy [i]                 = nodes [i];
+		copy [i].text            = xtk_strdup(ui, nodes [i].text);
+		copy [i].icon            = xtk_strdup(ui, nodes [i].icon);
+		copy [i].expanded_glyph  = xtk_strdup(ui, nodes [i].expanded_glyph);
+		copy [i].collapsed_glyph = xtk_strdup(ui, nodes [i].collapsed_glyph);
+		copy [i].children        = tree_nodes_dup(ui, nodes [i].children, nodes [i].child_count);
 		if (!copy [i].children) copy [i].child_count = 0;
 	}
 	return copy;
@@ -146,6 +152,8 @@ static XtkTreeNodeDesc const *tree_nodes_dup(XtkUi *ui, XtkTreeNodeDesc const *n
 XtkEl *xtk_tree(XtkUi *ui, XtkTreeDesc desc) {
 	XtkEl *el = xtk_el_new(ui, XTK_CTRL_TREE, NULL);
 	if (!el) return NULL;
+	desc.expanded_glyph  = xtk_strdup(ui, desc.expanded_glyph);
+	desc.collapsed_glyph = xtk_strdup(ui, desc.collapsed_glyph);
 	if (desc.rowh <= 0.0f) desc.rowh = 32.0f;
 	if (!desc.roots || desc.nroot <= 0) {
 		desc.roots = NULL;
@@ -156,5 +164,9 @@ XtkEl *xtk_tree(XtkUi *ui, XtkTreeDesc desc) {
 		if (!desc.roots) desc.nroot = 0;
 	}
 	if (!XTK_EL_STORE(el, desc)) return NULL;
+	if (desc.item) {
+		XTK_EL_DATA(el)->virtualized = true;
+		ui->composition.has_lists    = true;
+	}
 	return el;
 }

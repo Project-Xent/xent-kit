@@ -20,6 +20,8 @@ static XtkMsg inline xtk_msg(int32_t tag) { return ( XtkMsg ) {.tag = tag}; }
 
 static XtkMsg inline xtk_msg_i(int32_t tag, int32_t i) { return ( XtkMsg ) {.tag = tag, .i = i}; }
 
+static XtkMsg inline xtk_msg_b(int32_t tag, bool b) { return ( XtkMsg ) {.tag = tag, .b = b}; }
+
 typedef void   (*XtkUpdateFn)(void *model, XtkMsg msg);
 
 typedef XtkEl *(*XtkViewFn)(XtkUi *ui, void *model);

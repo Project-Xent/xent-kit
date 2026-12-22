@@ -323,6 +323,7 @@ XtkEl *xtk_slider(XtkUi *ui, XtkSliderDesc desc) {
 	if (desc.small_change == 0.0f) desc.small_change = 1.0f;
 	if (desc.large_change == 0.0f) desc.large_change = 10.0f;
 	if (desc.range && desc.range_start == 0.0f && desc.range_end == 0.0f) desc.range_end = desc.max;
+	desc.header = xtk_strdup(ui, desc.header);
 	if (!XTK_EL_STORE(el, desc)) return NULL;
 	return el;
 }
@@ -340,7 +341,10 @@ XtkEl *xtk_scroll_bar(XtkUi *ui, XtkScrollBarDesc desc) {
 static XtkEl *text_input(XtkUi *ui, XtkCtrlType type, char const *placeholder, XtkTextBoxDesc desc) {
 	XtkEl *el = xtk_el_new(ui, type, placeholder);
 	if (!el) return NULL;
-	desc.content = xtk_strdup(ui, desc.content);
+	desc.content       = xtk_strdup(ui, desc.content);
+	desc.header        = xtk_strdup(ui, desc.header);
+	desc.description   = xtk_strdup(ui, desc.description);
+	desc.password_char = xtk_strdup(ui, desc.password_char);
 	if (!XTK_EL_STORE(el, desc)) return NULL;
 	return el;
 }
@@ -400,14 +404,35 @@ XtkEl *xtk_repeat(XtkUi *ui, char const *label, XtkButtonDesc desc) {
 XtkEl *xtk_infobar(XtkUi *ui, char const *title, char const *message, XtkInfoBarDesc desc) {
 	XtkEl *el = xtk_el_new(ui, XTK_CTRL_INFOBAR, title);
 	if (!el) return NULL;
-	desc.message = xtk_strdup(ui, message);
+	desc.message     = xtk_strdup(ui, message);
+	desc.icon        = xtk_strdup(ui, desc.icon);
+	desc.action_text = xtk_strdup(ui, desc.action_text);
 	if (!XTK_EL_STORE(el, desc)) return NULL;
+	return el;
+}
+
+XtkEl *xtk_infobar_content(XtkUi *ui, char const *title, char const *message, XtkInfoBarDesc desc, XtkEl *children []) {
+	XtkEl *el = xtk_infobar(ui, title, message, desc);
+	if (el) xtk_el_adopt(ui, el, children);
 	return el;
 }
 
 XtkEl *xtk_tooltip(XtkUi *ui, XtkEl *el, char const *text) {
 	if (el) XTK_EL_DATA(el)->tooltip = xtk_strdup(ui, text);
 	return el;
+}
+
+XtkEl *xtk_tooltip_ex(XtkUi *ui, XtkEl *target, char const *text, XtkTooltipDesc desc) {
+	if (!ui) return target;
+	XtkEl *tip = xtk_el_new(ui, XTK_CTRL_TOOLTIP, text);
+	if (!tip) return NULL;
+	desc.target_id = xtk_strdup(ui, desc.target_id);
+	if (!XTK_EL_STORE(tip, desc)) return NULL;
+	if (!target) return tip;
+	XtkElState const *tdata = XTK_EL_DATA(target);
+	if (tdata && tdata->child_count > 0 && XTK_EL_DATA(xtk_el_child(target, 0))->key.kind != XTK_KEY_NONE)
+		xtk_keyed(ui, "__xtk_tooltip", tip);
+	return xtk_el_appendchild(target, tip) ? target : NULL;
 }
 
 XtkEl *xtk_lang(XtkUi *ui, XtkEl *el, char const *lang) {

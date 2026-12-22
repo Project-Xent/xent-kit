@@ -170,6 +170,10 @@ bool xtk_link_seturl(XtkScene *scene, XtkCtrl control, char const *data, uint32_
 	return xtk_ctrl_setstring(scene, control, XTK_PROP_URL, data, xtk_controls_textlen(data, len), change);
 }
 
+bool xtk_link_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_CLICK_MODE, value, change);
+}
+
 bool xtk_link_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }

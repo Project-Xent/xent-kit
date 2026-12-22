@@ -71,6 +71,17 @@ bool xtk_items_tabs(XtkBatch *batch, XtkNodeRef target, XtkTabDesc const *tabs, 
 	return set_fields(batch, target, count, 2, tabs, sizeof(*tabs), tab_fields);
 }
 
+bool xtk_items_tabclosable(XtkBatch *batch, XtkNodeRef target, XtkTabDesc const *tabs, int count) {
+	int used = count;
+	while (used > 0 && !tabs [used - 1].not_closable) used--;
+	uint8_t *flags = used > 0 ? ( uint8_t * ) xtk_alloc(( size_t ) used) : NULL;
+	if (used > 0 && !flags) return false;
+	for (int i = 0; i < used; i++) flags [i] = tabs [i].not_closable;
+	bool ok = set_bytes(batch, target, XTK_PROP_TAB_NOT_CLOSABLE, flags, used > 0 ? ( uint32_t ) used : 0u);
+	xtk_alloc_free(flags);
+	return ok;
+}
+
 bool xtk_items_tree(XtkBatch *batch, XtkNodeRef target, XtkTreeDesc const *tree) {
 	uint32_t size = xtk_treemodel_size(tree);
 	uint8_t *data = size ? ( uint8_t * ) xtk_alloc(size) : NULL;
@@ -96,7 +107,8 @@ bool xtk_txn_setselitems(XtkTxn *txn, XtkNodeRef target, XtkSelectorItem const *
 }
 
 bool xtk_txn_settabs(XtkTxn *txn, XtkNodeRef target, XtkTabDesc const *tabs, int count) {
-	return xtk_items_tabs(xtk_txn_batch(txn), target, tabs, count);
+	XtkBatch *batch = xtk_txn_batch(txn);
+	return xtk_items_tabs(batch, target, tabs, count) && xtk_items_tabclosable(batch, target, tabs, count);
 }
 
 bool xtk_txn_settree(XtkTxn *txn, XtkNodeRef target, XtkTreeDesc const *tree) {

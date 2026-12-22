@@ -222,6 +222,12 @@ bool xtk_splitview_setcompactlen(XtkScene *scene, XtkCtrl control, float value, 
 	return xtk_ctrl_setf32(scene, control, XTK_PROP_COMPACT_PANE_LENGTH, value, change);
 }
 
+bool xtk_splitview_setoverlaymode(
+  XtkScene *scene, XtkCtrl control, XtkLightDismissOverlay value, XtkChangeStamp change
+) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_OVERLAY_MODE, value, change);
+}
+
 bool xtk_splitview_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }
@@ -236,6 +242,22 @@ bool xtk_splitview_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, 
 
 XtkSubRef xtk_splitview_onopen(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
 	return xtk_txn_on(txn, target, XTK_EVENT_OPEN, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_splitview_onopening(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_OPENING, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_splitview_onopened(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_OPENED, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_splitview_onclosing(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_CLOSING, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_splitview_onclosed(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_CLOSED, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
 }
 
 XtkSubRef xtk_splitview_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {

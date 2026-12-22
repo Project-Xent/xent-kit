@@ -186,6 +186,24 @@ bool xtk_menuitem_setexpanded(XtkScene *scene, XtkCtrl control, bool value, XtkC
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_EXPANDED, value, change);
 }
 
+bool xtk_menuitem_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
+	return xtk_ctrl_setbool(scene, control, XTK_PROP_CHECKED, value, change);
+}
+
+bool xtk_menuitem_setmenukind(XtkScene *scene, XtkCtrl control, XtkMenuItemKind value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_MENU_ITEM_KIND, value, change);
+}
+
+bool xtk_menuitem_setgroupname(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_GROUP_NAME, data, xtk_controls_textlen(data, len), change);
+}
+
+bool xtk_menuitem_setaccel(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_ACCELERATOR_TEXT, data, xtk_controls_textlen(data, len), change);
+}
+
 bool xtk_menuitem_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }
@@ -200,6 +218,10 @@ bool xtk_menuitem_settabnav(XtkScene *scene, XtkCtrl control, XtkTabNav value, X
 
 XtkSubRef xtk_menuitem_oninvoke(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
 	return xtk_txn_on(txn, target, XTK_EVENT_INVOKE, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_menuitem_onchange(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_CHANGE_BOOL, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
 }
 
 XtkSubRef xtk_menuitem_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {

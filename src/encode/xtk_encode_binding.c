@@ -38,6 +38,8 @@ static XtkBindingSpec const binding_specs [] = {
   BIND(XTK_CTRL_SWITCH, XtkToggleDesc, change, XTK_EVENT_CHANGE_BOOL),
   BIND(XTK_CTRL_SLIDER, XtkSliderDesc, change, XTK_EVENT_CHANGE_F32),
   BIND(XTK_CTRL_SLIDER, XtkSliderDesc, change_range, XTK_EVENT_CHANGE_RANGE),
+  BIND(XTK_CTRL_SLIDER, XtkSliderDesc, thumb_drag_start, XTK_EVENT_THUMB_DRAG_START),
+  BIND(XTK_CTRL_SLIDER, XtkSliderDesc, thumb_drag_end, XTK_EVENT_THUMB_DRAG_END),
   BIND(XTK_CTRL_SCROLLBAR, XtkScrollBarDesc, change, XTK_EVENT_CHANGE_F64),
   BIND(XTK_CTRL_COLHEADER, XtkScrollDesc, scroll, XTK_EVENT_SCROLL),
   BIND(XTK_CTRL_COLITEM, XtkColItemDesc, click, XTK_EVENT_INVOKE),
@@ -45,15 +47,27 @@ static XtkBindingSpec const binding_specs [] = {
   BIND(XTK_CTRL_COLITEM, XtkColItemDesc, fit, XTK_EVENT_FIT),
   BIND(XTK_CTRL_COLITEM, XtkColItemDesc, reorder, XTK_EVENT_REORDER),
   BIND(XTK_CTRL_COMMANDBAR, XtkCommandBarDesc, change, XTK_EVENT_OPEN),
+  BIND(XTK_CTRL_COMMANDBAR, XtkCommandBarDesc, opening, XTK_EVENT_OPENING),
+  BIND(XTK_CTRL_COMMANDBAR, XtkCommandBarDesc, opened, XTK_EVENT_OPENED),
+  BIND(XTK_CTRL_COMMANDBAR, XtkCommandBarDesc, closing, XTK_EVENT_CLOSING),
+  BIND(XTK_CTRL_COMMANDBAR, XtkCommandBarDesc, closed, XTK_EVENT_CLOSED),
+  BIND(XTK_CTRL_COMMANDBAR, XtkCommandBarDesc, overflow_changing, XTK_EVENT_OVERFLOW_CHANGING),
   BIND(XTK_CTRL_SPLITVIEW, XtkSplitViewDesc, change, XTK_EVENT_OPEN),
+  BIND(XTK_CTRL_SPLITVIEW, XtkSplitViewDesc, pane_opening, XTK_EVENT_OPENING),
+  BIND(XTK_CTRL_SPLITVIEW, XtkSplitViewDesc, pane_opened, XTK_EVENT_OPENED),
+  BIND(XTK_CTRL_SPLITVIEW, XtkSplitViewDesc, pane_closing, XTK_EVENT_CLOSING),
+  BIND(XTK_CTRL_SPLITVIEW, XtkSplitViewDesc, pane_closed, XTK_EVENT_CLOSED),
   BIND(XTK_CTRL_APPBARBUTTON, XtkAppBarDesc, click, XTK_EVENT_INVOKE),
   BIND(XTK_CTRL_APPBARTOGGLE, XtkAppBarDesc, change, XTK_EVENT_CHANGE_BOOL),
   BIND(XTK_CTRL_SCROLL, XtkScrollDetail, scroll.scroll, XTK_EVENT_SCROLL),
+  BIND(XTK_CTRL_SCROLL, XtkScrollDetail, scroll.completed, XTK_EVENT_SCROLL_COMPLETED),
   BIND(XTK_CTRL_CONTAINER, XtkDragDropDetail, dnd.hover, XTK_EVENT_DRAG_HOVER),
   BIND(XTK_CTRL_CONTAINER, XtkDragDropDetail, dnd.drop_files, XTK_EVENT_DROP_FILES),
   BIND(XTK_CTRL_CONTAINER, XtkDragDropDetail, dnd.drop_text, XTK_EVENT_DROP_TEXT),
   BIND(XTK_CTRL_CONTAINER, XtkDragDropDetail, dnd.dragged, XTK_EVENT_DRAG_COMPLETED),
   BIND(XTK_CTRL_TEXTBOX, XtkTextBoxDesc, change, XTK_EVENT_CHANGE_STRING),
+  BIND(XTK_CTRL_TEXTBOX, XtkTextBoxDesc, selection, XTK_EVENT_SELECTION_CHANGED),
+  BIND(XTK_CTRL_TEXTBOX, XtkTextBoxDesc, paste, XTK_EVENT_PASTE),
   BIND(XTK_CTRL_PASSWORD, XtkTextBoxDesc, change, XTK_EVENT_CHANGE_STRING),
   BIND(XTK_CTRL_LIST, XtkListDesc, select, XTK_EVENT_SELECT),
   BIND(XTK_CTRL_LIST, XtkListDesc, select_ranges, XTK_EVENT_SELECT_RANGES),
@@ -75,15 +89,24 @@ static XtkBindingSpec const binding_specs [] = {
   BIND(XTK_CTRL_ITEMSVIEW, XtkListDesc, invoke, XTK_EVENT_INVOKE),
   BIND(XTK_CTRL_ITEMSVIEW, XtkListDesc, scroll, XTK_EVENT_SCROLL),
   BIND(XTK_CTRL_EXPANDER, XtkExpanderDesc, toggle, XTK_EVENT_TOGGLE),
+  BIND(XTK_CTRL_EXPANDER, XtkExpanderDesc, expanding, XTK_EVENT_EXPANDING),
+  BIND(XTK_CTRL_EXPANDER, XtkExpanderDesc, collapsed, XTK_EVENT_COLLAPSED),
+  BIND(XTK_CTRL_INFOBAR, XtkInfoBarDesc, on_action, XTK_EVENT_INVOKE),
   BIND(XTK_CTRL_INFOBAR, XtkInfoBarDesc, close, XTK_EVENT_CLOSE),
+  BIND(XTK_CTRL_INFOBAR, XtkInfoBarDesc, opened, XTK_EVENT_OPENED),
+  BIND(XTK_CTRL_INFOBAR, XtkInfoBarDesc, closing, XTK_EVENT_CLOSING),
+  BIND(XTK_CTRL_INFOBAR, XtkInfoBarDesc, on_closed, XTK_EVENT_CLOSED),
   BIND(XTK_CTRL_REFRESH, XtkRefreshDesc, on_refresh, XTK_EVENT_REFRESH),
   BIND(XTK_CTRL_RADIOGROUP, XtkRadioButtonsDesc, select, XTK_EVENT_SELECT),
   BIND(XTK_CTRL_COMBO, XtkComboDesc, select, XTK_EVENT_SELECT),
   BIND(XTK_CTRL_COMBO, XtkComboDesc, submit, XTK_EVENT_SUBMIT_STRING),
+  BIND(XTK_CTRL_COMBO, XtkComboDesc, on_open, XTK_EVENT_OPEN),
   BIND(XTK_CTRL_LOOPING, XtkLoopingDesc, select, XTK_EVENT_SELECT),
   BIND(XTK_CTRL_DATEPICKER, XtkDatePickerDesc, change, XTK_EVENT_VALUE_CHANGED),
   BIND(XTK_CTRL_TIMEPICKER, XtkTimePickerDesc, change, XTK_EVENT_VALUE_CHANGED),
   BIND(XTK_CTRL_CALENDAR, XtkCalendarDesc, select, XTK_EVENT_DATE_SELECT),
+  BIND(XTK_CTRL_CALENDAR, XtkCalendarDesc, display_changed, XTK_EVENT_DISPLAY_CHANGED),
+  BIND(XTK_CTRL_CALENDAR, XtkCalendarDesc, realize, XTK_EVENT_REALIZE),
   BIND(XTK_CTRL_COLORPICKER, XtkColorPickerDesc, change, XTK_EVENT_VALUE_CHANGED),
   BIND(XTK_CTRL_SPLIT, XtkSplitDesc, click, XTK_EVENT_INVOKE),
   BIND(XTK_CTRL_TOGGLESPLIT, XtkSplitDesc, click, XTK_EVENT_INVOKE),
@@ -93,8 +116,16 @@ static XtkBindingSpec const binding_specs [] = {
   BIND(XTK_CTRL_TABS, XtkTabViewDesc, add, XTK_EVENT_INVOKE),
   BIND(XTK_CTRL_TABS, XtkTabViewDesc, move, XTK_EVENT_MOVE),
   BIND(XTK_CTRL_DIALOG, XtkDialogDesc, result, XTK_EVENT_CLOSE),
+  BIND(XTK_CTRL_DIALOG, XtkDialogDesc, opened, XTK_EVENT_OPENED),
+  BIND(XTK_CTRL_DIALOG, XtkDialogDesc, closing, XTK_EVENT_CLOSING),
   BIND(XTK_CTRL_NAV, XtkNavDesc, select, XTK_EVENT_SELECT),
   BIND(XTK_CTRL_NAV, XtkNavDesc, back_requested, XTK_EVENT_BACK_REQUESTED),
+  BIND(XTK_CTRL_NAV, XtkNavDesc, expand, XTK_EVENT_TREE_EXPAND),
+  BIND(XTK_CTRL_NAV, XtkNavDesc, pane_opening, XTK_EVENT_OPENING),
+  BIND(XTK_CTRL_NAV, XtkNavDesc, pane_opened, XTK_EVENT_OPENED),
+  BIND(XTK_CTRL_NAV, XtkNavDesc, pane_closing, XTK_EVENT_CLOSING),
+  BIND(XTK_CTRL_NAV, XtkNavDesc, pane_closed, XTK_EVENT_CLOSED),
+  BIND(XTK_CTRL_NAV, XtkNavDesc, display_changed, XTK_EVENT_DISPLAY_CHANGED),
   BIND(XTK_CTRL_FLIP, XtkFlipDesc, select, XTK_EVENT_SELECT),
   BIND(XTK_CTRL_PIPS, XtkPipsDesc, select, XTK_EVENT_SELECT),
   BIND(XTK_CTRL_PAGER, XtkPagerDesc, select, XTK_EVENT_SELECT),
@@ -104,15 +135,29 @@ static XtkBindingSpec const binding_specs [] = {
   BIND(XTK_CTRL_BREADCRUMB, XtkBreadcrumbDesc, click, XTK_EVENT_SELECT),
   BIND(XTK_CTRL_TEACHTIP, XtkTeachingTipDesc, on_action, XTK_EVENT_INVOKE),
   BIND(XTK_CTRL_TEACHTIP, XtkTeachingTipDesc, close, XTK_EVENT_CLOSE),
+  BIND(XTK_CTRL_TEACHTIP, XtkTeachingTipDesc, opened, XTK_EVENT_OPENED),
+  BIND(XTK_CTRL_TEACHTIP, XtkTeachingTipDesc, closing, XTK_EVENT_CLOSING),
+  BIND(XTK_CTRL_TREE, XtkTreeDesc, scroll, XTK_EVENT_SCROLL),
   BIND(XTK_CTRL_TREE, XtkTreeDesc, invoke, XTK_EVENT_INVOKE),
   BIND(XTK_CTRL_TREE, XtkTreeDesc, expand, XTK_EVENT_TREE_EXPAND),
   BIND(XTK_CTRL_TREE, XtkTreeDesc, select, XTK_EVENT_TREE_SELECT),
   BIND(XTK_CTRL_TITLEBAR, XtkTitleBarDesc, on_back, XTK_EVENT_INVOKE),
   BIND(XTK_CTRL_TITLEBAR, XtkTitleBarDesc, on_pane_toggle, XTK_EVENT_TOGGLE),
   BIND(XTK_CTRL_MENUITEM, XtkMenuItemDetail, click, XTK_EVENT_INVOKE),
+  BIND(XTK_CTRL_FLYOUT, XtkMenuFlyoutDesc, opening, XTK_EVENT_OPENING),
+  BIND(XTK_CTRL_FLYOUT, XtkMenuFlyoutDesc, opened, XTK_EVENT_OPENED),
+  BIND(XTK_CTRL_FLYOUT, XtkMenuFlyoutDesc, closing, XTK_EVENT_CLOSING),
+  BIND(XTK_CTRL_FLYOUT, XtkMenuFlyoutDesc, closed, XTK_EVENT_CLOSED),
+  BIND(XTK_CTRL_MENUFLY, XtkMenuFlyoutDesc, opening, XTK_EVENT_OPENING),
+  BIND(XTK_CTRL_MENUFLY, XtkMenuFlyoutDesc, opened, XTK_EVENT_OPENED),
+  BIND(XTK_CTRL_MENUFLY, XtkMenuFlyoutDesc, closing, XTK_EVENT_CLOSING),
+  BIND(XTK_CTRL_MENUFLY, XtkMenuFlyoutDesc, closed, XTK_EVENT_CLOSED),
+  BIND(XTK_CTRL_TOOLTIP, XtkTooltipDesc, opened, XTK_EVENT_OPENED),
+  BIND(XTK_CTRL_TOOLTIP, XtkTooltipDesc, closed, XTK_EVENT_CLOSED),
   BIND(XTK_CTRL_SUGGEST, XtkAutoSuggestDesc, on_text, XTK_EVENT_CHANGE_STRING),
   BIND(XTK_CTRL_SUGGEST, XtkAutoSuggestDesc, query, XTK_EVENT_QUERY),
   BIND(XTK_CTRL_SUGGEST, XtkAutoSuggestDesc, on_chosen, XTK_EVENT_SELECT),
+  BIND(XTK_CTRL_SUGGEST, XtkAutoSuggestDesc, on_open, XTK_EVENT_OPEN),
 };
 
 static void binding_load_spec(XtkBinding *binding, XtkEl const *el, XtkBindingSpec const *spec) {
@@ -193,6 +238,10 @@ static XtkMsg msg_from_pair(XtkMsg msg, XtkEvent const *event) {
 		msg.i = event->payload.u.move.from;
 		msg.d = event->payload.u.move.to;
 		break;
+	case XTK_EVENT_PAYLOAD_WINDOW :
+		msg.i = event->payload.u.window.first;
+		msg.d = event->payload.u.window.last;
+		break;
 	case XTK_EVENT_PAYLOAD_SCROLL :
 		msg.f = event->payload.u.scroll.y;
 		msg.d = event->payload.u.scroll.max_y;
@@ -266,10 +315,10 @@ static uint32_t handle_key_filter(XtkBinding *b, XtkEvent const *event) {
 static uint32_t trampoline(void *arg, XtkEvent const *event) {
 	XtkBinding *b = ( XtkBinding * ) arg;
 	if (!b || !b->rt || !event) return XTK_EVENT_CONTINUE;
-	if (event->id == XTK_EVENT_REALIZE) return realize(b, event);
 	if (event->id == XTK_EVENT_KEY_DOWN || event->id == XTK_EVENT_KEY_UP) return handle_key_filter(b, event);
-	note_user(b, event);
 	XtkMsg const *bound = binding_msg_const(b, event->id);
+	if (event->id == XTK_EVENT_REALIZE && (!bound || bound->tag == 0)) return realize(b, event);
+	note_user(b, event);
 	if (!bound || bound->tag == 0) return XTK_EVENT_CONTINUE;
 	post_msg(b->rt, msg_from_event(*bound, event), &event->payload);
 	return XTK_EVENT_HANDLED;

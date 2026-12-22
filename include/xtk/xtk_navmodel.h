@@ -8,9 +8,12 @@
 
 enum
 {
-	XTK_NAV_MODEL_VERSION          = 1u,
+	XTK_NAV_MODEL_VERSION          = 2u,
 	XTK_NAV_MODEL_WINDOW_TITLE_BAR = 1u << 0,
 	XTK_NAV_MODEL_TALL_TITLE_BAR   = 1u << 1,
+	XTK_NAV_ITEM_UNREALIZED        = 1u << 0,
+	XTK_NAV_ITEM_EXPANDED          = 1u << 1,
+	XTK_NAV_ITEM_HAS_BADGE         = 1u << 2,
 };
 
 typedef struct XtkNavModelView {
@@ -22,10 +25,14 @@ typedef struct XtkNavModelView {
 } XtkNavModelView;
 
 typedef struct XtkNavModelItemView {
-	XtkNavKind  kind;
-	int32_t     parent;
-	char const *icon;
-	char const *label;
+	XtkNavKind   kind;
+	int32_t      parent;
+	char const  *icon;
+	char const  *label;
+	uint32_t     flags;
+	XtkBadgeMode badge_mode;
+	int32_t      badge_value;
+	char const  *badge_icon;
 } XtkNavModelItemView;
 
 uint32_t xtk_navmodel_size(XtkNavDesc const *desc);

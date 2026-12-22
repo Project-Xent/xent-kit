@@ -1,7 +1,7 @@
 #include "xtk_controls_internal.h"
 
 XtkLocalId xtk_togglesplit_create(XtkTxn *txn, XtkNodeRef parent, XtkToggleProps const *props) {
-	return xtk_controls_create(txn, XTK_CTRL_TOGGLESPLIT, parent, props, &xtk_pack_toggle);
+	return xtk_controls_create(txn, XTK_CTRL_TOGGLESPLIT, parent, props, &xtk_pack_togglesplit);
 }
 
 bool xtk_togglesplit_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
@@ -186,6 +186,10 @@ bool xtk_togglesplit_setenabled(XtkScene *scene, XtkCtrl control, bool value, Xt
 
 bool xtk_togglesplit_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_CHECKED, value, change);
+}
+
+bool xtk_togglesplit_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_CLICK_MODE, value, change);
 }
 
 bool xtk_togglesplit_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {

@@ -1,7 +1,7 @@
 #include "xtk_controls_internal.h"
 
 XtkLocalId xtk_dropdown_create(XtkTxn *txn, XtkNodeRef parent, XtkButtonProps const *props) {
-	return xtk_controls_create(txn, XTK_CTRL_DROPDOWN, parent, props, &xtk_pack_button);
+	return xtk_controls_create(txn, XTK_CTRL_DROPDOWN, parent, props, &xtk_pack_dropdown);
 }
 
 bool xtk_dropdown_setw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
@@ -180,6 +180,10 @@ bool xtk_dropdown_seticon(XtkScene *scene, XtkCtrl control, char const *data, ui
 
 bool xtk_dropdown_setstyle(XtkScene *scene, XtkCtrl control, XtkButtonStyle value, XtkChangeStamp change) {
 	return xtk_ctrl_setenum(scene, control, XTK_PROP_BUTTON_STYLE, value, change);
+}
+
+bool xtk_dropdown_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_CLICK_MODE, value, change);
 }
 
 bool xtk_dropdown_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {

@@ -174,6 +174,34 @@ bool xtk_tree_setitemh(XtkScene *scene, XtkCtrl control, float value, XtkChangeS
 	return xtk_ctrl_setf32(scene, control, XTK_PROP_ITEM_HEIGHT, value, change);
 }
 
+bool xtk_tree_setfirst(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
+	return xtk_ctrl_seti32(scene, control, XTK_PROP_REALIZED_FIRST, value, change);
+}
+
+bool xtk_tree_setexpandedglyph(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_EXPANDED_GLYPH, data, xtk_controls_textlen(data, len), change);
+}
+
+bool xtk_tree_setcollapsedglyph(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_COLLAPSED_GLYPH, data, xtk_controls_textlen(data, len), change);
+}
+
+bool xtk_tree_setcontentw(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
+	return xtk_ctrl_setf32(scene, control, XTK_PROP_CONTENT_WIDTH, value, change);
+}
+
+bool xtk_tree_setx(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
+	return xtk_ctrl_setf32(scene, control, XTK_PROP_SCROLL_X, value, change);
+}
+
+bool xtk_tree_sety(XtkScene *scene, XtkCtrl control, float value, XtkChangeStamp change) {
+	return xtk_ctrl_setf32(scene, control, XTK_PROP_SCROLL_Y, value, change);
+}
+
 bool xtk_tree_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }
@@ -196,6 +224,14 @@ XtkSubRef xtk_tree_onexpand(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void 
 
 XtkSubRef xtk_tree_onselect(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
 	return xtk_txn_on(txn, target, XTK_EVENT_TREE_SELECT, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_tree_onrealize(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_REALIZE, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
+}
+
+XtkSubRef xtk_tree_onscroll(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {
+	return xtk_txn_on(txn, target, XTK_EVENT_SCROLL, XTK_EVENT_PHASE_MASK_TARGET, fn, arg);
 }
 
 XtkSubRef xtk_tree_onkeydown(XtkTxn *txn, XtkNodeRef target, XtkEventFn fn, void *arg) {

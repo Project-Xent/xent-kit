@@ -396,7 +396,10 @@ static bool plan_reuse(
 	plan->ref = xtk_ref_existing(( XtkCtrl ) committed->node);
 	bool    changed;
 	XtkEcho echo = node_echo(committed);
-	if (!xtk_propstate_diff(txn->batch, plan->ref, committed->props, props, skip_model, &echo, &changed)) return false;
+	if (!xtk_propstate_diff(
+		  txn->batch, plan->ref, XTK_EL_DATA(el)->type, committed->props, props, skip_model, &echo, &changed
+		))
+		return false;
 	if (changed) {
 		XtkArena *arena = ensure_patch_arena(txn->rt);
 		if (!arena) return false;

@@ -13,7 +13,7 @@ XtkEl *xtk_flip(XtkUi *ui, XtkFlipDesc desc, XtkEl *children []) {
 XtkEl *xtk_pips(XtkUi *ui, XtkPipsDesc desc) {
 	XtkEl *el = xtk_el_new(ui, XTK_CTRL_PIPS, NULL);
 	if (!el) return NULL;
-	if (desc.nitem < 0) desc.nitem = 0;
+	if (desc.nitem < 0) desc.nitem = -1;
 	if (desc.max_visible <= 0) desc.max_visible = 5;
 	if (!XTK_EL_STORE(el, desc)) return NULL;
 	return el;
@@ -104,8 +104,10 @@ static bool suggest_dup_items(XtkUi *ui, XtkAutoSuggestDesc *desc) {
 XtkEl *xtk_suggest(XtkUi *ui, char const *placeholder, XtkAutoSuggestDesc desc) {
 	XtkEl *el = xtk_el_new(ui, XTK_CTRL_SUGGEST, placeholder);
 	if (!el || !suggest_dup_items(ui, &desc)) return NULL;
-	desc.content    = xtk_strdup(ui, desc.content);
-	desc.query_icon = xtk_strdup(ui, desc.query_icon);
+	desc.content     = xtk_strdup(ui, desc.content);
+	desc.query_icon  = xtk_strdup(ui, desc.query_icon);
+	desc.header      = xtk_strdup(ui, desc.header);
+	desc.description = xtk_strdup(ui, desc.description);
 	if (!XTK_EL_STORE(el, desc)) return NULL;
 	return el;
 }

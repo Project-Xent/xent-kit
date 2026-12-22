@@ -180,6 +180,30 @@ bool xtk_password_setplaceholder(
 	return xtk_ctrl_setstring(scene, control, XTK_PROP_PLACEHOLDER, data, xtk_controls_textlen(data, len), change);
 }
 
+bool xtk_password_setheader(XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_HEADER, data, xtk_controls_textlen(data, len), change);
+}
+
+bool xtk_password_setdescription(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_DESCRIPTION, data, xtk_controls_textlen(data, len), change);
+}
+
+bool xtk_password_setmaxlength(XtkScene *scene, XtkCtrl control, int32_t value, XtkChangeStamp change) {
+	return xtk_ctrl_seti32(scene, control, XTK_PROP_MAX_LENGTH, value, change);
+}
+
+bool xtk_password_setpasswordchar(
+  XtkScene *scene, XtkCtrl control, char const *data, uint32_t len, XtkChangeStamp change
+) {
+	return xtk_ctrl_setstring(scene, control, XTK_PROP_PASSWORD_CHAR, data, xtk_controls_textlen(data, len), change);
+}
+
+bool xtk_password_setreveal(XtkScene *scene, XtkCtrl control, XtkRevealMode value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_REVEAL_MODE, value, change);
+}
+
 bool xtk_password_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }

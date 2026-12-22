@@ -170,6 +170,10 @@ bool xtk_toggle_setchecked(XtkScene *scene, XtkCtrl control, bool value, XtkChan
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_CHECKED, value, change);
 }
 
+bool xtk_toggle_setclickmode(XtkScene *scene, XtkCtrl control, XtkClickMode value, XtkChangeStamp change) {
+	return xtk_ctrl_setenum(scene, control, XTK_PROP_CLICK_MODE, value, change);
+}
+
 bool xtk_toggle_settabstop(XtkScene *scene, XtkCtrl control, bool value, XtkChangeStamp change) {
 	return xtk_ctrl_setbool(scene, control, XTK_PROP_TAB_STOP, value, change);
 }
