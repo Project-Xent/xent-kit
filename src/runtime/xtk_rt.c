@@ -100,19 +100,6 @@ static bool region_ensure_cap(XtkRt *rt) {
 	return next_cap >= rt->region_cap && region_rehash(rt, next_cap);
 }
 
-static void region_write_entry(XtkRtRegion *dst, XtkNode *node) {
-	*dst = (XtkRtRegion) {
-	  .id       = node->region_id,
-	  .revision = node->region_revision,
-	  .flags    = node->region_flags,
-	  .state    = REGION_OCCUPIED,
-	  .dirty    = false,
-	  .node     = node,
-	  .build    = node->region_build,
-	  .ctx      = node->region_ctx,
-	};
-}
-
 static XtkRtRegion *region_find_insert(XtkRt *rt, uint64_t id, bool *is_new) {
 	uint32_t     mask  = rt->region_cap - 1u;
 	uint32_t     slot  = ( uint32_t ) xtk_hash_u64(id) & mask;
@@ -139,7 +126,15 @@ bool xtk_rt_regionregister(XtkRt *rt, XtkNode *node) {
 	bool         is_new = false;
 	XtkRtRegion *dst    = region_find_insert(rt, node->region_id, &is_new);
 	if (!dst) return false;
-	region_write_entry(dst, node);
+	*dst = (XtkRtRegion) {
+	  .id       = node->region_id,
+	  .revision = node->region_revision,
+	  .flags    = node->region_flags,
+	  .state    = REGION_OCCUPIED,
+	  .node     = node,
+	  .build    = node->region_build,
+	  .ctx      = node->region_ctx,
+	};
 	if (is_new) rt->region_count++;
 	return true;
 }
