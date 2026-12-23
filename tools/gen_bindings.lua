@@ -1120,8 +1120,6 @@ local function cython_pyi()
     "def map_msg(f: Callable[[Sub], Msg], el: El[Sub], /) -> El[Msg]: ...",
     "def memo(key: object, revision: object, build: Callable[[], El[Msg]], /) -> El[Msg]: ...",
     "def static(key: object, build: Callable[[], El[Msg]], /) -> El[Msg]: ...",
-    "def region(key: object, build: Callable[[], El[Msg]], /) -> El[Msg]: ...",
-    "def invalidate(key: object, /) -> bool: ...",
     "def set_backdrop(backdrop: Backdrop | int, /) -> bool: ...",
     "class PixelFormat(IntEnum):",
     "    BGRA8: int",
