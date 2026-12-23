@@ -16,20 +16,16 @@ typedef struct XtkPreflightCtx {
 	XtkLocalFact *locals;
 } XtkPreflightCtx;
 
-static bool ref_defined_at(XtkPreflightCtx const *ctx, XtkNodeRef ref, bool allow_none) {
-	if (ref.kind == XTK_REF_NONE) return allow_none;
-	if (ref.kind == XTK_REF_EXISTING) return ref.u.existing != XTK_CTRL_INVALID;
-	if (ref.kind != XTK_REF_LOCAL) return false;
-	return ref.u.local < ctx->batch->next_local && ctx->locals [ref.u.local].defined;
-}
-
 static XtkBatchError diagnose(XtkBatchDiag *diagnostic, XtkBatchError err, uint32_t op) {
 	if (diagnostic) *diagnostic = (XtkBatchDiag) {.error = err, .failed_op = op};
 	return err;
 }
 
-static XtkBatchError require_ref(XtkPreflightCtx const *ctx, XtkNodeRef ref, bool allow_none) {
-	return ref_defined_at(ctx, ref, allow_none) ? XTK_BATCH_OK : XTK_BATCH_ERR_INVALID_LOCAL;
+static bool ref_ok(XtkPreflightCtx const *ctx, XtkNodeRef ref, bool allow_none) {
+	if (ref.kind == XTK_REF_NONE) return allow_none;
+	if (ref.kind == XTK_REF_EXISTING) return ref.u.existing != XTK_CTRL_INVALID;
+	if (ref.kind != XTK_REF_LOCAL) return false;
+	return ref.u.local < ctx->batch->next_local && ctx->locals [ref.u.local].defined;
 }
 
 typedef XtkBatchError (*XtkPreflightFn)(XtkPreflightCtx *ctx, uint32_t i);
@@ -39,33 +35,25 @@ static XtkCtrlId      local_ref_type(XtkPreflightCtx const *ctx, XtkNodeRef ref)
 	return ctx->locals [ref.u.local].type;
 }
 
-static bool control_id_supported(XtkCtrlId id) { return xtk_catalog_standard(id) || id >= XTK_CTRL_ID_COMPONENT_BASE; }
-
-static bool create_properties_ok(XtkBatchCreate const *create) {
-	if (!xtk_catalog_standard(create->type)) return true;
-	for (uint32_t i = 0; i < create->prop_count; i++)
-		if (!xtk_batch_stdpropok(create->type, &create->props [i])) return false;
-	return true;
-}
-
 static XtkBatchError preflight_create(XtkPreflightCtx *ctx, uint32_t i) {
-	XtkBatchCreate const *c = &ctx->batch->ops [i].u.create;
-	if (!control_id_supported(c->type)) return XTK_BATCH_ERR_VALIDATION;
-	if (require_ref(ctx, c->parent, true) != XTK_BATCH_OK) return XTK_BATCH_ERR_INVALID_LOCAL;
-	if (require_ref(ctx, c->before, true) != XTK_BATCH_OK) return XTK_BATCH_ERR_INVALID_LOCAL;
-	if (!create_properties_ok(c)) return XTK_BATCH_ERR_INVALID_PROPERTY;
+	XtkBatchCreate const *c        = &ctx->batch->ops [i].u.create;
+	bool                  standard = xtk_catalog_standard(c->type);
+	if (!standard && c->type < XTK_CTRL_ID_COMPONENT_BASE) return XTK_BATCH_ERR_VALIDATION;
+	if (!ref_ok(ctx, c->parent, true) || !ref_ok(ctx, c->before, true)) return XTK_BATCH_ERR_INVALID_LOCAL;
+	for (uint32_t p = 0; standard && p < c->prop_count; p++)
+		if (!xtk_batch_stdpropok(c->type, &c->props [p])) return XTK_BATCH_ERR_INVALID_PROPERTY;
 	if (c->local >= ctx->batch->next_local || ctx->locals [c->local].defined) return XTK_BATCH_ERR_DUPLICATE_LOCAL;
 	ctx->locals [c->local] = (XtkLocalFact) {.type = c->type, .defined = true};
 	return XTK_BATCH_OK;
 }
 
 static XtkBatchError preflight_destroy(XtkPreflightCtx *ctx, uint32_t i) {
-	return require_ref(ctx, ctx->batch->ops [i].u.destroy.target, false);
+	return ref_ok(ctx, ctx->batch->ops [i].u.destroy.target, false) ? XTK_BATCH_OK : XTK_BATCH_ERR_INVALID_LOCAL;
 }
 
 static XtkBatchError preflight_set_prop(XtkPreflightCtx *ctx, uint32_t i) {
 	XtkBatchSetProp const *p = &ctx->batch->ops [i].u.set_prop;
-	if (require_ref(ctx, p->target, false) != XTK_BATCH_OK) return XTK_BATCH_ERR_INVALID_LOCAL;
+	if (!ref_ok(ctx, p->target, false)) return XTK_BATCH_ERR_INVALID_LOCAL;
 	if (p->patch.id == XTK_PROP_ID_INVALID || !xtk_batch_valueok(&p->patch.value)) return XTK_BATCH_ERR_INVALID_VALUE;
 	XtkCtrlId type = local_ref_type(ctx, p->target);
 	if (xtk_catalog_standard(type) && !xtk_batch_stdpropok(type, &p->patch)) return XTK_BATCH_ERR_INVALID_PROPERTY;
@@ -73,9 +61,8 @@ static XtkBatchError preflight_set_prop(XtkPreflightCtx *ctx, uint32_t i) {
 }
 
 static XtkBatchError preflight_trio(XtkPreflightCtx *ctx, XtkNodeRef a, XtkNodeRef b, XtkNodeRef before) {
-	if (require_ref(ctx, a, false) != XTK_BATCH_OK) return XTK_BATCH_ERR_INVALID_LOCAL;
-	if (require_ref(ctx, b, false) != XTK_BATCH_OK) return XTK_BATCH_ERR_INVALID_LOCAL;
-	return require_ref(ctx, before, true);
+	bool ok = ref_ok(ctx, a, false) && ref_ok(ctx, b, false) && ref_ok(ctx, before, true);
+	return ok ? XTK_BATCH_OK : XTK_BATCH_ERR_INVALID_LOCAL;
 }
 
 static XtkBatchError preflight_insert(XtkPreflightCtx *ctx, uint32_t i) {
@@ -95,7 +82,7 @@ static XtkBatchError preflight_reparent(XtkPreflightCtx *ctx, uint32_t i) {
 
 static XtkBatchError preflight_subscribe(XtkPreflightCtx *ctx, uint32_t i) {
 	XtkBatchSubscribe const *op = &ctx->batch->ops [i].u.subscribe;
-	if (require_ref(ctx, op->target, false) != XTK_BATCH_OK) return XTK_BATCH_ERR_INVALID_LOCAL;
+	if (!ref_ok(ctx, op->target, false)) return XTK_BATCH_ERR_INVALID_LOCAL;
 	if (!op->fn || !xtk_batch_phasesok(op->event, op->phases) || op->token >= ctx->batch->next_sub)
 		return XTK_BATCH_ERR_VALIDATION;
 	XtkCtrlId type = local_ref_type(ctx, op->target);
