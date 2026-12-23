@@ -47,25 +47,16 @@ static void diagnostic_path(XtkIdentityDiag *out, int const *path, uint32_t dept
 	out->path_truncated = depth > XTK_IDENTITY_PATH_MAX;
 }
 
-static bool type_known(XtkScene const *scene, XtkCtrlId type) { return xtk_scene_ctrldesc(scene, type) != NULL; }
+bool xtk_identity_typeknown(XtkScene const *scene, XtkCtrlId type) { return xtk_scene_ctrldesc(scene, type) != NULL; }
 
-bool        xtk_identity_typeknown(XtkScene const *scene, XtkCtrlId type) { return type_known(scene, type); }
-
-static bool keyed_keys_equal(XtkEl const *parent, int other, XtkKey const *key, uint32_t h, KeySlot const *slot) {
-	if (slot->hash != h) return false;
-	XtkKey const *other_key = &XTK_EL_DATA(xtk_el_child(parent, other))->key;
-	return xtk_key_equal(other_key, key);
-}
-
-static XtkIdentityError report_dup_key(XtkEl const *parent, int other, int i, XtkKey const *key, XtkIdentityDiag *out) {
+static XtkIdentityError report(XtkIdentityDiag *out, XtkIdentityError error, XtkEl const *parent, int a, int b) {
 	if (out) {
-		out->error       = XTK_IDENTITY_DUPLICATE_KEY;
+		out->error       = error;
 		out->parent_type = XTK_EL_DATA(parent)->type;
-		out->child_a     = other;
-		out->child_b     = i;
-		diagnostic_key(out, key);
+		out->child_a     = a;
+		out->child_b     = b;
 	}
-	return XTK_IDENTITY_DUPLICATE_KEY;
+	return error;
 }
 
 static XtkIdentityError keyed_insert(XtkEl const *parent, KeySlot *slots, uint32_t cap, int i, XtkIdentityDiag *out) {
@@ -75,7 +66,10 @@ static XtkIdentityError keyed_insert(XtkEl const *parent, KeySlot *slots, uint32
 	uint32_t      slot = h & mask;
 	while (slots [slot].index != 0) {
 		int other = slots [slot].index - 1;
-		if (keyed_keys_equal(parent, other, key, h, &slots [slot])) return report_dup_key(parent, other, i, key, out);
+		if (slots [slot].hash == h && xtk_key_equal(&XTK_EL_DATA(xtk_el_child(parent, other))->key, key)) {
+			diagnostic_key(out, key);
+			return report(out, XTK_IDENTITY_DUPLICATE_KEY, parent, other, i);
+		}
 		slot = (slot + 1u) & mask;
 	}
 	slots [slot].hash  = h;
@@ -106,45 +100,18 @@ static XtkIdentityError validate_keyed_keys(XtkEl const *parent, XtkScratch *scr
 static XtkIdentityError sibling_type_or_mode(
   XtkScene const *scene, XtkEl const *parent, XtkEl const *child, int i, bool keyed, XtkIdentityDiag *out
 ) {
-	if (!child) {
-		if (out) {
-			out->error       = XTK_IDENTITY_MALFORMED;
-			out->parent_type = XTK_EL_DATA(parent)->type;
-			out->child_a     = i;
-		}
-		return XTK_IDENTITY_MALFORMED;
-	}
-	if (!type_known(scene, XTK_EL_DATA(child)->type)) {
-		if (out) {
-			out->error       = XTK_IDENTITY_INVALID_TYPE;
-			out->parent_type = XTK_EL_DATA(parent)->type;
-			out->child_a     = i;
-		}
-		return XTK_IDENTITY_INVALID_TYPE;
-	}
-	if (xtk_key_present(&XTK_EL_DATA(child)->key) == keyed) return XTK_IDENTITY_OK;
-	if (out) {
-		out->error       = XTK_IDENTITY_MIXED;
-		out->parent_type = XTK_EL_DATA(parent)->type;
-		out->child_a     = 0;
-		out->child_b     = i;
-	}
-	return XTK_IDENTITY_MIXED;
-}
-
-static XtkIdentityError report_parent_error(XtkEl const *parent, XtkIdentityDiag *out, XtkIdentityError error) {
-	if (out) {
-		out->error       = error;
-		out->parent_type = XTK_EL_DATA(parent)->type;
-	}
-	return error;
+	if (!child) return report(out, XTK_IDENTITY_MALFORMED, parent, i, 0);
+	if (!xtk_identity_typeknown(scene, XTK_EL_DATA(child)->type))
+		return report(out, XTK_IDENTITY_INVALID_TYPE, parent, i, 0);
+	if (xtk_key_present(&XTK_EL_DATA(child)->key) != keyed) return report(out, XTK_IDENTITY_MIXED, parent, 0, i);
+	return XTK_IDENTITY_OK;
 }
 
 static XtkIdentityError
 validate_siblings(XtkScene const *scene, XtkEl const *parent, XtkScratch *scratch, XtkIdentityDiag *out) {
-	if (XTK_EL_DATA(parent)->child_count < 0) return report_parent_error(parent, out, XTK_IDENTITY_INVALID_COUNT);
+	if (XTK_EL_DATA(parent)->child_count < 0) return report(out, XTK_IDENTITY_INVALID_COUNT, parent, 0, 0);
 	if (XTK_EL_DATA(parent)->child_count == 0) return XTK_IDENTITY_OK;
-	if (!xtk_el_child(parent, 0)) return report_parent_error(parent, out, XTK_IDENTITY_MALFORMED);
+	if (!xtk_el_child(parent, 0)) return report(out, XTK_IDENTITY_MALFORMED, parent, 0, 0);
 
 	bool keyed = xtk_key_present(&XTK_EL_DATA(xtk_el_child(parent, 0))->key);
 	for (int i = 0; i < XTK_EL_DATA(parent)->child_count; i++) {
@@ -174,14 +141,6 @@ bool xtk_identity_allocregions(XtkScratch *scratch, uint32_t count, uint64_t **o
 	return true;
 }
 
-static XtkIdentityError report_duplicate_region(XtkIdentityDiag *out, uint64_t id) {
-	if (out) {
-		out->error     = XTK_IDENTITY_DUPLICATE_REGION;
-		out->region_id = id;
-	}
-	return XTK_IDENTITY_DUPLICATE_REGION;
-}
-
 static XtkIdentityError
 validate_region(uint64_t *regions, uint32_t region_capacity, XtkEl const *el, XtkIdentityDiag *out) {
 	uint64_t id = XTK_EL_DATA(el)->region_id;
@@ -189,7 +148,13 @@ validate_region(uint64_t *regions, uint32_t region_capacity, XtkEl const *el, Xt
 	uint32_t mask = region_capacity - 1u;
 	uint32_t slot = ( uint32_t ) xtk_hash_u64(id) & mask;
 	while (regions [slot]) {
-		if (regions [slot] == id) return report_duplicate_region(out, id);
+		if (regions [slot] == id) {
+			if (out) {
+				out->error     = XTK_IDENTITY_DUPLICATE_REGION;
+				out->region_id = id;
+			}
+			return XTK_IDENTITY_DUPLICATE_REGION;
+		}
 		slot = (slot + 1u) & mask;
 	}
 	regions [slot] = id;
@@ -208,7 +173,7 @@ XtkIdentityError xtk_identity_checknode(
 		}
 		return XTK_IDENTITY_INVALID_COUNT;
 	}
-	if (!type_known(scene, XTK_EL_DATA(el)->type)) {
+	if (!xtk_identity_typeknown(scene, XTK_EL_DATA(el)->type)) {
 		if (out) {
 			out->error       = XTK_IDENTITY_INVALID_TYPE;
 			out->parent_type = XTK_EL_DATA(el)->type;
