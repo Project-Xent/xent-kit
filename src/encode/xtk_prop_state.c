@@ -96,39 +96,29 @@ void xtk_prop_slotsrelease(XtkPropSlot *slots, uint32_t count) {
 	for (uint32_t i = 0; i < count; i++) blob_release(slots [i].blob);
 }
 
-static bool slot_from_patch(XtkPropSlot *dst, XtkPropPatch const *patch) {
-	*dst = (XtkPropSlot) {.id = patch->id, .value = patch->value, .blob = NULL};
-	if (patch->value.kind == XTK_VALUE_STRING) {
-		uint32_t len = patch->value.u.string.len;
-		if (!len) {
-			dst->value.u.string.data = "";
-			return true;
-		}
-		dst->blob = blob_create(patch->value.u.string.data, len, true);
-		if (!dst->blob) return false;
-		dst->value.u.string.data = ( char * ) dst->blob->data;
-		return true;
+static bool slot_own(XtkPropSlot *dst, XtkPropertyId id, XtkValue const *value) {
+	*dst = (XtkPropSlot) {.id = id, .value = *value};
+	if (value->kind == XTK_VALUE_STRING) {
+		uint32_t len             = value->u.string.len;
+		dst->blob                = len ? blob_create(value->u.string.data, len, true) : NULL;
+		dst->value.u.string.data = dst->blob ? ( char * ) dst->blob->data : "";
+		return !len || dst->blob;
 	}
-	if (patch->value.kind == XTK_VALUE_BYTES) {
-		uint32_t len = patch->value.u.bytes.len;
-		if (!len) {
-			dst->value.u.bytes.data = NULL;
-			return true;
-		}
-		dst->blob = blob_create(patch->value.u.bytes.data, len, false);
-		if (!dst->blob) return false;
-		dst->value.u.bytes.data = dst->blob->data;
-		return true;
+	if (value->kind == XTK_VALUE_BYTES) {
+		uint32_t len            = value->u.bytes.len;
+		dst->blob               = len ? blob_create(value->u.bytes.data, len, false) : NULL;
+		dst->value.u.bytes.data = dst->blob ? dst->blob->data : NULL;
+		return !len || dst->blob;
 	}
 	return true;
 }
 
-static bool copy_inline_value(XtkValue *value, unsigned char **cursor) {
+static void copy_inline_value(XtkValue *value, unsigned char **cursor) {
 	if (value->kind == XTK_VALUE_STRING) {
 		uint32_t len = value->u.string.len;
 		if (!len) {
 			value->u.string.data = "";
-			return true;
+			return;
 		}
 		memcpy(*cursor, value->u.string.data, len);
 		(*cursor) [len]       = '\0';
@@ -141,7 +131,6 @@ static bool copy_inline_value(XtkValue *value, unsigned char **cursor) {
 		value->u.bytes.data  = len ? *cursor : NULL;
 		*cursor             += len;
 	}
-	return true;
 }
 
 static size_t inline_payload_bytes(XtkPropView view) {
@@ -207,27 +196,21 @@ static bool bytes_equal(void const *a, uint32_t an, void const *b, uint32_t bn) 
 
 static bool real_equal(double a, double b) { return a == b || (isnan(a) && isnan(b)); }
 
-static bool scalar_equal(XtkValue const *a, XtkValue const *b) {
-	switch (a->kind) {
-	case XTK_VALUE_BOOL  : return a->u.b == b->u.b;
-	case XTK_VALUE_I32   : return a->u.i32 == b->u.i32;
-	case XTK_VALUE_F32   : return real_equal(a->u.f32, b->u.f32);
-	case XTK_VALUE_F64   : return real_equal(a->u.f64, b->u.f64);
-	case XTK_VALUE_ENUM  : return a->u.u32 == b->u.u32;
-	case XTK_VALUE_COLOR : return a->u.color.rgba == b->u.color.rgba;
-	default              : return false;
-	}
-}
-
 static bool value_equal(XtkValue const *a, XtkValue const *b) {
 	if (a->kind != b->kind) return false;
-	if (a->kind == XTK_VALUE_NONE) return true;
-	if (a->kind == XTK_VALUE_RESOURCE) return a->u.resource == b->u.resource;
-	if (a->kind == XTK_VALUE_STRING)
-		return bytes_equal(a->u.string.data, a->u.string.len, b->u.string.data, b->u.string.len);
-	if (a->kind == XTK_VALUE_BYTES)
-		return bytes_equal(a->u.bytes.data, a->u.bytes.len, b->u.bytes.data, b->u.bytes.len);
-	return scalar_equal(a, b);
+	switch (a->kind) {
+	case XTK_VALUE_NONE     : return true;
+	case XTK_VALUE_BOOL     : return a->u.b == b->u.b;
+	case XTK_VALUE_I32      : return a->u.i32 == b->u.i32;
+	case XTK_VALUE_F32      : return real_equal(a->u.f32, b->u.f32);
+	case XTK_VALUE_F64      : return real_equal(a->u.f64, b->u.f64);
+	case XTK_VALUE_ENUM     : return a->u.u32 == b->u.u32;
+	case XTK_VALUE_COLOR    : return a->u.color.rgba == b->u.color.rgba;
+	case XTK_VALUE_RESOURCE : return a->u.resource == b->u.resource;
+	case XTK_VALUE_STRING   : return bytes_equal(a->u.string.data, a->u.string.len, b->u.string.data, b->u.string.len);
+	case XTK_VALUE_BYTES    : return bytes_equal(a->u.bytes.data, a->u.bytes.len, b->u.bytes.data, b->u.bytes.len);
+	default                 : return false;
+	}
 }
 
 static bool is_model_prop(XtkPropertyId id) {
@@ -279,15 +262,6 @@ static float default_f32(XtkCtrlId type, XtkPropertyId id) {
 	case XTK_PROP_PADDING_RIGHT      : return type == XTK_CTRL_COLITEM ? 8.0f : 0.0f;
 	default                          : return 0.0f;
 	}
-}
-
-static uint32_t default_enum(XtkCtrlId type, XtkPropertyId id) {
-	return type == XTK_CTRL_MENUFLY && id == XTK_PROP_PLACEMENT ? ( uint32_t ) XTK_FLYOUT_PLACE_AUTO : 0u;
-}
-
-static char const *default_string(XtkPropertyId id) {
-	if (id == XTK_PROP_ON_CONTENT) return "On";
-	return id == XTK_PROP_OFF_CONTENT ? "Off" : "";
 }
 
 typedef struct TypeDefault {
@@ -360,16 +334,16 @@ XtkValue xtk_prop_default(XtkCtrlId type, XtkPropertyId id, XtkValueKind kind) {
 	XtkValue value = {.kind = kind};
 	if (type_default(type, id, &value)) return value;
 	switch (kind) {
-	case XTK_VALUE_BOOL   : value.u.b = default_bool(type, id); break;
-	case XTK_VALUE_I32    : value.u.i32 = default_i32(type, id); break;
-	case XTK_VALUE_F32    : value.u.f32 = default_f32(type, id); break;
-	case XTK_VALUE_ENUM   : value.u.u32 = default_enum(type, id); break;
-	case XTK_VALUE_STRING : {
-		char const *text    = default_string(id);
-		value.u.string.data = ( char * ) text;
-		value.u.string.len  = ( uint32_t ) strlen(text);
+	case XTK_VALUE_BOOL : value.u.b = default_bool(type, id); break;
+	case XTK_VALUE_I32  : value.u.i32 = default_i32(type, id); break;
+	case XTK_VALUE_F32  : value.u.f32 = default_f32(type, id); break;
+	case XTK_VALUE_ENUM :
+		if (type == XTK_CTRL_MENUFLY && id == XTK_PROP_PLACEMENT) value.u.u32 = ( uint32_t ) XTK_FLYOUT_PLACE_AUTO;
 		break;
-	}
+	case XTK_VALUE_STRING :
+		value.u.string.data = id == XTK_PROP_ON_CONTENT ? "On" : id == XTK_PROP_OFF_CONTENT ? "Off" : "";
+		value.u.string.len  = ( uint32_t ) strlen(value.u.string.data);
+		break;
 	default : break;
 	}
 	return value;
@@ -381,58 +355,6 @@ static bool forced(XtkEcho const *echo, XtkPropertyId id) {
 	return false;
 }
 
-static bool emit_same_id(
-  XtkBatch *batch, XtkNodeRef target, XtkPropSlot const *old, XtkPropPatch const *next, XtkEcho const *echo,
-  bool *changed
-) {
-	if (value_equal(&old->value, &next->value) && !forced(echo, next->id)) return true;
-	*changed = true;
-	return xtk_batch_set(batch, target, next->id, next->value, echo->stamp);
-}
-
-static bool emit_removed(
-  XtkBatch *batch, XtkNodeRef target, XtkCtrlId type, XtkPropSlot const *old, bool skip_model, bool *changed
-) {
-	if (skip_model && is_model_prop(old->id)) return true;
-	*changed       = true;
-	XtkValue value = xtk_prop_default(type, old->id, old->value.kind);
-	return xtk_batch_set(batch, target, old->id, value, (XtkChangeStamp) {0});
-}
-
-static bool
-emit_added(XtkBatch *batch, XtkNodeRef target, XtkPropPatch const *next, XtkEcho const *echo, bool *changed) {
-	*changed = true;
-	return xtk_batch_set(batch, target, next->id, next->value, echo->stamp);
-}
-
-static bool diff_step(
-  XtkBatch *batch, XtkNodeRef target, XtkCtrlId type, XtkPropState const *old, uint32_t old_count, XtkPropView next,
-  bool skip_model, XtkEcho const *echo, uint32_t *pi, uint32_t *pj, bool *changed
-) {
-	XtkPropertyId oid = old->items [*pi].id;
-	XtkPropertyId nid = next.items [*pj].id;
-	if (oid == nid) {
-		if (!emit_same_id(batch, target, &old->items [*pi], &next.items [*pj], echo, changed)) return false;
-		(*pi)++;
-		(*pj)++;
-		return true;
-	}
-	if (oid < nid) return emit_removed(batch, target, type, &old->items [(*pi)++], skip_model, changed);
-	return emit_added(batch, target, &next.items [(*pj)++], echo, changed);
-	( void ) old_count;
-}
-
-static bool diff_drain_tails(
-  XtkBatch *batch, XtkNodeRef target, XtkCtrlId type, XtkPropState const *old, uint32_t old_count, XtkPropView next,
-  bool skip_model, XtkEcho const *echo, uint32_t i, uint32_t j, bool *changed
-) {
-	while (i < old_count)
-		if (!emit_removed(batch, target, type, &old->items [i++], skip_model, changed)) return false;
-	while (j < next.count)
-		if (!emit_added(batch, target, &next.items [j++], echo, changed)) return false;
-	return true;
-}
-
 bool xtk_propstate_diff(
   XtkBatch *batch, XtkNodeRef target, XtkCtrlId type, XtkPropState const *old, XtkPropView next, bool skip_model,
   XtkEcho const *echo, bool *changed
@@ -441,64 +363,32 @@ bool xtk_propstate_diff(
 	*changed           = false;
 	uint32_t old_count = old ? old->count : 0u;
 	uint32_t i = 0u, j = 0u;
-	while (i < old_count && j < next.count)
-		if (!diff_step(batch, target, type, old, old_count, next, skip_model, echo, &i, &j, changed)) return false;
-	return diff_drain_tails(batch, target, type, old, old_count, next, skip_model, echo, i, j, changed);
-}
-
-static bool detach_inline_blob(XtkPropSlot *dst, XtkPropSlot const *src) {
-	if (src->value.kind == XTK_VALUE_STRING) {
-		if (!src->value.u.string.len) return true;
-		dst->blob = blob_create(src->value.u.string.data, src->value.u.string.len, true);
-		if (!dst->blob) return false;
-		dst->value.u.string.data = ( char * ) dst->blob->data;
-		return true;
+	while (i < old_count || j < next.count) {
+		XtkPropSlot const  *was = i < old_count ? &old->items [i] : NULL;
+		XtkPropPatch const *now = j < next.count ? &next.items [j] : NULL;
+		if (was && (!now || was->id < now->id)) {
+			i++;
+			if (skip_model && is_model_prop(was->id)) continue;
+			*changed       = true;
+			XtkValue value = xtk_prop_default(type, was->id, was->value.kind);
+			if (!xtk_batch_set(batch, target, was->id, value, (XtkChangeStamp) {0})) return false;
+			continue;
+		}
+		j++;
+		if (was && was->id == now->id) {
+			i++;
+			if (value_equal(&was->value, &now->value) && !forced(echo, now->id)) continue;
+		}
+		*changed = true;
+		if (!xtk_batch_set(batch, target, now->id, now->value, echo->stamp)) return false;
 	}
-	if (src->value.kind != XTK_VALUE_BYTES || !src->value.u.bytes.len) return true;
-	dst->blob = blob_create(src->value.u.bytes.data, src->value.u.bytes.len, false);
-	if (!dst->blob) return false;
-	dst->value.u.bytes.data = dst->blob->data;
 	return true;
 }
 
 static bool retain_slot(XtkPropSlot *dst, XtkPropSlot const *src, bool detach_inline) {
+	if (!src->blob && detach_inline) return slot_own(dst, src->id, &src->value);
 	*dst = *src;
-	if (src->blob) {
-		blob_retain(dst->blob);
-		return true;
-	}
-	return !detach_inline || detach_inline_blob(dst, src);
-}
-
-static bool merge_slot(XtkPropSlot *dst, XtkPropSlot const *old, XtkPropPatch const *next, bool detach_inline) {
-	if (old && value_equal(&old->value, &next->value)) return retain_slot(dst, old, detach_inline);
-	return slot_from_patch(dst, next);
-}
-
-static bool merge_emit(XtkPropSlot *out, uint32_t *pk, XtkPropPatch const *patch) {
-	if (!slot_from_patch(&out [*pk], patch)) return false;
-	(*pk)++;
-	return true;
-}
-
-static bool merge_step(
-  XtkPropState const *old, XtkPropView next, bool skip_model, bool detach_inline, XtkPropSlot *out, uint32_t *pi,
-  uint32_t *pj, uint32_t *pk
-) {
-	XtkPropertyId oid = old->items [*pi].id;
-	XtkPropertyId nid = next.items [*pj].id;
-	if (oid == nid) {
-		if (!merge_slot(&out [*pk], &old->items [*pi], &next.items [*pj], detach_inline)) return false;
-		(*pk)++;
-		(*pi)++;
-		(*pj)++;
-		return true;
-	}
-	if (oid > nid) return merge_emit(out, pk, &next.items [(*pj)++]);
-	uint32_t oi = (*pi)++;
-	if (!skip_model || !is_model_prop(oid)) return true;
-	if (!retain_slot(&out [*pk], &old->items [oi], detach_inline)) return false;
-	(*pk)++;
+	blob_retain(dst->blob);
 	return true;
 }
 
@@ -507,26 +397,29 @@ static bool merge_slots(
 ) {
 	uint32_t old_count = old ? old->count : 0u;
 	uint32_t i = 0u, j = 0u, k = 0u;
-	while (i < old_count && j < next.count)
-		if (!merge_step(old, next, skip_model, detach_inline, out, &i, &j, &k)) goto fail;
-	while (i < old_count) {
-		if (skip_model && is_model_prop(old->items [i].id) && !retain_slot(&out [k++], &old->items [i], detach_inline))
-		{
-			k--;
-			goto fail;
+	while (i < old_count || j < next.count) {
+		XtkPropSlot const  *was = i < old_count ? &old->items [i] : NULL;
+		XtkPropPatch const *now = j < next.count ? &next.items [j] : NULL;
+		bool                keep;
+		if (was && (!now || was->id < now->id)) {
+			i++;
+			if (!skip_model || !is_model_prop(was->id)) continue;
+			keep = true;
 		}
-		i++;
-	}
-	while (j < next.count) {
-		if (!slot_from_patch(&out [k], &next.items [j])) goto fail;
+		else {
+			j++;
+			bool paired = was && was->id == now->id;
+			if (paired) i++;
+			keep = paired && value_equal(&was->value, &now->value);
+		}
+		if (!(keep ? retain_slot(&out [k], was, detach_inline) : slot_own(&out [k], now->id, &now->value))) {
+			xtk_prop_slotsrelease(out, k);
+			return false;
+		}
 		k++;
-		j++;
 	}
 	*out_count = k;
 	return true;
-fail:
-	xtk_prop_slotsrelease(out, k);
-	return false;
 }
 
 static XtkPropState *
@@ -546,21 +439,6 @@ state_alloc_slots(XtkPropSlot const *slots, uint32_t count, uint64_t revision, X
 	return state;
 }
 
-static bool stage_in_place_patch(
-  XtkArena *patch_arena, XtkPropSlot *merged, uint32_t count, XtkPropSlot **out_patch, uint32_t *out_count
-) {
-	XtkPropSlot *staged
-	  = count ? ( XtkPropSlot * ) xtk_arena_alloc(patch_arena, ( size_t ) count * sizeof(*staged)) : NULL;
-	if (count && !staged) {
-		xtk_prop_slotsrelease(merged, count);
-		return false;
-	}
-	if (count) memcpy(staged, merged, ( size_t ) count * sizeof(*staged));
-	*out_patch = staged;
-	*out_count = count;
-	return true;
-}
-
 bool xtk_propstate_prepare(
   XtkPropState *old, XtkPropView next, XtkModelVer model_ver, bool skip_model, XtkArena *patch_arena,
   XtkPropState **out_new, XtkPropSlot **out_patch, uint32_t *out_count
@@ -573,7 +451,18 @@ bool xtk_propstate_prepare(
 	XtkPropSlot merged [XTK_PROP_STANDARD_COUNT + 4u];
 	uint32_t    count = 0u;
 	if (!merge_slots(old, next, skip_model, !in_place, merged, &count)) return false;
-	if (in_place) return stage_in_place_patch(patch_arena, merged, count, out_patch, out_count);
+	if (in_place) {
+		if (!count) return true;
+		XtkPropSlot *staged = ( XtkPropSlot * ) xtk_arena_alloc(patch_arena, ( size_t ) count * sizeof(*staged));
+		if (!staged) {
+			xtk_prop_slotsrelease(merged, count);
+			return false;
+		}
+		memcpy(staged, merged, ( size_t ) count * sizeof(*staged));
+		*out_patch = staged;
+		*out_count = count;
+		return true;
+	}
 	XtkPropState *state = state_alloc_slots(merged, count, old ? old->revision + 1u : 1u, model_ver);
 	if (!state) {
 		xtk_prop_slotsrelease(merged, count);
