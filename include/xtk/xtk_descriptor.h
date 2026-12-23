@@ -127,11 +127,12 @@ typedef struct XtkCapDesc {
 	size_t          iface_size;
 } XtkCapDesc;
 
+#define XTK_PROP_SET_WORDS (( uint32_t ) XTK_PROP_STANDARD_COUNT / 32u + 1u)
+
 typedef struct XtkCtrlDesc {
 	XtkCtrlId              id;
 	char const            *name;
-	XtkPropertyId const   *properties;
-	uint32_t               property_count;
+	uint32_t const        *properties;
 	XtkEventId const      *events;
 	uint32_t               event_count;
 	XtkAccessDesc          access;
@@ -140,6 +141,10 @@ typedef struct XtkCtrlDesc {
 	uint32_t               create_invalidates;
 	uint32_t               destroy_invalidates;
 } XtkCtrlDesc;
+
+static bool inline xtk_propset_has(uint32_t const *set, XtkPropertyId id) {
+	return set && id < ( XtkPropertyId ) XTK_PROP_STANDARD_COUNT && (set [id / 32u] >> (id % 32u) & 1u);
+}
 
 static_assert(sizeof(XtkPropertyKind) == 4, "XtkPropertyKind crosses the ABI as int32");
 static_assert(sizeof(XtkPropertyFlags) == 4, "XtkPropertyFlags crosses the ABI as int32");

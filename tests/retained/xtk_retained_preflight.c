@@ -103,13 +103,6 @@ static XtkBatchError pf_refs(PreflightCtx *ctx, XtkNodeRef a, XtkNodeRef b, XtkN
 	return pf_ref(ctx, before, true);
 }
 
-static bool prop_id_in_control(XtkCtrlDesc const *desc, XtkPropertyId id) {
-	if (!desc || !desc->properties) return false;
-	for (uint32_t i = 0; i < desc->property_count; i++)
-		if (desc->properties [i] == id) return true;
-	return false;
-}
-
 static XtkBatchError pf_component_patch(XtkCompType const *type, XtkPropPatch const *patch) {
 	if (!value_ok(&patch->value) || !xtk_changestamp_valid(patch->change)) return XTK_BATCH_ERR_INVALID_VALUE;
 	if (patch->id == XTK_PROP_COMPONENT_PROPS) {
@@ -117,7 +110,7 @@ static XtkBatchError pf_component_patch(XtkCompType const *type, XtkPropPatch co
 		if (patch->value.u.bytes.len != ( uint32_t ) type->props_size) return XTK_BATCH_ERR_INVALID_VALUE;
 		return XTK_BATCH_OK;
 	}
-	if (!prop_id_in_control(type->control, patch->id)) return XTK_BATCH_ERR_INVALID_PROPERTY;
+	if (!type->control || !xtk_propset_has(type->control->properties, patch->id)) return XTK_BATCH_ERR_INVALID_PROPERTY;
 	XtkPropDesc const *pd = xtk_catalog_property(patch->id);
 	if (!pd || pd->kind != value_property_kind(patch->value.kind)) return XTK_BATCH_ERR_INVALID_PROPERTY;
 	return XTK_BATCH_OK;

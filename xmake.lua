@@ -6,13 +6,19 @@ if is_plat("mingw") and is_mode("release") then
     set_symbols("none")
 end
 set_warnings("all")
+option("unwind")
+    set_default(false)
+    set_showmenu(true)
+    set_description("Keep unwind tables in mingw release builds so crash stacks can be walked")
+option_end()
+
 if is_plat("mingw") then
     add_cflags("-Wno-unused-command-line-argument")
-    if os.getenv("XENT_SYSO") == "1" then
+    if is_mode("release") and not has_config("unwind") then
         add_cflags("-fno-unwind-tables", "-fno-asynchronous-unwind-tables", { force = true })
-        if is_arch("arm64") then
-            add_cflags("-fno-jump-tables", "-Xclang", "-mcmodel=large", { force = true })
-        end
+    end
+    if os.getenv("XENT_SYSO") == "1" and is_arch("arm64") then
+        add_cflags("-fno-jump-tables", "-Xclang", "-mcmodel=large", { force = true })
     end
 end
 
@@ -46,7 +52,8 @@ target("xtk")
     add_includedirs("include", { public = true })
     add_includedirs("src", { private = true })
     add_headerfiles("include/(xtk/*.h)")
-    add_files("src/*.c", "src/*/*.c")
+    add_files("src/*.c", "src/*/*.c|controls/*.c")
+    add_files("src/controls/*.c", { cflags = is_plat("mingw") and is_mode("release") and "-Oz" or nil })
 target_end()
 
 target("xtk_testhost")

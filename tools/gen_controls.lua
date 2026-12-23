@@ -659,7 +659,6 @@ local function control_arrays()
   for _, control in ipairs(catalog.controls) do
     local events = {}
     for _, key in ipairs(control.events or {}) do events[#events + 1] = catalog.events[key].id end
-    chunks[#chunks + 1] = id_array("XtkPropertyId", control.token .. "_props", control_props(control))
     chunks[#chunks + 1] = id_array("XtkEventId", control.token .. "_events", events)
   end
   return table.concat(chunks, "\n")
@@ -670,6 +669,24 @@ local function list_ref(name, count)
   return name .. ", COUNT_OF(" .. name .. ")"
 end
 
+local function property_set_rows()
+  local index = {}
+  for i, prop in ipairs(catalog.properties) do index[prop[1]] = i end
+  local lines = {"static uint32_t const property_sets [XTK_CTRL_TYPE_COUNT][XTK_PROP_SET_WORDS] = {"}
+  for _, control in ipairs(catalog.controls) do
+    local words = {}
+    for i = 1, #catalog.properties // 32 + 1 do words[i] = 0 end
+    for _, id in ipairs(control_props(control)) do
+      local bit = index[id]
+      words[bit // 32 + 1] = words[bit // 32 + 1] | (1 << (bit % 32))
+    end
+    for i, word in ipairs(words) do words[i] = string.format("0x%08xu", word) end
+    add(lines, "  [" .. ctrl_const(control) .. "] = {" .. table.concat(words, ", ") .. "},")
+  end
+  add(lines, "};")
+  return join(lines)
+end
+
 local function control_rows()
   local lines = {"static XtkCtrlDesc const controls [XTK_CTRL_TYPE_COUNT] = {"}
   for _, control in ipairs(catalog.controls) do
@@ -677,7 +694,7 @@ local function control_rows()
     add(lines, string.format(
       '  [%s] = {%s, "%s", %s, %s, {XTK_ACCESS_ROLE_%s, %s, %s}, NULL, 0u, TREE, TREE},',
       ctrl_const(control), ctrl_const(control), control.name,
-      list_ref(control.token .. "_props", #control_props(control)),
+      "property_sets [" .. ctrl_const(control) .. "]",
       list_ref(control.token .. "_events", #(control.events or {})),
       access[1]:upper(), tostring(access[2]), tostring(access[3])))
   end
@@ -719,7 +736,7 @@ XtkEventDesc const *xtk_catalog_event(XtkEventId id) {
 
 XtkPropDesc const *xtk_catalog_ctrlprop(XtkCtrlId control, XtkPropertyId property) {
 	XtkCtrlDesc const *desc = xtk_catalog_control(control);
-	if (!desc || !id_in(property, desc->properties, desc->property_count)) return NULL;
+	if (!desc || !xtk_propset_has(desc->properties, property)) return NULL;
 	return xtk_catalog_property(property);
 }
 
@@ -761,6 +778,8 @@ local function catalog_source()
     mirror_rows(),
     "",
     control_arrays(),
+    "",
+    property_set_rows(),
     "",
     control_rows(),
     "",
