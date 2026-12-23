@@ -4,8 +4,6 @@
 
 #include <string.h>
 
-static bool status_retriable(XtkFrameStatus status) { return status != XTK_FRAME_IDENTITY_FAILED; }
-
 static void txn_fail(XtkReconcileTxn *txn, XtkFrameStatus status) {
 	txn->status = status;
 	if (txn->root_plan) xtk_plan_abortfresh(txn->root_plan);
@@ -13,7 +11,7 @@ static void txn_fail(XtkReconcileTxn *txn, XtkFrameStatus status) {
 	txn->batch = NULL;
 	xtk_scratch_reset(txn->plans);
 	xtk_ui_abortcandidate(txn->rt->ui);
-	if (status_retriable(status) && txn->rt->fail_retries < XTK_RETRY_CAP) {
+	if (status != XTK_FRAME_IDENTITY_FAILED && txn->rt->fail_retries < XTK_RETRY_CAP) {
 		txn->rt->fail_retries++;
 		txn->rt->force = true;
 	}
@@ -35,11 +33,6 @@ static XtkFrameStatus txn_finish(XtkReconcileTxn *txn, XtkPlanRec *root, XtkBatc
 	return XTK_FRAME_COMMITTED;
 }
 
-static XtkFrameStatus txn_empty_commit(XtkReconcileTxn *txn, XtkPlanRec *root) {
-	xtk_txn_abort(&txn->xtxn);
-	return txn_finish(txn, root, NULL);
-}
-
 static XtkFrameStatus stage_status(XtkBatchStage stage) {
 	if (stage == XTK_BATCH_STAGE_PREPARE) return XTK_FRAME_PREPARE_FAILED;
 	if (stage == XTK_BATCH_STAGE_COMMIT) return XTK_FRAME_COMMIT_FAILED;
@@ -59,15 +52,6 @@ static XtkFrameStatus txn_commit(XtkReconcileTxn *txn, XtkPlanRec *root, XtkBatc
 	XtkFrameStatus status = txn_finish(txn, root, result);
 	xtk_batchresult_destroy(result);
 	return status;
-}
-
-static XtkFrameStatus txn_null_tree(XtkRt *rt) {
-	xtk_ui_abortcandidate(rt->ui);
-	if (rt->fail_retries < XTK_RETRY_CAP) {
-		rt->fail_retries++;
-		rt->force = true;
-	}
-	return XTK_FRAME_BUILD_FAILED;
 }
 
 static void txn_record_batch_metrics(XtkReconcileTxn *txn) {
@@ -113,8 +97,7 @@ xtk_reconcile_run(XtkRt *rt, XtkEl *next, XtkBatchDiag *diag, XtkIdentityDiag *i
 	XtkReconcileTxn txn = {
 	  .rt = rt, .scratch = rt->scratch, .plans = rt->plan_scratch, .status = XTK_FRAME_COMMITTED, .metrics = metrics};
 	txn_reset_arenas(rt, diag, identity, metrics);
-	if (!next) return txn_null_tree(rt);
-	if (xtk_ui_failed(rt->ui) || !xtk_normalize_tree(rt, next, rt->root)) {
+	if (!next || xtk_ui_failed(rt->ui) || !xtk_normalize_tree(rt, next, rt->root)) {
 		txn_fail(&txn, XTK_FRAME_BUILD_FAILED);
 		return txn.status;
 	}
@@ -122,7 +105,10 @@ xtk_reconcile_run(XtkRt *rt, XtkEl *next, XtkBatchDiag *diag, XtkIdentityDiag *i
 	XtkFrameStatus status = txn_plan_batch(&txn, next, identity, &root);
 	if (status != XTK_FRAME_COMMITTED) return status;
 	txn_record_batch_metrics(&txn);
-	if (txn.batch->count == 0) return txn_empty_commit(&txn, root);
+	if (txn.batch->count == 0) {
+		xtk_txn_abort(&txn.xtxn);
+		return txn_finish(&txn, root, NULL);
+	}
 	return txn_commit(&txn, root, diag);
 }
 
@@ -217,12 +203,6 @@ static void resolve_region_targets(
 	rt->dirty_region_count = 0u;
 }
 
-static bool
-region_verify_plans(RegionTarget const *targets, uint32_t n, XtkBatchResult const *result, uint32_t l, uint32_t s) {
-	for (uint32_t i = 0; i < n; i++) xtk_publication_verifyresult(targets [i].plan, result, l, s);
-	return result != NULL;
-}
-
 static bool regions_plan_all(
   XtkRt *rt, XtkReconcileTxn *txn, RegionTarget *targets, uint32_t n, XtkIdentityDiag *identity,
   XtkFrameStatus *fail_status
@@ -267,7 +247,7 @@ regions_commit_batch(XtkReconcileTxn *txn, RegionTarget const *targets, uint32_t
 		*ok = false;
 		return NULL;
 	}
-	region_verify_plans(targets, n, result, locals, subs);
+	for (uint32_t i = 0; i < n; i++) xtk_publication_verifyresult(targets [i].plan, result, locals, subs);
 	return result;
 }
 
