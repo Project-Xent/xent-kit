@@ -6,30 +6,6 @@
 #include <limits.h>
 #include <stdlib.h>
 
-static XtkCtrl control_for_local(XtkBatchResult const *result, XtkLocalId local) {
-	return result->controls [local].control;
-}
-
-static XtkSubId sub_for_token(XtkBatchResult const *result, XtkSubRef token) {
-	return result->subscriptions [token].id;
-}
-
-static bool result_counts_ok(XtkBatchResult const *result, uint32_t locals, uint32_t subs) {
-	return result && result->control_count == locals && result->subscription_count == subs;
-}
-
-static bool result_arrays_ok(XtkBatchResult const *result) {
-	for (uint32_t i = 0; i < result->control_count; i++) {
-		if (!result->controls || result->controls [i].local != i) return false;
-		if (result->controls [i].control == XTK_CTRL_INVALID) return false;
-	}
-	for (uint32_t i = 0; i < result->subscription_count; i++) {
-		if (!result->subscriptions || result->subscriptions [i].token != i) return false;
-		if (result->subscriptions [i].id == XTK_SUBSCRIPTION_INVALID) return false;
-	}
-	return true;
-}
-
 static bool result_plan_ok(XtkPlanRec const *plan, XtkBatchResult const *result) {
 	if (!plan) return true;
 	if (plan->is_create && plan->local >= result->control_count) return false;
@@ -43,7 +19,13 @@ static bool result_plan_ok(XtkPlanRec const *plan, XtkBatchResult const *result)
 void xtk_publication_verifyresult(
   XtkPlanRec const *plan, XtkBatchResult const *result, uint32_t locals, uint32_t subs
 ) {
-	if (!result_counts_ok(result, locals, subs) || !result_arrays_ok(result) || !result_plan_ok(plan, result)) abort();
+	if (!result || result->control_count != locals || result->subscription_count != subs) abort();
+	if ((locals && !result->controls) || (subs && !result->subscriptions)) abort();
+	for (uint32_t i = 0; i < locals; i++)
+		if (result->controls [i].local != i || result->controls [i].control == XTK_CTRL_INVALID) abort();
+	for (uint32_t i = 0; i < subs; i++)
+		if (result->subscriptions [i].token != i || result->subscriptions [i].id == XTK_SUBSCRIPTION_INVALID) abort();
+	if (!result_plan_ok(plan, result)) abort();
 }
 
 bool xtk_node_reserve(XtkNode *n, int count) {
@@ -90,59 +72,27 @@ static void node_free_tree(XtkRt *rt, XtkNode *n) {
 	xtk_alloc_free(n);
 }
 
-static XtkNode *resolve_node(XtkRt *rt, XtkPlanRec *plan, XtkBatchResult const *result) {
-	XtkNode *n = plan->is_create ? plan->fresh : plan->committed;
-	if (!plan->is_create) return n;
-	XtkCtrl control = control_for_local(result, plan->local);
-	if (control == XTK_CTRL_INVALID) return NULL;
-	n->node     = ( XentNodeId ) control;
-	n->host     = ( XentNodeId ) control;
-	plan->fresh = NULL;
-	if (rt) rt->committed_count++;
-	return n;
-}
-
-static void resolve_binding(XtkPlanRec *plan, XtkNode *n, XtkBatchResult const *result) {
-	if (!plan->binding_changed) return;
-	xtk_alloc_free(n->binding);
-	n->binding         = plan->next_binding;
-	plan->next_binding = NULL;
-	n->sub_count       = plan->sub_token_count;
-	for (int i = 0; i < plan->sub_token_count; i++) n->sub_ids [i] = sub_for_token(result, plan->sub_tokens [i]);
-}
-
 static void resolve_children(XtkRt *rt, XtkPlanRec *plan, XtkNode *n, XtkBatchResult const *result) {
-	if (!plan->children_changed) {
-		for (int i = 0; i < plan->child_count; i++) {
-			XtkPlanRec *cp = plan->children [i].plan;
-			if (cp->subtree_dirty) n->children [i] = xtk_publication_resolve(rt, cp, result);
-			if (n->children [i]) n->children [i]->parent = n;
-		}
-		return;
-	}
 	for (int i = 0; i < plan->child_count; i++) {
-		n->children [i] = xtk_publication_resolve(rt, plan->children [i].plan, result);
+		XtkPlanRec *child = plan->children [i].plan;
+		if (plan->children_changed || child->subtree_dirty)
+			n->children [i] = xtk_publication_resolve(rt, child, result);
 		if (n->children [i]) n->children [i]->parent = n;
 	}
 	n->child_count = plan->child_count;
 }
 
-static void resolve_props(XtkPlanRec *plan, XtkNode *n) {
+static void resolve_state(XtkRt *rt, XtkPlanRec *plan, XtkNode *n) {
+	n->type_id = XTK_EL_DATA(plan->el)->type;
 	if (plan->patch_slots) {
 		xtk_propstate_applypatch(n->props, plan->patch_slots, plan->patch_count, plan->next_model_ver);
 		plan->patch_slots = NULL;
-		return;
 	}
-	if (plan->next_props) {
+	else if (plan->next_props) {
 		xtk_propstate_destroy(n->props);
 		n->props         = plan->next_props;
 		plan->next_props = NULL;
 	}
-}
-
-static void resolve_state(XtkRt *rt, XtkPlanRec *plan, XtkNode *n) {
-	n->type_id = XTK_EL_DATA(plan->el)->type;
-	resolve_props(plan, n);
 	XtkElState *data = XTK_EL_DATA(plan->el);
 	if (n->region_id && n->region_id != data->region_id && rt) xtk_rt_regionremove(rt, n);
 	n->region_id       = data->region_id;
@@ -162,9 +112,20 @@ static void resolve_state(XtkRt *rt, XtkPlanRec *plan, XtkNode *n) {
 
 XtkNode *xtk_publication_resolve(XtkRt *rt, XtkPlanRec *plan, XtkBatchResult const *result) {
 	if (plan->region_skip || !plan->subtree_dirty) return plan->committed;
-	XtkNode *n = resolve_node(rt, plan, result);
-	if (!n) return NULL;
-	resolve_binding(plan, n, result);
+	XtkNode *n = plan->is_create ? plan->fresh : plan->committed;
+	if (plan->is_create) {
+		n->node     = ( XentNodeId ) result->controls [plan->local].control;
+		n->host     = n->node;
+		plan->fresh = NULL;
+		if (rt) rt->committed_count++;
+	}
+	if (plan->binding_changed) {
+		xtk_alloc_free(n->binding);
+		n->binding         = plan->next_binding;
+		plan->next_binding = NULL;
+		n->sub_count       = plan->sub_token_count;
+		for (int i = 0; i < n->sub_count; i++) n->sub_ids [i] = result->subscriptions [plan->sub_tokens [i]].id;
+	}
 	resolve_children(rt, plan, n, result);
 	resolve_state(rt, plan, n);
 	return n;
