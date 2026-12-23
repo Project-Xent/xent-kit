@@ -86,6 +86,8 @@ typedef struct XtkValue {
 	} u;
 } XtkValue;
 
+XtkValue xtk_prop_default(XtkCtrlId type, XtkPropertyId id, XtkValueKind kind);
+
 typedef struct XtkPropPatch {
 	XtkPropertyId  id;
 	XtkValue       value;

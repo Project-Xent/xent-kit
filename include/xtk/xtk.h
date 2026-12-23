@@ -374,6 +374,32 @@ typedef struct XtkExpanderDesc {
 	XtkMsg             collapsed;
 } XtkExpanderDesc;
 
+typedef struct XtkSettingsCardDesc {
+	char const      *icon;
+	char const      *description;
+	bool             clickable;
+	char const      *action_icon;
+	char const      *action_tip;
+	bool             hide_action_icon;
+	XtkSettingsAlign align;
+	float            wrap_width;
+	float            no_icon_width;
+	bool             disabled;
+	XtkMsg           click;
+} XtkSettingsCardDesc;
+
+typedef struct XtkSettingsExpanderDesc {
+	char const *icon;
+	char const *description;
+	bool        expanded;
+	float       wrap_width;
+	float       no_icon_width;
+	bool        disabled;
+	XtkMsg      toggle;
+	XtkMsg      expanding;
+	XtkMsg      collapsed;
+} XtkSettingsExpanderDesc;
+
 typedef struct XtkInfoBarDesc {
 	XtkInfoBarSeverity severity;
 	bool               closable;
@@ -714,6 +740,28 @@ typedef struct XtkSelectorBarDesc {
 	XtkModelVer            version;
 } XtkSelectorBarDesc;
 
+typedef struct XtkSegmentedItem {
+	char const *text;
+	char const *icon;
+	char const *tip;
+	bool        disabled;
+} XtkSegmentedItem;
+
+typedef struct XtkSegmentedDesc {
+	XtkSegmentedItem const *items;
+	int                     nitem;
+	int                     sel;
+	XtkSegmentedStyle       style;
+	bool                    vertical;
+	XtkListSelMode          sel_mode;
+	XtkSelRange const      *sel_ranges;
+	int                     nsel_range;
+	bool                    disabled;
+	XtkMsg                  select;
+	XtkMsg                  select_ranges;
+	XtkModelVer             version;
+} XtkSegmentedDesc;
+
 typedef struct XtkRatingDesc {
 	double      value;
 	int         max_rating;
@@ -855,8 +903,12 @@ typedef enum XtkNavSlot
 	XTK_NAV_SLOT_SEARCH,
 	XTK_NAV_SLOT_PAGE_HEADER = 8,
 	XTK_NAV_SLOT_CONTENT_OVERLAY,
-	XTK_TIP_SLOT_HERO,
 } XtkNavSlot;
+
+typedef enum XtkTipSlot
+{
+	XTK_TIP_SLOT_HERO = XTK_NAV_SLOT_CONTENT_OVERLAY + 1,
+} XtkTipSlot;
 
 typedef enum XtkNavTitleBar
 {
@@ -981,6 +1033,15 @@ typedef enum XtkTitleBarSlot
 	XTK_TITLE_BAR_SLOT_CONTENT,
 	XTK_TITLE_BAR_SLOT_RIGHT_HEADER,
 } XtkTitleBarSlot;
+
+typedef enum XtkSettingsSlot
+{
+	XTK_SETTINGS_SLOT_CONTENT     = 0,
+	XTK_SETTINGS_SLOT_DESCRIPTION = XTK_TIP_SLOT_HERO + 1,
+	XTK_SETTINGS_SLOT_HEADER_CONTENT,
+	XTK_SETTINGS_SLOT_ITEMS_HEADER,
+	XTK_SETTINGS_SLOT_ITEMS_FOOTER,
+} XtkSettingsSlot;
 
 typedef struct XtkColItemDesc {
 	float            width;
@@ -1243,6 +1304,7 @@ XtkEl *xtk_togglesplit(XtkUi *ui, char const *label, XtkSplitDesc desc);
 XtkEl *xtk_radiogroup(XtkUi *ui, XtkRadioButtonsDesc desc);
 XtkEl *xtk_rating(XtkUi *ui, XtkRatingDesc desc);
 XtkEl *xtk_selector(XtkUi *ui, XtkSelectorBarDesc desc);
+XtkEl *xtk_segmented(XtkUi *ui, XtkSegmentedDesc desc);
 XtkEl *xtk_breadcrumb(XtkUi *ui, XtkBreadcrumbDesc desc);
 XtkEl *xtk_menubar(XtkUi *ui, XtkMenuBarDesc desc);
 XtkEl *xtk_list(XtkUi *ui, XtkListDesc desc);
@@ -1269,6 +1331,9 @@ XtkEl     *xtk_card(XtkUi *ui, XtkStackDesc desc, XtkEl *children []);
 XtkEl     *xtk_dragdrop(XtkUi *ui, XtkDragDropDesc desc, XtkEl *child);
 XtkEl     *xtk_scroll(XtkUi *ui, XtkScrollDesc desc, XtkEl *children []);
 XtkEl     *xtk_expander(XtkUi *ui, char const *header, XtkExpanderDesc desc, XtkEl *children []);
+XtkEl     *xtk_settingscard(XtkUi *ui, char const *header, XtkSettingsCardDesc desc, XtkEl *children []);
+XtkEl     *xtk_settingsexpander(XtkUi *ui, char const *header, XtkSettingsExpanderDesc desc, XtkEl *children []);
+XtkEl     *xtk_settings_slot(XtkUi *ui, XtkSettingsSlot slot, XtkEl *child);
 XtkEl     *xtk_nav(XtkUi *ui, XtkNavDesc desc, XtkEl *children []);
 XtkEl     *xtk_nav_slot(XtkUi *ui, XtkNavSlot slot, XtkEl *child);
 XtkEl     *xtk_nav_headertemplate(XtkUi *ui, void const *header, XtkNavHeaderTemplate render);
@@ -1371,6 +1436,9 @@ XtkEl *xtk_connected(XtkUi *ui, XtkEl *el, char const *key, XtkConnectedDesc con
 XtkEl *xtk_connected_coord(XtkUi *ui, XtkEl *el, char const *key);
 
 XtkEl *xtk_sized(XtkEl *el, float width, float height);
+
+/** Moves keyboard focus to `el` whenever `token` changes to a nonzero value, including when `el` is created with one. */
+XtkEl *xtk_focus(XtkEl *el, uint64_t token);
 
 XtkEl *xtk_grow(XtkEl *el, float grow);
 XtkEl *xtk_align(XtkEl *el, XentFlexAlign align_self);

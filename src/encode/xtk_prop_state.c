@@ -3,6 +3,7 @@
 #include "../batch/xtk_batch_internal.h"
 #include "../xtk_internal.h"
 #include "xtk_encode.h"
+#include <float.h>
 #include <xtk/xtk_alloc.h>
 #include <xtk/xtk_catalog.h>
 
@@ -289,8 +290,75 @@ static char const *default_string(XtkPropertyId id) {
 	return id == XTK_PROP_OFF_CONTENT ? "Off" : "";
 }
 
-static XtkValue default_value(XtkCtrlId type, XtkPropertyId id, XtkValueKind kind) {
+typedef struct TypeDefault {
+	XtkCtrlId     type;
+	XtkPropertyId id;
+	double        value;
+} TypeDefault;
+
+static TypeDefault const k_type_defaults [] = {
+  {XTK_CTRL_TEXT,             XTK_PROP_FONT_SIZE,              14.0    },
+  {XTK_CTRL_SLIDER,           XTK_PROP_ORIENTATION,            1.0     },
+  {XTK_CTRL_PIPS,             XTK_PROP_ORIENTATION,            1.0     },
+  {XTK_CTRL_FLIP,             XTK_PROP_ORIENTATION,            1.0     },
+  {XTK_CTRL_SEGMENTED,        XTK_PROP_ORIENTATION,            1.0     },
+  {XTK_CTRL_SLIDER,           XTK_PROP_MAX_F32,                100.0   },
+  {XTK_CTRL_PROGRESS,         XTK_PROP_MAX_F32,                100.0   },
+  {XTK_CTRL_PROGRESSRING,     XTK_PROP_MAX_F32,                100.0   },
+  {XTK_CTRL_SCROLLBAR,        XTK_PROP_MAX_F64,                1.0     },
+  {XTK_CTRL_NUMBER,           XTK_PROP_MIN_F64,                -DBL_MAX},
+  {XTK_CTRL_NUMBER,           XTK_PROP_MAX_F64,                DBL_MAX },
+  {XTK_CTRL_NUMBER,           XTK_PROP_STEP_F64,               1.0     },
+  {XTK_CTRL_NUMBER,           XTK_PROP_LARGE_STEP_F64,         10.0    },
+  {XTK_CTRL_RATING,           XTK_PROP_VALUE_F64,              -1.0    },
+  {XTK_CTRL_RATING,           XTK_PROP_MAX_F64,                5.0     },
+  {XTK_CTRL_RATING,           XTK_PROP_PLACEHOLDER_F64,        -1.0    },
+  {XTK_CTRL_RATING,           XTK_PROP_INITIAL_VALUE,          1.0     },
+  {XTK_CTRL_TIMEPICKER,       XTK_PROP_TIME,                   -1.0    },
+  {XTK_CTRL_COMBO,            XTK_PROP_SELECTED_INDEX,         -1.0    },
+  {XTK_CTRL_LOOPING,          XTK_PROP_SELECTED_INDEX,         -1.0    },
+  {XTK_CTRL_TABS,             XTK_PROP_SELECTED_INDEX,         -1.0    },
+  {XTK_CTRL_RADIOGROUP,       XTK_PROP_SELECTED_INDEX,         -1.0    },
+  {XTK_CTRL_LIST,             XTK_PROP_SELECTED_INDEX,         -1.0    },
+  {XTK_CTRL_LISTBOX,          XTK_PROP_SELECTED_INDEX,         -1.0    },
+  {XTK_CTRL_GRIDVIEW,         XTK_PROP_SELECTED_INDEX,         -1.0    },
+  {XTK_CTRL_ITEMSVIEW,        XTK_PROP_SELECTED_INDEX,         -1.0    },
+  {XTK_CTRL_SEGMENTED,        XTK_PROP_SELECTED_INDEX,         -1.0    },
+  {XTK_CTRL_PIPS,             XTK_PROP_MAX_VISIBLE,            5.0     },
+  {XTK_CTRL_REFRESH,          XTK_PROP_VISUALIZER_SIZE,        100.0   },
+  {XTK_CTRL_REFRESH,          XTK_PROP_THRESHOLD_RATIO,        0.8     },
+  {XTK_CTRL_COLORPICKER,      XTK_PROP_MAX_HUE,                359.0   },
+  {XTK_CTRL_COLORPICKER,      XTK_PROP_MAX_SATURATION,         100.0   },
+  {XTK_CTRL_COLORPICKER,      XTK_PROP_MAX_VALUE,              100.0   },
+  {XTK_CTRL_CARD,             XTK_PROP_PADDING_LEFT,           16.0    },
+  {XTK_CTRL_CARD,             XTK_PROP_PADDING_TOP,            16.0    },
+  {XTK_CTRL_CARD,             XTK_PROP_PADDING_RIGHT,          16.0    },
+  {XTK_CTRL_CARD,             XTK_PROP_PADDING_BOTTOM,         16.0    },
+  {XTK_CTRL_CARD,             XTK_PROP_GAP,                    8.0     },
+  {XTK_CTRL_SETTINGSCARD,     XTK_PROP_WRAP_THRESHOLD,         476.0   },
+  {XTK_CTRL_SETTINGSEXPANDER, XTK_PROP_WRAP_THRESHOLD,         476.0   },
+  {XTK_CTRL_SETTINGSCARD,     XTK_PROP_WRAP_NO_ICON_THRESHOLD, 286.0   },
+  {XTK_CTRL_SETTINGSEXPANDER, XTK_PROP_WRAP_NO_ICON_THRESHOLD, 286.0   },
+};
+
+static bool type_default(XtkCtrlId type, XtkPropertyId id, XtkValue *value) {
+	for (size_t i = 0; i < sizeof(k_type_defaults) / sizeof(k_type_defaults [0]); i++) {
+		TypeDefault const *d = &k_type_defaults [i];
+		if (d->type != type || d->id != id) continue;
+		switch (value->kind) {
+		case XTK_VALUE_I32  : value->u.i32 = ( int32_t ) d->value; return true;
+		case XTK_VALUE_F32  : value->u.f32 = ( float ) d->value; return true;
+		case XTK_VALUE_F64  : value->u.f64 = d->value; return true;
+		case XTK_VALUE_ENUM : value->u.u32 = ( uint32_t ) d->value; return true;
+		default             : return false;
+		}
+	}
+	return false;
+}
+
+XtkValue xtk_prop_default(XtkCtrlId type, XtkPropertyId id, XtkValueKind kind) {
 	XtkValue value = {.kind = kind};
+	if (type_default(type, id, &value)) return value;
 	switch (kind) {
 	case XTK_VALUE_BOOL   : value.u.b = default_bool(type, id); break;
 	case XTK_VALUE_I32    : value.u.i32 = default_i32(type, id); break;
@@ -327,7 +395,7 @@ static bool emit_removed(
 ) {
 	if (skip_model && is_model_prop(old->id)) return true;
 	*changed       = true;
-	XtkValue value = default_value(type, old->id, old->value.kind);
+	XtkValue value = xtk_prop_default(type, old->id, old->value.kind);
 	return xtk_batch_set(batch, target, old->id, value, (XtkChangeStamp) {0});
 }
 

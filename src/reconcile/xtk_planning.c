@@ -464,6 +464,7 @@ static bool plan_content(
 	    || plan->patch_slots
 	    || plan->binding_changed
 	    || plan->key_changed
+	    || committed->focus_token != XTK_EL_DATA(el)->focus_token
 	    || region_meta_changed(committed, XTK_EL_DATA(el)))
 		plan->subtree_dirty = true;
 	return plan_diff_children(txn, plan, depth);

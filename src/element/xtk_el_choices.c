@@ -228,6 +228,44 @@ XtkEl *xtk_selector(XtkUi *ui, XtkSelectorBarDesc desc) {
 	return el;
 }
 
+static bool segmented_dup_items(XtkUi *ui, XtkSegmentedDesc *desc) {
+	if (desc->nitem <= 0 || !desc->items) {
+		desc->items = NULL;
+		desc->nitem = 0;
+		return true;
+	}
+	if (xtk_model_vervalid(desc->version)) return true;
+	XtkSegmentedItem *items
+	  = ( XtkSegmentedItem * ) xtk_arena_alloc(xtk_ui_arena(ui), sizeof(*items) * ( size_t ) desc->nitem);
+	if (!items) return false;
+	for (int i = 0; i < desc->nitem; i++) {
+		items [i]      = desc->items [i];
+		items [i].text = xtk_strdup(ui, desc->items [i].text);
+		items [i].icon = xtk_strdup(ui, desc->items [i].icon);
+		items [i].tip  = xtk_strdup(ui, desc->items [i].tip);
+	}
+	desc->items = items;
+	return true;
+}
+
+XtkEl *xtk_segmented(XtkUi *ui, XtkSegmentedDesc desc) {
+	XtkEl *el = xtk_el_new(ui, XTK_CTRL_SEGMENTED, NULL);
+	if (!el || !segmented_dup_items(ui, &desc)) return NULL;
+	if (desc.nsel_range <= 0 || !desc.sel_ranges) {
+		desc.sel_ranges = NULL;
+		desc.nsel_range = 0;
+	}
+	else {
+		size_t       size   = sizeof(XtkSelRange) * ( size_t ) desc.nsel_range;
+		XtkSelRange *ranges = ( XtkSelRange * ) xtk_arena_alloc(xtk_ui_arena(ui), size);
+		if (!ranges) return NULL;
+		memcpy(ranges, desc.sel_ranges, size);
+		desc.sel_ranges = ranges;
+	}
+	if (!XTK_EL_STORE(el, desc)) return NULL;
+	return el;
+}
+
 XtkEl *xtk_rating(XtkUi *ui, XtkRatingDesc desc) {
 	XtkEl *el = xtk_el_new(ui, XTK_CTRL_RATING, NULL);
 	if (!el) return NULL;

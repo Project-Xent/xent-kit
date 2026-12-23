@@ -60,6 +60,7 @@ typedef struct XtkElState {
 	bool                    has_tab_index;
 	int32_t                 tab_index;
 	uint8_t                 tab_nav;
+	uint64_t                focus_token;
 	XtkKeyFilterFn          on_key_down;
 	void                   *key_down_ctx;
 	XtkKeyFilterFn          on_key_up;

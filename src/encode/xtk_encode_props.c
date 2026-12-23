@@ -1212,6 +1212,8 @@ encode_list_host_opt(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkE
 	  {XTK_PROP_ITEM_HEIGHT, SCALAR_F32, !old || old->itemh != desc->itemh, {.f32 = desc->itemh}},
 	  {XTK_PROP_ITEM_WIDTH, SCALAR_F32, !old || old->itemw != desc->itemw, {.f32 = desc->itemw}},
 	  {XTK_PROP_COLUMN_COUNT, SCALAR_I32, !old || old->ncol != desc->ncol, {.i32 = desc->ncol}},
+	  {XTK_PROP_GAP, SCALAR_F32, XTK_EL_DATA(el)->type == XTK_CTRL_ITEMSVIEW && was->gap != desc->gap,
+	   {.f32 = desc->gap}},
 	  {XTK_PROP_RECTANGLE_SELECTION, SCALAR_BOOL, was->rect_select != desc->rect_select, {.b = desc->rect_select}},
 	  {XTK_PROP_MULTI_CHECKBOX, SCALAR_BOOL,
 	   !old ? !desc->no_multi_checkbox : old->no_multi_checkbox != desc->no_multi_checkbox,
@@ -1272,6 +1274,49 @@ static bool encode_expander(XtkBatch *batch, XtkNodeRef target, XtkEl const *pre
 	    && !value_enum(batch, target, XTK_PROP_EXPAND_DIRECTION, ( uint32_t ) desc->direction))
 		return false;
 	return (old && old->expanded == desc->expanded) || value_bool(batch, target, XTK_PROP_EXPANDED, desc->expanded);
+}
+
+static bool encode_settings_card(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
+	XtkSettingsCardDesc const  zero       = {0};
+	XtkSettingsCardDesc const *was        = prev ? XTK_EL_DETAIL(prev, XtkSettingsCardDesc) : &zero;
+	XtkSettingsCardDesc const *now        = XTK_EL_DETAIL(el, XtkSettingsCardDesc);
+	StringField                strings [] = {
+	  {XTK_PROP_ICON,           was->icon,        now->icon       },
+	  {XTK_PROP_DESCRIPTION,    was->description, now->description},
+	  {XTK_PROP_ACTION_ICON,    was->action_icon, now->action_icon},
+	  {XTK_PROP_ACTION_TOOLTIP, was->action_tip,  now->action_tip },
+	};
+	if (!encode_string_fields(batch, target, prev != NULL, strings, 4u)) return false;
+	ScalarField scalars [] = {
+	  {XTK_PROP_CLICK_ENABLED,          SCALAR_BOOL, was->clickable != now->clickable,               {.b = now->clickable}           },
+	  {XTK_PROP_ACTION_VISIBLE,         SCALAR_BOOL, was->hide_action_icon != now->hide_action_icon,
+	   {.b = !now->hide_action_icon}                                                                                                 },
+	  {XTK_PROP_CONTENT_ALIGN,          SCALAR_ENUM, was->align != now->align,                       {.u32 = ( uint32_t ) now->align}},
+	  {XTK_PROP_WRAP_THRESHOLD,         SCALAR_F32,  was->wrap_width != now->wrap_width,             {.f32 = now->wrap_width}        },
+	  {XTK_PROP_WRAP_NO_ICON_THRESHOLD, SCALAR_F32,  was->no_icon_width != now->no_icon_width,
+	   {.f32 = now->no_icon_width}                                                                                                   },
+	  {XTK_PROP_ENABLED,                SCALAR_BOOL, was->disabled != now->disabled,                 {.b = !now->disabled}           },
+	};
+	return encode_scalar_fields(batch, target, scalars, 6u);
+}
+
+static bool encode_settings_expander(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
+	XtkSettingsExpanderDesc const  zero       = {0};
+	XtkSettingsExpanderDesc const *was        = prev ? XTK_EL_DETAIL(prev, XtkSettingsExpanderDesc) : &zero;
+	XtkSettingsExpanderDesc const *now        = XTK_EL_DETAIL(el, XtkSettingsExpanderDesc);
+	StringField                    strings [] = {
+	  {XTK_PROP_ICON,        was->icon,        now->icon       },
+	  {XTK_PROP_DESCRIPTION, was->description, now->description},
+	};
+	if (!encode_string_fields(batch, target, prev != NULL, strings, 2u)) return false;
+	ScalarField scalars [] = {
+	  {XTK_PROP_WRAP_THRESHOLD,         SCALAR_F32,  was->wrap_width != now->wrap_width,       {.f32 = now->wrap_width}},
+	  {XTK_PROP_WRAP_NO_ICON_THRESHOLD, SCALAR_F32,  was->no_icon_width != now->no_icon_width,
+	   {.f32 = now->no_icon_width}                                                                                     },
+	  {XTK_PROP_ENABLED,                SCALAR_BOOL, was->disabled != now->disabled,           {.b = !now->disabled}   },
+	  {XTK_PROP_EXPANDED,               SCALAR_BOOL, !prev || was->expanded != now->expanded,  {.b = now->expanded}    },
+	};
+	return encode_scalar_fields(batch, target, scalars, 4u);
 }
 
 static bool encode_info_bar(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
@@ -1430,6 +1475,54 @@ encode_selector_bar_opt(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, X
 
 static bool encode_selector_bar(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
 	return encode_selector_bar_opt(batch, target, prev, el, false);
+}
+
+static bool segmented_items_equal(XtkSegmentedDesc const *a, XtkSegmentedDesc const *b) {
+	if (a->nitem != b->nitem) return false;
+	for (int i = 0; i < a->nitem; i++)
+		if (!streq(a->items [i].icon, b->items [i].icon)
+		    || !streq(a->items [i].text, b->items [i].text)
+		    || !streq(a->items [i].tip, b->items [i].tip)
+		    || a->items [i].disabled != b->items [i].disabled)
+			return false;
+	return true;
+}
+
+static bool segmented_ranges_equal(XtkSegmentedDesc const *a, XtkSegmentedDesc const *b) {
+	return a->nsel_range == b->nsel_range
+	    && (a->nsel_range == 0 || memcmp(a->sel_ranges, b->sel_ranges, sizeof(XtkSelRange) * ( size_t ) a->nsel_range) == 0);
+}
+
+static bool
+encode_segmented_opt(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el, bool skip_model) {
+	XtkSegmentedDesc const *desc    = XTK_EL_DETAIL(el, XtkSegmentedDesc);
+	XtkSegmentedDesc const *old     = prev ? XTK_EL_DETAIL(prev, XtkSegmentedDesc) : NULL;
+	ScalarField const       look [] = {
+	  {XTK_PROP_SEGMENTED_STYLE, SCALAR_ENUM, old ? old->style != desc->style : desc->style != 0,
+	   {.u32 = ( uint32_t ) desc->style}                                                                                         },
+	  {XTK_PROP_ORIENTATION,     SCALAR_ENUM, old ? old->vertical != desc->vertical : desc->vertical,
+	   {.u32 = desc->vertical ? XTK_STACK_COLUMN : XTK_STACK_ROW}                                                                },
+	  {XTK_PROP_SELECTION_MODE,  SCALAR_ENUM, old ? old->sel_mode != desc->sel_mode : desc->sel_mode != 0,
+	   {.u32 = ( uint32_t ) desc->sel_mode}                                                                                      },
+	  {XTK_PROP_ENABLED,         SCALAR_BOOL, old ? old->disabled != desc->disabled : desc->disabled,      {.b = !desc->disabled}},
+	};
+	if (!encode_scalar_fields(batch, target, look, 4u)) return false;
+	if (!should_skip_model(prev, skip_model)
+	    && (!old || !segmented_items_equal(old, desc))
+	    && !xtk_items_segmented(batch, target, desc->items, desc->nitem))
+		return false;
+	if ((!old || old->nitem != desc->nitem) && !value_i32(batch, target, XTK_PROP_ITEM_COUNT, desc->nitem))
+		return false;
+	if ((!old || old->sel != desc->sel) && !value_i32(batch, target, XTK_PROP_SELECTED_INDEX, desc->sel)) return false;
+	if (old ? segmented_ranges_equal(old, desc) : desc->nsel_range == 0) return true;
+	return value_bytes(
+	  batch, target, XTK_PROP_SELECTED_RANGES, desc->sel_ranges,
+	  ( uint32_t ) (sizeof(XtkSelRange) * ( size_t ) desc->nsel_range)
+	);
+}
+
+static bool encode_segmented(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el) {
+	return encode_segmented_opt(batch, target, prev, el, false);
 }
 
 static bool
@@ -2097,6 +2190,7 @@ static bool encode_model_skipped(XtkBatch *batch, XtkNodeRef target, XtkEl const
 	  [XTK_CTRL_COMBO]      = encode_combo_opt,
 	  [XTK_CTRL_LOOPING]    = encode_looping_opt,
 	  [XTK_CTRL_SELECTOR]   = encode_selector_bar_opt,
+	  [XTK_CTRL_SEGMENTED]  = encode_segmented_opt,
 	  [XTK_CTRL_BREADCRUMB] = encode_breadcrumb_opt,
 	  [XTK_CTRL_TREE]       = encode_tree_view_opt,
 	  [XTK_CTRL_NAV]        = encode_nav_opt,
@@ -2155,77 +2249,80 @@ static bool encode_frame(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, 
 static bool
 encode_element_props_opt(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el, bool skip_model) {
 	static EncodeStep const specialized [XTK_CTRL_TYPE_COUNT] = {
-	  [XTK_CTRL_BUTTON]        = encode_button,
-	  [XTK_CTRL_REPEAT]        = encode_button,
-	  [XTK_CTRL_SPLIT]         = encode_button,
-	  [XTK_CTRL_TOGGLESPLIT]   = encode_button,
-	  [XTK_CTRL_DROPDOWN]      = encode_button,
-	  [XTK_CTRL_LINK]          = encode_link,
-	  [XTK_CTRL_MENUITEM]      = encode_menu_item,
-	  [XTK_CTRL_FLYOUT]        = encode_menufly,
-	  [XTK_CTRL_MENUFLY]       = encode_menufly,
-	  [XTK_CTRL_TOOLTIP]       = encode_tooltip,
-	  [XTK_CTRL_CHECKBOX]      = encode_toggle,
-	  [XTK_CTRL_RADIO]         = encode_toggle,
-	  [XTK_CTRL_SWITCH]        = encode_toggle,
-	  [XTK_CTRL_SLIDER]        = encode_slider,
-	  [XTK_CTRL_SCROLLBAR]     = encode_scroll_bar,
-	  [XTK_CTRL_COLHEADER]     = encode_colheader,
-	  [XTK_CTRL_COLITEM]       = encode_colitem,
-	  [XTK_CTRL_COMMANDBAR]    = encode_commandbar,
-	  [XTK_CTRL_APPBARBUTTON]  = encode_appbar,
-	  [XTK_CTRL_APPBARTOGGLE]  = encode_appbar,
-	  [XTK_CTRL_APPBARSEP]     = encode_appbar,
-	  [XTK_CTRL_APPBARELEMENT] = encode_appbar,
-	  [XTK_CTRL_SCROLL]        = encode_scroll,
-	  [XTK_CTRL_NUMBER]        = encode_number,
-	  [XTK_CTRL_IMAGE]         = encode_image,
-	  [XTK_CTRL_BADGE]         = encode_badge,
-	  [XTK_CTRL_PROGRESS]      = encode_progress,
-	  [XTK_CTRL_PROGRESSRING]  = encode_progress,
-	  [XTK_CTRL_TEXT]          = encode_text_style,
-	  [XTK_CTRL_LISTITEM]      = encode_list_item,
-	  [XTK_CTRL_LIST]          = encode_list_host,
-	  [XTK_CTRL_LISTBOX]       = encode_list_host,
-	  [XTK_CTRL_GRIDVIEW]      = encode_list_host,
-	  [XTK_CTRL_REPEATER]      = encode_list_host,
-	  [XTK_CTRL_ITEMSVIEW]     = encode_list_host,
-	  [XTK_CTRL_EXPANDER]      = encode_expander,
-	  [XTK_CTRL_INFOBAR]       = encode_info_bar,
-	  [XTK_CTRL_DIALOG]        = encode_dialog,
-	  [XTK_CTRL_TEACHTIP]      = encode_teaching_tip,
-	  [XTK_CTRL_REFRESH]       = encode_refresh,
-	  [XTK_CTRL_SUGGEST]       = encode_suggest,
-	  [XTK_CTRL_FLIP]          = encode_flip,
-	  [XTK_CTRL_TABS]          = encode_tabs,
-	  [XTK_CTRL_PIPS]          = encode_pips,
-	  [XTK_CTRL_RADIOGROUP]    = encode_radio_buttons,
-	  [XTK_CTRL_COMBO]         = encode_combo,
-	  [XTK_CTRL_LOOPING]       = encode_looping,
-	  [XTK_CTRL_SELECTOR]      = encode_selector_bar,
-	  [XTK_CTRL_BREADCRUMB]    = encode_breadcrumb,
-	  [XTK_CTRL_RATING]        = encode_rating,
-	  [XTK_CTRL_TREEITEM]      = encode_tree_item,
-	  [XTK_CTRL_TREE]          = encode_tree_view,
-	  [XTK_CTRL_AVATAR]        = encode_person_picture,
-	  [XTK_CTRL_PAGER]         = encode_pager,
-	  [XTK_CTRL_SPLITVIEW]     = encode_split_view,
-	  [XTK_CTRL_TITLEBAR]      = encode_title_bar,
-	  [XTK_CTRL_NAV]           = encode_nav,
-	  [XTK_CTRL_DATEPICKER]    = xtk_encode_datepicker,
-	  [XTK_CTRL_TIMEPICKER]    = xtk_encode_timepicker,
-	  [XTK_CTRL_CALENDAR]      = xtk_encode_calendar,
-	  [XTK_CTRL_COLORPICKER]   = xtk_encode_colorpicker,
-	  [XTK_CTRL_CONTAINER]     = encode_dragdrop,
-	  [XTK_CTRL_CANVAS]        = encode_canvas,
-	  [XTK_CTRL_FRAME]         = encode_frame,
-	  [XTK_CTRL_FONTICON]      = encode_fonticon,
-	  [XTK_CTRL_RECTANGLE]     = encode_shape_rect,
-	  [XTK_CTRL_ELLIPSE]       = encode_shape_ellipse,
-	  [XTK_CTRL_LINE]          = encode_shape_line,
-	  [XTK_CTRL_POLYLINE]      = encode_shape_poly,
-	  [XTK_CTRL_POLYGON]       = encode_shape_poly,
-	  [XTK_CTRL_PATH]          = encode_shape_path,
+	  [XTK_CTRL_BUTTON]           = encode_button,
+	  [XTK_CTRL_REPEAT]           = encode_button,
+	  [XTK_CTRL_SPLIT]            = encode_button,
+	  [XTK_CTRL_TOGGLESPLIT]      = encode_button,
+	  [XTK_CTRL_DROPDOWN]         = encode_button,
+	  [XTK_CTRL_LINK]             = encode_link,
+	  [XTK_CTRL_MENUITEM]         = encode_menu_item,
+	  [XTK_CTRL_FLYOUT]           = encode_menufly,
+	  [XTK_CTRL_MENUFLY]          = encode_menufly,
+	  [XTK_CTRL_TOOLTIP]          = encode_tooltip,
+	  [XTK_CTRL_CHECKBOX]         = encode_toggle,
+	  [XTK_CTRL_RADIO]            = encode_toggle,
+	  [XTK_CTRL_SWITCH]           = encode_toggle,
+	  [XTK_CTRL_SLIDER]           = encode_slider,
+	  [XTK_CTRL_SCROLLBAR]        = encode_scroll_bar,
+	  [XTK_CTRL_COLHEADER]        = encode_colheader,
+	  [XTK_CTRL_COLITEM]          = encode_colitem,
+	  [XTK_CTRL_COMMANDBAR]       = encode_commandbar,
+	  [XTK_CTRL_APPBARBUTTON]     = encode_appbar,
+	  [XTK_CTRL_APPBARTOGGLE]     = encode_appbar,
+	  [XTK_CTRL_APPBARSEP]        = encode_appbar,
+	  [XTK_CTRL_APPBARELEMENT]    = encode_appbar,
+	  [XTK_CTRL_SCROLL]           = encode_scroll,
+	  [XTK_CTRL_NUMBER]           = encode_number,
+	  [XTK_CTRL_IMAGE]            = encode_image,
+	  [XTK_CTRL_BADGE]            = encode_badge,
+	  [XTK_CTRL_PROGRESS]         = encode_progress,
+	  [XTK_CTRL_PROGRESSRING]     = encode_progress,
+	  [XTK_CTRL_TEXT]             = encode_text_style,
+	  [XTK_CTRL_LISTITEM]         = encode_list_item,
+	  [XTK_CTRL_LIST]             = encode_list_host,
+	  [XTK_CTRL_LISTBOX]          = encode_list_host,
+	  [XTK_CTRL_GRIDVIEW]         = encode_list_host,
+	  [XTK_CTRL_REPEATER]         = encode_list_host,
+	  [XTK_CTRL_ITEMSVIEW]        = encode_list_host,
+	  [XTK_CTRL_EXPANDER]         = encode_expander,
+	  [XTK_CTRL_INFOBAR]          = encode_info_bar,
+	  [XTK_CTRL_DIALOG]           = encode_dialog,
+	  [XTK_CTRL_TEACHTIP]         = encode_teaching_tip,
+	  [XTK_CTRL_REFRESH]          = encode_refresh,
+	  [XTK_CTRL_SUGGEST]          = encode_suggest,
+	  [XTK_CTRL_FLIP]             = encode_flip,
+	  [XTK_CTRL_TABS]             = encode_tabs,
+	  [XTK_CTRL_PIPS]             = encode_pips,
+	  [XTK_CTRL_RADIOGROUP]       = encode_radio_buttons,
+	  [XTK_CTRL_COMBO]            = encode_combo,
+	  [XTK_CTRL_LOOPING]          = encode_looping,
+	  [XTK_CTRL_SELECTOR]         = encode_selector_bar,
+	  [XTK_CTRL_SEGMENTED]        = encode_segmented,
+	  [XTK_CTRL_SETTINGSCARD]     = encode_settings_card,
+	  [XTK_CTRL_SETTINGSEXPANDER] = encode_settings_expander,
+	  [XTK_CTRL_BREADCRUMB]       = encode_breadcrumb,
+	  [XTK_CTRL_RATING]           = encode_rating,
+	  [XTK_CTRL_TREEITEM]         = encode_tree_item,
+	  [XTK_CTRL_TREE]             = encode_tree_view,
+	  [XTK_CTRL_AVATAR]           = encode_person_picture,
+	  [XTK_CTRL_PAGER]            = encode_pager,
+	  [XTK_CTRL_SPLITVIEW]        = encode_split_view,
+	  [XTK_CTRL_TITLEBAR]         = encode_title_bar,
+	  [XTK_CTRL_NAV]              = encode_nav,
+	  [XTK_CTRL_DATEPICKER]       = xtk_encode_datepicker,
+	  [XTK_CTRL_TIMEPICKER]       = xtk_encode_timepicker,
+	  [XTK_CTRL_CALENDAR]         = xtk_encode_calendar,
+	  [XTK_CTRL_COLORPICKER]      = xtk_encode_colorpicker,
+	  [XTK_CTRL_CONTAINER]        = encode_dragdrop,
+	  [XTK_CTRL_CANVAS]           = encode_canvas,
+	  [XTK_CTRL_FRAME]            = encode_frame,
+	  [XTK_CTRL_FONTICON]         = encode_fonticon,
+	  [XTK_CTRL_RECTANGLE]        = encode_shape_rect,
+	  [XTK_CTRL_ELLIPSE]          = encode_shape_ellipse,
+	  [XTK_CTRL_LINE]             = encode_shape_line,
+	  [XTK_CTRL_POLYLINE]         = encode_shape_poly,
+	  [XTK_CTRL_POLYGON]          = encode_shape_poly,
+	  [XTK_CTRL_PATH]             = encode_shape_path,
 	};
 	if (!encode_common(batch, target, prev, el)) return false;
 	if (!encode_stack(batch, target, prev, el)) return false;
@@ -2264,6 +2361,7 @@ XtkModelVer xtk_el_modelver(XtkEl const *el) {
 	  [XTK_CTRL_SUGGEST]    = VER_SLOT(XtkAutoSuggestDesc),
 	  [XTK_CTRL_TABS]       = VER_SLOT(XtkTabViewDesc),
 	  [XTK_CTRL_SELECTOR]   = VER_SLOT(XtkSelectorBarDesc),
+	  [XTK_CTRL_SEGMENTED]  = VER_SLOT(XtkSegmentedDesc),
 	  [XTK_CTRL_BREADCRUMB] = VER_SLOT(XtkBreadcrumbDesc),
 	  [XTK_CTRL_CANVAS]     = VER_SLOT(XtkCanvasDesc),
 	};
@@ -2286,20 +2384,47 @@ bool xtk_encode_propsview(XtkBatch *batch, XtkNodeRef target, XtkEl const *el, b
 	return value_bytes(batch, target, XTK_PROP_COMPONENT_PROPS, data->component_props, data->component_props_size);
 }
 
+/* Set after creation, these are state transitions and reach subscribers as opening or closing events. */
+static bool create_state(XtkEl const *el, XtkPropPatch *out) {
+	switch (XTK_EL_DATA(el)->type) {
+	case XTK_CTRL_NAV :
+		out->id = XTK_PROP_DISPLAY_MODE;
+		out->value
+		  = (XtkValue) {.kind = XTK_VALUE_ENUM, .u.u32 = ( uint32_t ) XTK_EL_DETAIL(el, XtkNavDesc)->pane_mode};
+		return true;
+	case XTK_CTRL_SPLITVIEW :
+		out->id    = XTK_PROP_OPEN;
+		out->value = (XtkValue) {.kind = XTK_VALUE_BOOL, .u.b = XTK_EL_DETAIL(el, XtkSplitViewDesc)->pane_open};
+		return true;
+	case XTK_CTRL_EXPANDER :
+		out->id    = XTK_PROP_EXPANDED;
+		out->value = (XtkValue) {.kind = XTK_VALUE_BOOL, .u.b = XTK_EL_DETAIL(el, XtkExpanderDesc)->expanded};
+		return true;
+	case XTK_CTRL_SETTINGSEXPANDER :
+		out->id    = XTK_PROP_EXPANDED;
+		out->value = (XtkValue) {.kind = XTK_VALUE_BOOL, .u.b = XTK_EL_DETAIL(el, XtkSettingsExpanderDesc)->expanded};
+		return true;
+	default : return false;
+	}
+}
+
+static bool create_patch(XtkEl const *el, XtkPropPatch *out) {
+	XtkElState const *data = XTK_EL_DATA(el);
+	*out                   = (XtkPropPatch) {0};
+	if (data->type < XTK_CTRL_ID_COMPONENT_BASE) return create_state(el, out);
+	if (data->component_props_size == 0u) return false;
+	out->id                 = XTK_PROP_COMPONENT_PROPS;
+	out->value.kind         = XTK_VALUE_BYTES;
+	out->value.u.bytes.data = ( uint8_t * ) ( uintptr_t ) data->component_props;
+	out->value.u.bytes.len  = data->component_props_size;
+	return true;
+}
+
 bool xtk_encode_create(XtkBatch *batch, XtkNodeRef parent, XtkNodeRef before, XtkEl const *el, XtkLocalId *out_local) {
-	XtkPropPatch component = {
-	  .id = XTK_PROP_COMPONENT_PROPS,
-	  .value = {
-	    .kind = XTK_VALUE_BYTES,
-	    .u.bytes = {.data = ( uint8_t * ) ( uintptr_t ) XTK_EL_DATA(el)->component_props, .len = XTK_EL_DATA(el)->component_props_size},
-	  },
-	};
-	bool has_component_props
-	  = XTK_EL_DATA(el)->type >= XTK_CTRL_ID_COMPONENT_BASE && XTK_EL_DATA(el)->component_props_size > 0u;
-	XtkLocalId local = xtk_batch_create(
-	  batch, XTK_EL_DATA(el)->type, parent, before, has_component_props ? &component : NULL,
-	  has_component_props ? 1u : 0u
-	);
+	XtkPropPatch patch;
+	bool         has_patch = create_patch(el, &patch);
+	XtkLocalId   local
+	  = xtk_batch_create(batch, XTK_EL_DATA(el)->type, parent, before, has_patch ? &patch : NULL, has_patch ? 1u : 0u);
 	if (local == XTK_LOCAL_INVALID) return false;
 	if (!encode_element_props(batch, xtk_ref_local(local), NULL, el)) return false;
 	*out_local = local;

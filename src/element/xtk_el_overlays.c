@@ -48,7 +48,9 @@ XtkEl *xtk_teachtip(XtkUi *ui, char const *title, XtkTeachingTipDesc desc, XtkEl
 	return el;
 }
 
-XtkEl *xtk_teachtip_hero(XtkUi *ui, XtkEl *child) { return child ? xtk_nav_slot(ui, XTK_TIP_SLOT_HERO, child) : NULL; }
+XtkEl *xtk_teachtip_hero(XtkUi *ui, XtkEl *child) {
+	return child ? xtk_nav_slot(ui, ( XtkNavSlot ) XTK_TIP_SLOT_HERO, child) : NULL;
+}
 
 XtkEl *xtk_flyout(XtkUi *ui, XtkEl *target, XtkFlyoutDesc desc, XtkEl *children []) {
 	if (!ui) return target;

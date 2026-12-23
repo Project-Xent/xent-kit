@@ -27,6 +27,7 @@ typedef struct XtkNode {
 	XtkSubId            *sub_ids;
 	int                  sub_count;
 	int                  sub_cap;
+	uint64_t             focus_token;
 } XtkNode;
 
 typedef struct XtkPlanRec XtkPlanRec;

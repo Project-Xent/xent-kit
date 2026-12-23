@@ -189,6 +189,9 @@ local function control_events(control)
   local out = {}
   for _, key in ipairs(control.events) do
     local def = catalog.events[key]
+    if key == "realize" and control.token == "calendar" then
+      def = {key = key, id = def.id, token = "onvisiblerange", payload = "date_range"}
+    end
     if def.payload ~= "window" then
       if key == "invoke" and invoke_i32[control.token] then
         local copy = {}
@@ -209,6 +212,7 @@ local function control_events(control)
 end
 
 local function virtualized(control)
+  if control.token == "calendar" then return false end
   for _, key in ipairs(control.events) do
     if key == "realize" then return true end
   end
@@ -253,6 +257,8 @@ local rust_value = {
   grad = {"LinearGrad", "self.0.arena().set_grad(self.0.id, sys::%s, v);"},
   f32s = {"&[f32]", "self.0.arena().set_f32s(self.0.id, sys::%s, v);"},
   points = {"&[(f32, f32)]", "self.0.arena().set_points(self.0.id, sys::%s, v);"},
+  dates = {"&[i32]", "self.0.arena().set_i32s(self.0.id, sys::%s, v);"},
+  densities = {"&[Density]", "self.0.arena().set_densities(self.0.id, sys::%s, v);"},
 }
 
 local rust_owned = {
@@ -278,6 +284,7 @@ local rust_payload = {
   ranges = {"Vec<SelRange>, i32", "{ let (a, b) = payload::ranges(p); f(a, b) }"},
   scroll = {"ScrollPos", "f(payload::scroll(p))"},
   move = {"i32, i32", "{ let (a, b) = payload::move_(p); f(a, b) }"},
+  date_range = {"i32, i32", "{ let (a, b) = payload::window(p); f(a, b) }"},
   key = {"KeyEvent", ""},
 }
 
@@ -350,14 +357,16 @@ local rust_models = {
     "self.0.model(|_| Model::Strings(items.into_iter().map(|s| s.as_ref().to_owned()).collect()));"}},
   names = {{"names<S: AsRef<str>>", "names: impl IntoIterator<Item = S>",
     "self.0.model(|_| Model::Strings(names.into_iter().map(|s| s.as_ref().to_owned()).collect()));"}},
-  tabs = {{"items", "items: &[(Option<&str>, &str)]",
-    "self.0.model(|_| Model::Tabs(items.iter().map(|(i, l)| (i.map(str::to_owned), (*l).to_owned())).collect()));"}},
+  tabs = {{"items<T: Into<TabPage>>", "items: impl IntoIterator<Item = T>",
+    "self.0.model(|_| Model::Tabs(items.into_iter().map(Into::into).collect()));"}},
+  segmented = {{"items<T: Into<Segment>>", "items: impl IntoIterator<Item = T>",
+    "self.0.model(|_| Model::Segments(items.into_iter().map(Into::into).collect()));"}},
   tree = {{"items", "items: &[TreeNode]", "self.0.model(|_| Model::Tree(items.to_vec()));"}},
   selector = {{"items", "items: &[(Option<&str>, &str, bool)]",
     "self.0.model(|_| Model::Selector(items.iter().map(|(i, t, d)| (i.map(str::to_owned), (*t).to_owned(), *d)).collect()));"}},
   nav = {
-    {"items", "items: &[(NavKind, Option<&str>, Option<&str>)]",
-      "self.0.model(|m| { let (_, b, t) = nav_parts(m); Model::Nav(items.iter().map(|(k, i, l)| (*k as u32, i.map(str::to_owned), l.map(str::to_owned))).collect(), b, t) });"},
+    {"items<T: Into<NavItem>>", "items: impl IntoIterator<Item = T>",
+      "self.0.model(|m| { let (_, b, t) = nav_parts(m); Model::Nav(items.into_iter().map(Into::into).collect(), b, t) });"},
     {"window_titlebar", "v: NavTitleBar", "self.0.model(|m| { let (xs, _, t) = nav_parts(m); Model::Nav(xs, v as u8, t) });"},
     {"app_title", "v: impl AsRef<str>", "self.0.model(|m| { let (xs, b, _) = nav_parts(m); Model::Nav(xs, b, Some(v.as_ref().to_owned())) });"},
   },
@@ -376,6 +385,7 @@ local rust_extras = {
   dropdown = {rust_menu},
   split = {rust_menu},
   togglesplit = {rust_menu},
+  appbarbutton = {rust_menu},
 }
 
 local function rust_primary(control)
@@ -417,6 +427,7 @@ local function rust_control(control)
   rust_method(lines, "child", "kids: impl Kids<'ui, M>", "kids.attach(&self.0);")
   rust_method(lines, "children", "kids: impl Kids<'ui, M>", "kids.attach(&self.0);")
   rust_method(lines, "context_menu<K: Kids<'ui, M>>", "items: K", "self.0.push_context_menu(items);")
+  rust_method(lines, "popup", "popup: impl Kids<'ui, M>", "popup.attach(&self.0);")
   add(lines,
     "    pub fn extend<K: Kids<'ui, M>>(self, kids: impl IntoIterator<Item = K>) -> Self {",
     "        for kid in kids {",
@@ -501,11 +512,11 @@ local function rust()
     "#![allow(clippy::unnecessary_cast)]",
     "",
     "use crate::ui::{Model, Val, payload};",
-    "use crate::{A11y, El, KeyEvent, Kids, LinearGrad, Num, ScrollPos, SelRange, TreeNode, Ui, Value};",
+    "use crate::{A11y, Density, El, KeyEvent, Kids, LinearGrad, NavItem, Num, ScrollPos, Segment, SelRange, TabPage, TreeNode, Ui, Value};",
     "use core::hash::Hash;",
     "use oxent_sys as sys;",
     "",
-    "fn nav_parts(m: Option<Box<Model>>) -> (Vec<(u32, Option<String>, Option<String>)>, u8, Option<String>) {",
+    "fn nav_parts(m: Option<Box<Model>>) -> (Vec<NavItem>, u8, Option<String>) {",
     "    match m.map(|b| *b) {",
     "        Some(Model::Nav(xs, b, t)) => (xs, b, t),",
     "        _ => (Vec::new(), 0, None),",
@@ -558,11 +569,14 @@ local zig_type = {
   grad = "LinearGrad",
   f32s = "[]const f32",
   points = "[]const Point",
+  dates = "[]const i32",
+  densities = "[]const Density",
 }
 
 local zig_pay = {
   none = "none", bool = "bool", i32 = "i32", f32 = "f32", f64 = "f64", string = "str", query = "query",
   rating = "rating", index_bool = "index_bool", range = "range", ranges = "ranges", scroll = "scroll", move = "move", key = "key",
+  date_range = "date_range",
 }
 
 local zig_models = {
@@ -570,6 +584,7 @@ local zig_models = {
   names = {{"names", "strings", "[]const u8"}},
   tabs = {{"items", "tabs", "rt.Tab"}},
   selector = {{"items", "selector", "rt.SelectorItem"}},
+  segmented = {{"items", "segments", "rt.Segment"}},
   nav = {{"items", "nav_items", "NavItem"}, {"window_titlebar", "nav_titlebar", "NavTitleBar"}, {"app_title", "nav_title", "[]const u8"}},
   tree = {{"items", "tree", "rt.TreeNode"}},
 }
@@ -579,6 +594,7 @@ local zig_extras = {
   dropdown = {{"menu", "rt.Menu"}},
   split = {{"menu", "rt.Menu"}},
   togglesplit = {{"menu", "rt.Menu"}},
+  appbarbutton = {{"menu", "rt.Menu"}},
 }
 
 local function zig_enum(c_name)
@@ -611,6 +627,7 @@ local function zig_schema(control)
   zig_decl(lines, "focus", "rt.Focus")
   zig_decl(lines, "children", "rt.Children")
   zig_decl(lines, "context_menu", "rt.Menu")
+  zig_decl(lines, "popup", "rt.Children")
   for _, prop in ipairs(plain_props(control)) do
     local pkind = prop[3] == "bytes" and "rt.BytesPropOf(c." .. prop[2] .. ")" or "rt.PropOf(c." .. prop[2] .. ", " .. zig_prop_type(prop) .. ")"
     zig_decl(lines, bind_name(prop), pkind)
@@ -686,6 +703,9 @@ local function zig()
     "pub const Channel = rt.Channel;",
     "pub const Tab = rt.Tab;",
     "pub const SelectorItem = rt.SelectorItem;",
+    "pub const Segment = rt.Segment;",
+    "pub const Density = rt.Density;",
+    "pub const NavBadge = rt.NavBadge(BadgeMode);",
     "pub const TreeNode = rt.TreeNode;",
     "pub const SelRange = rt.SelRange;",
     "pub const selrangesHas = rt.selrangesHas;",
@@ -725,10 +745,10 @@ local function zig()
     "pub const connectedCoord = rt.connectedCoord;",
     "pub const hot = @import(\"hot.zig\");",
     "",
-    "pub const NavItem = struct { kind: NavKind, icon: ?[]const u8 = null, label: ?[]const u8 = null };",
+    "pub const NavItem = struct { kind: NavKind, icon: ?[]const u8 = null, label: ?[]const u8 = null, expanded: bool = false, unrealized: bool = false, badge: ?NavBadge = null };",
     "",
     "pub fn navTransition(prev: anytype, next: anytype, mode: NavPaneMode) NavTransitionKind {",
-    "    const r = c.xtk_nav_transition(@intCast(@intFromEnum(prev)), @intCast(@intFromEnum(next)), @intCast(@intFromEnum(mode)));",
+    "    const r = c.xtk_nav_transition(rt.navIndex(prev), rt.navIndex(next), @intCast(@intFromEnum(mode)));",
     "    return @enumFromInt(@as(c_int, @intCast(r)));",
     "}",
   }
@@ -775,6 +795,8 @@ local py_kind = {
   grad = {"K_GRAD", "LinearGrad"},
   f32s = {"K_F32S", "Sequence[float]"},
   points = {"K_POINTS", "Sequence[tuple[float, float]]"},
+  dates = {"K_DATES", "Sequence[int]"},
+  densities = {"K_DENSITIES", "Sequence[tuple[int, Sequence[int]]]"},
 }
 
 local py_payload = {
@@ -791,6 +813,7 @@ local py_payload = {
   ranges = {"P_RANGES", "Msg | Callable[[list[SelRange], int], Msg]"},
   scroll = {"P_SCROLL", "Msg | Callable[[ScrollPos], Msg]"},
   move = {"P_MOVE", "Msg | Callable[[int, int], Msg]"},
+  date_range = {"P_WINDOW", "Msg | Callable[[int, int], Msg]"},
   key = {"P_KEY", "Msg | Callable[[KeyEvent], Msg | None]"},
 }
 
@@ -917,7 +940,28 @@ local function cython_py()
     "    expanded: bool = False",
     "    disabled: bool = False",
     "    checked: bool = False",
-    "    children: tuple = ()")
+    "    children: tuple = ()",
+    "    unrealized: bool = False")
+  add(lines, "", "", "class Tab(NamedTuple):",
+    "    icon: str | None = None",
+    "    label: str = \"\"",
+    "    closable: bool = True")
+  add(lines, "", "", "class Segment(NamedTuple):",
+    "    text: str | None = None",
+    "    icon: str | None = None",
+    "    tip: str | None = None",
+    "    disabled: bool = False")
+  add(lines, "", "", "class NavBadge(NamedTuple):",
+    "    mode: int = 0",
+    "    value: int = 0",
+    "    icon: str | None = None")
+  add(lines, "", "", "class NavItem(NamedTuple):",
+    "    kind: int",
+    "    icon: str | None = None",
+    "    label: str | None = None",
+    "    expanded: bool = False",
+    "    unrealized: bool = False",
+    "    badge: NavBadge | None = None")
   add(lines, "", "", "def menusep():", "    return menuitem()", "", "",
     "sep = object()", "", "",
     "def _menu(entries):",
@@ -935,6 +979,9 @@ local function cython_py()
     "    if not entries:",
     "        return el",
     "    el.kids.append(_menu(entries))",
+    "    return el", "", "",
+    "def popup(el, content):",
+    "    el.kids.append(content)",
     "    return el")
   for _, control in ipairs(binding_controls()) do
     local name = py_ident(control_name(control))
@@ -942,7 +989,7 @@ local function cython_py()
       add(lines, "", "", "def " .. name .. "(*children, header=None, items=None, **kw):",
         "    kids = ([text(header)] if header else []) + [radio(label) for label in items or ()]",
         "    return _el(" .. spec_name(control) .. ", tuple(kids) + children, kw)")
-    elseif control.token == "dropdown" or control.token == "split" or control.token == "togglesplit" then
+    elseif zig_extras[control.token] then
       add(lines, "", "", "def " .. name .. "(*children, menu=None, **kw):",
         "    kids = children + ((_menu(menu),) if menu else ())",
         "    return _el(" .. spec_name(control) .. ", kids, kw)")
@@ -958,11 +1005,12 @@ end
 local py_models = {
   strings = {"items: Sequence[str] | None = None"},
   names = {"names: Sequence[str] | None = None"},
-  tabs = {"items: Sequence[str | tuple[str | None, str]] | None = None"},
+  tabs = {"items: Sequence[str | tuple[str | None, str] | Tab] | None = None"},
+  segmented = {"items: Sequence[str | Segment] | None = None"},
   selector = {"items: Sequence[str | tuple[str | None, str] | tuple[str | None, str, bool]] | None = None"},
   tree = {"items: Sequence[TreeNode] | None = None"},
   nav = {
-    "items: Sequence[NavKind | tuple[NavKind, str | None, str | None]] | None = None",
+    "items: Sequence[NavKind | tuple[NavKind, str | None, str | None] | NavItem] | None = None",
     "titlebar: NavTitleBar | None = None",
     "title: str | None = None",
   },
@@ -1042,10 +1090,32 @@ local function cython_pyi()
     "    disabled: bool = ...",
     "    checked: bool = ...",
     "    children: tuple[TreeNode, ...] = ...",
+    "    unrealized: bool = ...",
+    "class Tab(NamedTuple):",
+    "    icon: str | None = ...",
+    "    label: str = ...",
+    "    closable: bool = ...",
+    "class Segment(NamedTuple):",
+    "    text: str | None = ...",
+    "    icon: str | None = ...",
+    "    tip: str | None = ...",
+    "    disabled: bool = ...",
+    "class NavBadge(NamedTuple):",
+    "    mode: BadgeMode | int = ...",
+    "    value: int = ...",
+    "    icon: str | None = ...",
+    "class NavItem(NamedTuple):",
+    "    kind: NavKind",
+    "    icon: str | None = ...",
+    "    label: str | None = ...",
+    "    expanded: bool = ...",
+    "    unrealized: bool = ...",
+    "    badge: NavBadge | None = ...",
     "Sep = object",
     "sep: Final[Sep]",
     "def menusep() -> El[Any]: ...",
     "def context_menu(el: El[Msg], entries: Sequence[Mapping[str, Any] | Sep | El[Msg]], /) -> El[Msg]: ...",
+    "def popup(el: El[Msg], content: El[Msg], /) -> El[Msg]: ...",
     "def items(count: int, item: Callable[[int], El[Msg]], /) -> Items[Msg]: ...",
     "def map_msg(f: Callable[[Sub], Msg], el: El[Sub], /) -> El[Msg]: ...",
     "def memo(key: object, revision: object, build: Callable[[], El[Msg]], /) -> El[Msg]: ...",
@@ -1083,7 +1153,7 @@ local function cython_pyi()
     if control.token == "radiogroup" then
       params[#params + 1] = "header: str | None = None"
       params[#params + 1] = "items: Sequence[str] | None = None"
-    elseif control.token == "dropdown" or control.token == "split" or control.token == "togglesplit" then
+    elseif zig_extras[control.token] then
       params[#params + 1] = "menu: Sequence[Mapping[str, Any] | Sep] | None = None"
     end
     add(lines, "", "", "def " .. py_ident(control_name(control)) .. "(",
@@ -1154,6 +1224,8 @@ local hs_kind = {
   grad = {"LinearGrad", "VBytes (encodeGrad v)"},
   f32s = {"[P.Float]", "VBytes (encodeFloats v)"},
   points = {"[(P.Float, P.Float)]", "VBytes (encodePoints v)"},
+  dates = {"[P.Int]", "VBytes (encodeDates v)"},
+  densities = {"[(P.Int, [Word32])]", "VBytes (encodeDensities v)"},
 }
 
 local hs_payload = {
@@ -1169,6 +1241,7 @@ local hs_payload = {
   ranges = {"RangesEvent", "HRanges"},
   scroll = {"ScrollPos", "HScroll"},
   move = {"MoveEvent", "HMove"},
+  date_range = {"DateRange", "HDates"},
 }
 
 local function hs_value(prop)
@@ -1276,6 +1349,8 @@ local function haskell_controls()
     "colitemOf = element #{const XTK_CTRL_COLITEM}", "",
     "contextMenu :: [El msg] -> El msg -> El msg",
     "contextMenu items el = withKids el [element #{const XTK_CTRL_MENUFLY} [] items]", "",
+    "popup :: El msg -> El msg -> El msg",
+    "popup content el = withKids el [content]", "",
     "radiogroupOf :: P.Maybe T.Text -> [T.Text] -> [Attr Radiogroup msg] -> El msg",
     "radiogroupOf header items as = element #{const XTK_CTRL_RADIOGROUP} as (hd header P.++ P.map one items)",
     "  where",
@@ -1293,11 +1368,12 @@ end
 local hs_models = {
   strings = {{"items", "[T.Text]", "model (MStrings v)"}},
   names = {{"names", "[T.Text]", "model (MStrings v)"}},
-  tabs = {{"items", "[(P.Maybe T.Text, T.Text)]", "model (MTabs v)"}},
+  tabs = {{"items", "[TabPage]", "model (MTabs v)"}},
+  segmented = {{"items", "[Segment]", "model (MSegments v)"}},
   selector = {{"items", "[(P.Maybe T.Text, T.Text, P.Bool)]", "model (MSelector v)"}},
   tree = {{"items", "[TreeNode]", "model (MTree v)"}},
   nav = {
-    {"items", "[(NavKind, P.Maybe T.Text, P.Maybe T.Text)]", "navItems [(toC k, i, l) | (k, i, l) <- v]"},
+    {"items", "[NavItem NavKind BadgeMode]", "navItems [navItemC toC toC i | i <- v]"},
     {"windowTitlebar", "NavTitleBar", "navTitlebar (P.fromEnum v)"},
     {"appTitle", "T.Text", "navTitle v"},
   },
@@ -1518,7 +1594,7 @@ local function haskell_prelude(attr_names, groups)
   local lines = {"module Xent.Prelude", "  ( module Prelude", "  , module Xent", "  , Text"}
   for _, name in ipairs(exported) do add(lines, "  , " .. name) end
   for _, name in ipairs(twins) do add(lines, "  , " .. name .. "'") end
-  add(lines, "  ) where", "", "import Data.Text (Text)", "import Prelude" .. hidden, "import Xent")
+  add(lines, "  ) where", "", "import Data.Text (Text)", "import Data.Word (Word64)", "import Prelude" .. hidden, "import Xent")
   add(lines, "import Xent.Attr (" .. table.concat(exported, ", ") .. ")", "import qualified Xent.Attr as A")
   for _, name in ipairs(twins) do
     local group = groups[name]
@@ -1545,235 +1621,491 @@ local function haskell(out)
 end
 
 local go_c_used = {}
-local go_ctrl_used = {}
 
 local function go_c(sym)
   go_c_used[sym] = true
   return "c" .. sym
 end
 
-local function go_ctrl_sym(token)
-  local id = "XTK_CTRL_" .. token:upper()
-  go_ctrl_used[id] = "flux_ctrl_" .. token
-  return go_c(id)
+local go = bindings.go
+
+local function set_of(list)
+  local out = {}
+  for _, v in ipairs(list or {}) do out[v] = true end
+  return out
 end
 
-local function go_ident(name)
-  return camel(name)
+local go_hidden, go_drop, go_sparse = set_of(go.hidden), set_of(go.drop), set_of(go.sparse)
+local go_uncontrolled, go_zero_based = set_of(go.uncontrolled), go.zero_based
+
+local function go_words(id)
+  local name = id:lower():gsub("^%l", string.upper):gsub("_(%w)", string.upper)
+  for _, word in ipairs(go.initialisms) do
+    name = (name .. "|"):gsub(word .. "([%u|])", word:upper() .. "%1"):gsub("|$", "")
+  end
+  return name
 end
 
-local go_value = {
-  bool = {"bool", "c.el.setBool(%s, v)"},
-  i32 = {"int", "c.el.setI32(%s, int32(v))"},
-  f32 = {"float32", "c.el.setF32(%s, v)"},
-  f64 = {"float64", "c.el.setF64(%s, v)"},
-  color = {"uint32", "c.el.setColor(%s, v)"},
-  string = {"string", "c.el.setStr(%s, v)"},
-  resource = {"uint64", "c.el.setResource(%s, v)"},
-  bytes = {"[]byte", "c.el.setBytes(%s, v)"},
-  selranges = {"[]SelRange", "c.el.setSelRanges(%s, v)"},
-  grad = {"LinearGrad", "c.el.setGrad(%s, v)"},
-  f32s = {"[]float32", "c.el.setF32s(%s, v)"},
-  points = {"[]Point", "c.el.setPoints(%s, v)"},
-}
-
-local go_owned = {
-  bool = {"bool", "boolValue(v)"},
-  i32 = {"int", "i32Value(int32(v))"},
-  f32 = {"float32", "f32Value(v)"},
-  f64 = {"float64", "f64Value(v)"},
-  color = {"uint32", "colorValue(v)"},
-  string = {"string", "strValue(v)"},
-  resource = {"uint64", "resourceValue(v)"},
-}
-
-local function go_payload_map()
-  return {
-    bool = {"func(bool) Msg", "onBool"},
-    i32 = {"func(int) Msg", "onI32"},
-    f32 = {"func(float32) Msg", "onF32"},
-    f64 = {"func(float64) Msg", "onF64"},
-    string = {"func(string) Msg", "onStr"},
-    query = {"func(string, int) Msg", "onQuery"},
-    rating = {"func(float64, int) Msg", "onRating"},
-    index_bool = {"func(int, bool) Msg", "onIndexBool"},
-    range = {"func(float32, float32) Msg", "onRange"},
-    ranges = {"func([]SelRange, int) Msg", "onRanges"},
-    scroll = {"func(ScrollPos) Msg", "onScroll"},
-    move = {"func(int, int) Msg", "onMove"},
-  }
+local function go_control_name(control)
+  if control.stack then return camel(control.stack.name) end
+  return go.controls[control.token] or camel(control.api)
 end
 
-local go_payload = go_payload_map()
-
-local function go_struct(token)
-  return camel(token) .. "El"
+local function go_field(control, id)
+  local token = control.token
+  local special = (go.control_negate[token] or {})[id] or (go.control_fields[token] or {})[id] or go.negate[id]
+    or go.fields[id]
+  if special then return special end
+  local name = id:gsub("^XTK_PROP_", "")
+  for _, prefix in ipairs(go.prefixes[token] or {}) do
+    if name:sub(1, #prefix) == prefix then
+      name = name:sub(#prefix + 1)
+      break
+    end
+  end
+  return go_words((name:gsub("_F32$", ""):gsub("_F64$", "")))
 end
+
+local function go_negated(control, id)
+  return (go.control_negate[control.token] or {})[id] ~= nil or go.negate[id] ~= nil
+end
+
+local function go_enum_name(c_name) return go.enums[c_name] or enum_name(c_name) end
 
 local function go_enum(c_name)
   local def = catalog.enums[c_name]
-  local ename = enum_name(c_name)
+  local ename = go_enum_name(c_name)
+  local base = go_zero_based[c_name] and "" or " + 1"
   local lines = {"type " .. ename .. " uint32", "", "const ("}
   for _, member in ipairs(def.members) do
-    add(lines, "\t" .. ename .. variant(member) .. " " .. ename .. " = " .. ename .. "(" .. go_c(def.prefix .. member) .. ")")
+    local short = (go.members[c_name] or {})[member] or (member:find("^%d") and member) or go_words(member)
+    add(lines, "\t" .. ename .. short .. " " .. ename .. " = " .. ename .. "(" .. go_c(def.prefix .. member) .. base .. ")")
   end
   add(lines, ")")
   return join(lines)
 end
 
-local function go_event_fn(def)
-  return camel((def.token:gsub("^on", "on_")))
-end
-
-local function go_method(lines, recv, typ, name, params, body)
-  add(lines, "func (" .. recv .. " " .. typ .. ") " .. name .. "(" .. params .. ") " .. typ .. " {", "\t" .. body, "\treturn " .. recv, "}")
-end
-
-local function go_prop(lines, typ, prop)
-  local name = go_ident(bind_name(prop))
-  if prop.values then
-    go_method(lines, "c", typ, name, "v " .. enum_name(prop.values), "c.el.setEnum(" .. go_c(prop[2]) .. ", uint32(v))")
-    return
-  end
-  local spec = assert(go_value[prop[3]], prop[3])
-  go_method(lines, "c", typ, name, "v " .. spec[1], string.format(spec[2], go_c(prop[2])))
-end
-
-local function go_event(lines, typ, def)
-  if def.payload == "window" then return end
-  local mname = go_event_fn(def)
-  local eid = go_c(def.id)
-  if def.payload == "key" then
-    go_method(lines, "c", typ, mname, "f func(KeyEvent) Msg", "c.el.onKey(" .. eid .. ", f)")
-    return
-  end
-  local payload = go_payload[def.payload]
-  if not payload then
-    go_method(lines, "c", typ, mname, "msg Msg", "c.el.onValue(" .. eid .. ", msg)")
-    return
-  end
-  go_method(lines, "c", typ, mname, "f " .. payload[1], "c.el." .. payload[2] .. "(" .. eid .. ", f)")
-end
-
-local go_models = {
-  strings = {{"Items", "items []string", "c.el.setModelStrings(items)"}},
-  names = {{"Names", "names []string", "c.el.setModelStrings(names)"}},
-  tabs = {{"Items", "items []TabItem", "c.el.setModelTabs(items)"}},
-  tree = {{"Items", "items []TreeNode", "c.el.setModelTree(items)"}},
-  selector = {{"Items", "items []SelectorItem", "c.el.setModelSelector(items)"}},
-  nav = {
-    {"Items", "items []NavItem", "c.el.setModelNavItems(items)"},
-    {"WindowTitlebar", "v NavTitleBar", "c.el.setModelNavTitlebar(v)"},
-    {"AppTitle", "v string", "c.el.setModelNavTitle(v)"},
-  },
+local go_scalar = {
+  bool = {"bool", "b.bool"},
+  i32 = {"int", "b.int"},
+  f32 = {"float64", "b.f32"},
+  f64 = {"float64", "b.f64"},
+  color = {"Color", "b.color"},
+  string = {"string", "b.str"},
+  resource = {"ImageSource", "b.image"},
+  selranges = {"[]SelRange", "b.selRanges"},
+  points = {"[]Point", "b.points"},
+  f32s = {"[]float64", "b.f32s"},
+  date = {"Date", "b.date"},
+  time = {"TimeOfDay", "b.time"},
+  weekday = {"time.Weekday", "b.weekday"},
+  duration = {"time.Duration", "b.millis"},
+  files = {"[]string", "b.files"},
+  decorations = {"TextDecorations", "b.decorations"},
 }
 
-local function go_use(token)
-  go_ctrl_used[token] = true
-  return ""
+local go_nonzero = {
+  bool = "%s", string = '%s != ""', i32 = "%s != 0", f32 = "%s != 0", f64 = "%s != 0", color = "%s != 0",
+  date = "%s != (Date{})", selranges = "%s != nil", points = "%s != nil", f32s = "%s != nil",
+  resource = "%s != nil", duration = "%s != 0", files = "%s != nil", decorations = "%s != 0", time = "%s != nil",
+}
+
+local go_payload = {
+  bool = {"func(bool) Msg", "b.onBool"},
+  i32 = {"func(int) Msg", "b.onInt"},
+  f32 = {"func(float64) Msg", "b.onF32"},
+  f64 = {"func(float64) Msg", "b.onF64"},
+  string = {"func(string) Msg", "b.onStr"},
+  query = {"func(text string, index int) Msg", "b.onQuery"},
+  rating = {"func(float64) Msg", "b.onF64"},
+  index_bool = {"func(index int, on bool) Msg", "b.onIndexBool"},
+  range = {"func(start, end float64) Msg", "b.onRange"},
+  ranges = {"func(ranges []SelRange, lead int) Msg", "b.onRanges"},
+  scroll = {"func(ScrollPos) Msg", "b.onScroll"},
+  move = {"func(from, to int) Msg", "b.onMove"},
+  key = {"func(KeyEvent) Msg", "b.onKey"},
+  none = {"Msg", "b.onMsg"},
+}
+
+local function go_enum_event(name) return {"func(" .. name .. ") Msg", "onEnum(b, "} end
+
+local go_event_types = {
+  datepicker = {value_changed = {"func(Date) Msg", "b.onDate"}},
+  timepicker = {value_changed = {"func(TimeOfDay) Msg", "b.onTime"}},
+  colorpicker = {value_changed = {"func(Color) Msg", "b.onColor"}},
+  calendar = {
+    date_select = {"func(date Date, selected bool) Msg", "b.onDateSelect"},
+    display_changed = go_enum_event("CalendarDisplayMode"),
+  },
+  nav = {display_changed = go_enum_event("NavDisplayMode")},
+  checkbox = {change_i32 = {"func(CheckState) Msg", "b.onCheckState"}},
+  dialog = {close = {"func(DialogResult) Msg", "b.onDialogResult"}},
+  teachtip = {close = {"func(TipCloseReason) Msg", "b.onTipClose"}},
+  infobar = {close = {"Msg", "b.onMsg"}},
+  refresh = {refresh = {"Msg", "b.onMsg"}},
+  commandbar = {overflow_changing = go_enum_event("DynamicOverflowAction")},
+}
+
+local go_event_kinds = {
+  selection_changed = {"func(start, length int) Msg", "b.onSelection"},
+  drop_files = {"func([]string) Msg", "b.onFiles"},
+  drag_completed = go_enum_event("DropOperation"),
+}
+
+local go_children = {{"Children", "Elements", "b.attach(id, e.Children)"}}
+local go_content = {{"Content", "Element", "b.attach(id, e.Content)"}}
+local go_strings = {{"Items", "[]string", "b.strings(id, e.Items)"}}
+local go_menu = {{"Menu", "Menu", "b.menu(id, e.Menu)"}}
+
+local function go_slot(field, key, value)
+  return {field, "Element", function() return "b.slot(id, \"" .. key .. "\", " .. go_c(value) .. ", e." .. field .. ")" end}
 end
 
-local function go_extras_for(token)
-  if token == "radiogroup" then
-    return {
-      {"Header", "text string",
-        "t := newEl(" .. go_c("XTK_CTRL_TEXT") .. ")\n\tt.setStr(" .. go_c("XTK_PROP_TEXT") .. ", text)\n\tc.el.kid(t.id)"},
-      {"Items", "items []string",
-        "for _, label := range items {\n\t\tr := newEl(" .. go_c("XTK_CTRL_RADIO") .. ")\n\t\tr.setStr(" .. go_c("XTK_PROP_TEXT") .. ", label)\n\t\tc.el.kid(r.id)\n\t}"},
-    }
+local function go_rows(groups, names)
+  local out = {{"Header", "Element", "b.listHeader(id, e.Header)"}, {"Count", "int"}, {"Item", "func(i int) Element"}}
+  if groups then
+    out[#out + 1] = {"Groups", "[]int"}
+    out[#out + 1] = {"GroupHeader", "func(group int) Element"}
   end
-  if token == "dropdown" or token == "split" or token == "togglesplit" then
-    return {
-      {"Menu", "items ...Child",
-        "fly := newEl(" .. go_c("XTK_CTRL_MENUFLY") .. ")\n\tfor _, item := range items {\n\t\tif item != nil {\n\t\t\tfly.kid(item.asEl().id)\n\t\t}\n\t}\n\tc.el.kid(fly.id)"},
-    }
-  end
-  return {}
+  if names then out[#out + 1] = {"Names", "[]string", "b.names(id, e.Names)"} end
+  out[#out + 1] = {nil, nil, "b.rows(id, e.Count, e.Item, "
+    .. (groups and "e.Groups, e.GroupHeader)" or "nil, nil)")}
+  return out
 end
 
-local function go_primary(control)
-  local primary = primary_prop(control)
-  if not primary then return "", "" end
-  return "text string", "\tc.el.setStr(" .. go_c(primary[2]) .. ", text)"
+local go_brushes = {
+  {"Fill", "Brush", function()
+    return "b.brush(id, " .. go_c("XTK_PROP_SHAPE_FILL") .. ", " .. go_c("XTK_PROP_SHAPE_FILL_GRAD") .. ", e.Fill)"
+  end},
+  {"Stroke", "Brush", function()
+    return "b.brush(id, " .. go_c("XTK_PROP_SHAPE_STROKE") .. ", " .. go_c("XTK_PROP_SHAPE_STROKE_GRAD") .. ", e.Stroke)"
+  end},
+}
+
+local go_parts = {
+  row = go_children, column = go_children, card = go_children, flip = go_children, commandbar = go_children,
+  scroll = go_content, expander = go_content, refresh = go_content, frame = go_content, flyout = go_content,
+  dialog = go_content, appbarelement = go_content, infobar = go_content,
+  tooltip = {{"Target", "Element"}},
+  canvas = {{"Drawing", "*Drawing", "b.drawing(id, e.Drawing)"}, go_children[1]},
+  teachtip = {go_content[1], go_slot("Hero", "hero", "XTK_TIP_SLOT_HERO")},
+  splitview = {
+    {"Content", "Element", function() return "b.wrap(id, " .. go_c("XTK_CTRL_SPLITBODY") .. ", e.Content)" end},
+    {"Pane", "Element", function() return "b.wrap(id, " .. go_c("XTK_CTRL_SPLITPANE") .. ", e.Pane)" end},
+  },
+  titlebar = {
+    go_slot("LeftHeader", "left-header", "XTK_TITLE_BAR_SLOT_LEFT_HEADER"),
+    go_slot("Content", "content", "XTK_TITLE_BAR_SLOT_CONTENT"),
+    go_slot("RightHeader", "right-header", "XTK_TITLE_BAR_SLOT_RIGHT_HEADER"),
+  },
+  nav = {
+    {"Items", "[]NavItem"}, {"AppTitle", "string"},
+    {"WindowTitleBar", "NavTitleBar", "b.nav(id, e.Items, e.WindowTitleBar, e.AppTitle)"},
+    go_slot("PaneHeader", "pane-header", "XTK_NAV_SLOT_HEADER"),
+    go_slot("PaneCustomContent", "pane-custom", "XTK_NAV_SLOT_CUSTOM"),
+    go_slot("PaneFooter", "pane-footer", "XTK_NAV_SLOT_FOOTER"),
+    go_slot("Search", "search", "XTK_NAV_SLOT_SEARCH"),
+    go_slot("PageHeader", "page-header", "XTK_NAV_SLOT_PAGE_HEADER"),
+    go_slot("ContentOverlay", "content-overlay", "XTK_NAV_SLOT_CONTENT_OVERLAY"),
+    go_content[1],
+  },
+  tabs = {{"Items", "[]TabItem", "b.tabs(id, e.Items, e.OnAdd != nil)"}, go_content[1]},
+  selector = {{"Items", "[]SelectorItem", "b.selector(id, e.Items)"}},
+  segmented = {{"Items", "[]SegmentedItem", "b.segmented(id, e.Items)"}},
+  settingscard = {
+    go_content[1],
+    go_slot("DescriptionContent", "description", "XTK_SETTINGS_SLOT_DESCRIPTION"),
+  },
+  settingsexpander = {
+    go_slot("Content", "content", "XTK_SETTINGS_SLOT_HEADER_CONTENT"),
+    go_slot("DescriptionContent", "description", "XTK_SETTINGS_SLOT_DESCRIPTION"),
+    go_slot("ItemsHeader", "items-header", "XTK_SETTINGS_SLOT_ITEMS_HEADER"),
+    {"Items", "Elements", "b.attach(id, e.Items)"},
+    go_slot("ItemsFooter", "items-footer", "XTK_SETTINGS_SLOT_ITEMS_FOOTER"),
+  },
+  tree = {{"Items", "[]TreeNode", "b.tree(id, e.Items)"},
+    {"Item", "func(row int) Element", "b.rows(id, 0, e.Item, nil, nil)"}},
+  list = go_rows(true, true), gridview = go_rows(true, true), listbox = go_rows(false, true),
+  itemsview = go_rows(false, false), repeater = go_rows(false, false),
+  combo = go_strings, suggest = go_strings, looping = go_strings, breadcrumb = go_strings,
+  radiogroup = {{"Header", "string"}, {"Items", "[]string", "b.radios(id, e.Header, e.Items, e.Disabled)"}},
+  menubar = {{"Items", "[]MenuBarItem", "b.menuBar(id, e.Items)"}},
+  dropdown = go_menu, split = go_menu, togglesplit = go_menu, appbarbutton = go_menu,
+  colheader = {{"Columns", "[]ColumnHeaderItem", "for _, c := range e.Columns {\n\t\tb.attach(id, c)\n\t}"}},
+  calendar = {
+    {"SelectedDates", "[]Date", function() return "b.dates(id, " .. go_c("XTK_PROP_SELECTED_DATES") .. ", e.SelectedDates)" end},
+    {"BlackoutDates", "[]Date", function() return "b.dates(id, " .. go_c("XTK_PROP_BLACKOUT_DATES") .. ", e.BlackoutDates)" end},
+    {"Densities", "[]CalendarDensity", "b.densities(id, e.Densities)"},
+    {"OnVisibleRangeChange", "func(first, last Date) Msg", function()
+      return "b.onDateRange(id, " .. go_c("XTK_EVENT_REALIZE") .. ", e.OnVisibleRangeChange)"
+    end},
+  },
+  colorpicker = {
+    {nil, nil, function() return "b.bool(id, " .. go_c("XTK_PROP_HAS_PREV_COLOR") .. ", e.PreviousColor != 0)" end},
+  },
+  rectangle = go_brushes, ellipse = go_brushes, line = go_brushes, polyline = go_brushes, polygon = go_brushes, path = go_brushes,
+}
+
+local go_part_props = set_of({
+  "XTK_PROP_SHAPE_FILL", "XTK_PROP_SHAPE_STROKE", "XTK_PROP_SHAPE_FILL_GRAD", "XTK_PROP_SHAPE_STROKE_GRAD",
+  "XTK_PROP_CANVAS_DL", "XTK_PROP_SELECTED_DATES", "XTK_PROP_BLACKOUT_DATES", "XTK_PROP_DENSITY_BARS",
+})
+
+local go_layout_fields = {
+  {"XTK_PROP_WIDTH", "Width", "float64"}, {"XTK_PROP_HEIGHT", "Height", "float64"},
+  {"XTK_PROP_GROW", "Grow", "float64"}, {"XTK_PROP_SHRINK", "Shrink", "float64"},
+  {"XTK_PROP_ALIGN_SELF", "AlignSelf", "Align"}, {"XTK_PROP_MARGIN_LEFT", "Margin", "Insets"},
+  {"XTK_PROP_TOOLTIP", "ToolTip", "string"}, {"XTK_PROP_LANG", "Language", "string"},
+  {"XTK_PROP_TAB_STOP", "TabStop", "bool"}, {"XTK_PROP_TAB_INDEX", "TabIndex", "*int"},
+  {"XTK_PROP_TAB_NAV", "TabNavigation", "TabNavigation"},
+}
+
+local go_inset_groups = {
+  {"Padding", {"XTK_PROP_PADDING_LEFT", "XTK_PROP_PADDING_TOP", "XTK_PROP_PADDING_RIGHT", "XTK_PROP_PADDING_BOTTOM"}},
+  {"NineGrid", {"XTK_PROP_NINE_GRID_LEFT", "XTK_PROP_NINE_GRID_TOP", "XTK_PROP_NINE_GRID_RIGHT", "XTK_PROP_NINE_GRID_BOTTOM"}},
+}
+
+local go_grouped = {}
+for _, group in ipairs(go_inset_groups) do
+  for i, id in ipairs(group[2]) do go_grouped[id] = {group = group, first = i == 1} end
 end
 
-local function go_ctor(control, struct_name)
-  local params, set = go_primary(control)
-  local token = control.base_token or control.token
-  local ctor_name = go_ident(control_name(control))
-  local lines = {
-    "func " .. ctor_name .. "(" .. params .. ") " .. struct_name .. " {",
-    "\tc := " .. struct_name .. "{el: newEl(" .. go_c("XTK_CTRL_" .. token:upper()) .. ")}",
-  }
-  if set ~= "" then add(lines, set) end
-  if control.stack then add(lines, "\tc.el.setEnum(" .. go_c(control.stack.prop) .. ", " .. go_c(control.stack.value) .. ")") end
-  for _, p in ipairs(presets(control)) do
-    local line = p.kind == "bool"
-      and ("\tc.el.setBool(" .. go_c(p.id) .. ", " .. p.value .. ")")
-      or ("\tc.el.setEnum(" .. go_c(p.id) .. ", " .. go_c(p.value) .. ")")
-    add(lines, line)
+local go_layout_ids = set_of({"XTK_PROP_MARGIN_TOP", "XTK_PROP_MARGIN_RIGHT", "XTK_PROP_MARGIN_BOTTOM"})
+for _, f in ipairs(go_layout_fields) do go_layout_ids[f[1]] = true end
+
+local go_pair_of = {}
+for _, pair in ipairs(go.pairs) do
+  go_pair_of[pair[1]] = {pair = pair, first = true}
+  go_pair_of[pair[2]] = {pair = pair}
+end
+
+local go_used_enums = {}
+
+local function go_key(control) return control.stack and control.stack.name or control.token end
+
+local function go_events(control)
+  local key, out = go_key(control), {}
+  local dropped = set_of(go.drop_events[key])
+  for _, def in ipairs(control_events(control)) do
+    if not dropped[def.key] then
+      local name = (go.control_events[key] or {})[def.key] or assert(go.events[def.key], def.key)
+      local spec = (go_event_types[key] or {})[def.key] or go_event_kinds[def.key] or assert(go_payload[def.payload], def.key)
+      out[#out + 1] = {def = def, name = name, type = spec[1], call = spec[2]}
+    end
   end
-  add(lines, "\treturn c", "}")
-  return join(lines)
+  return out
+end
+
+local function go_controllers(control, id, events)
+  if go_uncontrolled[id] then return {} end
+  local out = {}
+  local extra = (go.controlled[control.token] or {})[id]
+  for _, ev in ipairs(events) do
+    local hit = ev.def.key == extra
+    for _, mirror in ipairs(ev.def.mirrors or {}) do hit = hit or mirror == id end
+    if hit then out[#out + 1] = "e." .. ev.name .. " != nil" end
+  end
+  return out
+end
+
+local go_single = {
+  list = "SelectionModeSingle", listbox = "SelectionModeSingle", gridview = "SelectionModeSingle",
+  itemsview = "SelectionModeSingle", tree = "TreeSelectionModeSingle", calendar = "CalendarSelectionModeSingle",
+}
+
+local function go_condition(control, id, events)
+  local list = go_controllers(control, id, events)
+  if #list == 0 then return nil end
+  local cond = table.concat(list, " || ")
+  local single = go_single[control.token]
+  if single and (id == "XTK_PROP_SELECTED_INDEX" or id == "XTK_PROP_DATE") then
+    if #list > 1 then cond = "(" .. cond .. ")" end
+    cond = cond .. " && (e.SelectionMode == 0 || e.SelectionMode == " .. single .. ")"
+  end
+  return cond
+end
+
+local go_send = {
+  bool = "b.setBool(id, %s, %s)", i32 = "b.setInt(id, %s, %s)", f32 = "b.setF32(id, %s, %s)", f64 = "b.setF64(id, %s, %s)",
+  color = "b.setColor(id, %s, %s)", string = "b.setStr(id, %s, %s)", date = "b.setInt(id, %s, %s.code())",
+  time = "b.setInt(id, %s, %s.code())", selranges = "b.setSelRanges(id, %s, %s)",
+}
+
+local function go_prop(control, prop, events, preset)
+  local id, key = prop[2], go_key(control)
+  local field, sym = go_field(control, id), go_c(id)
+  local value = "e." .. field
+  local cond = go_condition(control, id, events)
+  if id == "XTK_PROP_FILL" and preset[id] then
+    if preset[id].value == "true" then return "NoFill", "bool", "b.setBool(id, " .. sym .. ", !e.NoFill)" end
+    return "Fill", "bool", "b.setBool(id, " .. sym .. ", e.Fill)"
+  end
+  if go.flags[id] then
+    return field, "bool", "if " .. value .. " {\n\t\tb.setEnum(id, " .. sym .. ", " .. go_c(go.flags[id]) .. ")\n\t}"
+  end
+  if prop.values then
+    local ename = go_enum_name(prop.values)
+    go_used_enums[prop.values] = true
+    if preset[id] then
+      return field, ename, "b.enumOr(id, " .. sym .. ", uint32(" .. value .. "), " .. go_c(preset[id].value) .. ")"
+    end
+    return field, ename, "b.enum(id, " .. sym .. ", uint32(" .. value .. "))"
+  end
+  if go_negated(control, id) then
+    if go_sparse[id] then return field, "bool", "b.unset(id, " .. sym .. ", " .. value .. ")" end
+    return field, "bool", "b.setBool(id, " .. sym .. ", !" .. value .. ")"
+  end
+  local kind = go.types[id] or prop[3]
+  local spec = assert(go_scalar[kind], id .. " " .. kind)
+  local pointer = set_of(go.pointers)[id] or set_of(go.control_pointers[key])[id]
+  local typ = (pointer and "*" or "") .. spec[1]
+  if pointer and kind == "f32" then return field, typ, "if " .. value .. " != nil {\n\t\tb.setF32(id, " .. sym .. ", *" .. value .. ")\n\t}" end
+  if cond then
+    return field, typ, "if " .. string.format(go_nonzero[kind], value) .. " || " .. cond .. " {\n\t\t"
+      .. string.format(go_send[kind], sym, value) .. "\n\t}"
+  end
+  return field, typ, spec[2] .. "(id, " .. sym .. ", " .. value .. ")"
 end
 
 local function go_control(control)
-  local typ = go_struct(control.token)
-  local lines = {
-    "type " .. typ .. " struct { el El }",
-    "",
-    "func (c " .. typ .. ") asEl() El { return c.el }",
-    "",
-    go_ctor(control, typ),
-  }
-  go_method(lines, "c", typ, "Key", "key any", "c.el.key(hashAny(key))")
-  go_method(lines, "c", typ, "Focus", "token any", "c.el.focus(hashAny(token))")
-  go_method(lines, "c", typ, "Child", "kids ...Child", "c.el.attach(kids...)")
-  go_method(lines, "c", typ, "Children", "kids ...Child", "c.el.attach(kids...)")
-  go_method(lines, "c", typ, "Extend", "kids []Child", "c.el.attach(kids...)")
-  go_method(lines, "c", typ, "ContextMenu", "items ...Child", "c.el.ContextMenu(items...)")
-  for _, prop in ipairs(plain_props(control)) do go_prop(lines, typ, prop) end
-  for _, s in ipairs(shorthands(control)) do
-    local sets = {}
-    for _, id in ipairs(s.props) do sets[#sets + 1] = "c.el.setF32(" .. go_c(id) .. ", v)" end
-    go_method(lines, "c", typ, camel(s.name), "v float32", table.concat(sets, "\n\t"))
+  local key, name = go_key(control), go_control_name(control)
+  local fields, body, seen = {}, {}, {}
+  local function field(fname, typ)
+    assert(not seen[fname], name .. ": field name collision: " .. fname)
+    seen[fname] = true
+    fields[#fields + 1] = "\t" .. fname .. " " .. typ
   end
-  for _, q in ipairs(quads(control)) do
-    local sets = {}
-    for i, id in ipairs(q.props) do sets[#sets + 1] = "c.el.setF32(" .. go_c(id) .. ", " .. ({"l", "t", "r", "b"})[i] .. ")" end
-    go_method(lines, "c", typ, camel(q.name), "l, t, r, b float32", table.concat(sets, "\n\t"))
+  local events, preset, props = go_events(control), {}, all_props(control)
+  for _, p in ipairs(presets(control)) do preset[p.id] = p end
+  local have = {}
+  for _, prop in ipairs(props) do have[prop[2]] = true end
+  local dropped = set_of(go.control_drop[key])
+  field("Key", "any")
+  local ctype = go_c("XTK_CTRL_" .. (control.base_token or control.token):upper())
+  add(body, "\tid := b.open(" .. ctype .. ", e.Key, e.Focus)")
+  if control.stack then add(body, "\tb.setEnum(id, " .. go_c(control.stack.prop) .. ", " .. go_c(control.stack.value) .. ")") end
+  local parts = {}
+  local function part(p)
+    if p[1] then field(p[1], p[2]) end
+    if p[3] then parts[#parts + 1] = "\t" .. (type(p[3]) == "function" and p[3]() or p[3]) end
   end
-  if has_a11y(control) then go_method(lines, "c", typ, "A11y", "a A11y", "c.el.a11y(a)") end
-  for _, def in ipairs(control_events(control)) do go_event(lines, typ, def) end
-  if virtualized(control) then
-    if control.token == "tree" then
-      go_method(lines, "c", typ, "Item", "item func(int) Child", "c.el.items(0, item)")
+  local primary = bindings.primary[control.token]
+  local ordered = {}
+  for _, prop in ipairs(props) do if prop[2] == primary or prop[2] == "XTK_PROP_TEXT" then ordered[#ordered + 1] = prop end end
+  for _, prop in ipairs(props) do
+    if prop[2] ~= primary and prop[2] ~= "XTK_PROP_TEXT" then ordered[#ordered + 1] = prop end
+  end
+  for _, p in ipairs(go_parts[key] or {}) do part(p) end
+  for _, prop in ipairs(ordered) do
+    local id = prop[2]
+    local grouped, pair = go_grouped[id], go_pair_of[id]
+    if go_layout_ids[id] or is_a11y(prop) or go_drop[id] or dropped[id] or go_part_props[id] then
+    elseif grouped and have[grouped.group[2][1]] then
+      if grouped.first then
+        local value = "e." .. grouped.group[1]
+        if set_of(go.control_pointers[key])[id] then
+          field(grouped.group[1], "*Insets")
+          add(body, "\tif " .. value .. " != nil {", "\t\tb.setInsets(id, " .. go_c(id) .. ", *" .. value .. ")", "\t}")
+        else
+          field(grouped.group[1], "Insets")
+          add(body, "\tb.insets(id, " .. go_c(id) .. ", " .. value .. ")")
+        end
+        for _, other in ipairs(grouped.group[2]) do go_c(other) end
+      end
+    elseif pair then
+      local kind = prop[3]
+      field(go_field(control, id), go_scalar[kind][1])
+      if pair.first then
+        local lo, hi = pair.pair[1], pair.pair[2]
+        local a, z = "e." .. go_field(control, lo), "e." .. go_field(control, hi)
+        local set = {f32 = "b.setF32", f64 = "b.setF64", i32 = "b.setInt"}
+        add(body, "\tif " .. a .. " != 0 || " .. z .. " != 0 {",
+          "\t\t" .. set[kind] .. "(id, " .. go_c(lo) .. ", " .. a .. ")",
+          "\t\t" .. set[kind] .. "(id, " .. go_c(hi) .. ", " .. z .. ")", "\t}")
+      end
     else
-      go_method(lines, "c", typ, "Items", "count int, item func(int) Child", "c.el.items(count, item)")
-      go_method(lines, "c", typ, "Groups", "counts []int, header func(int) Child", "c.el.groups(counts, header)")
+      local fname, typ, code = go_prop(control, prop, events, preset)
+      field(fname, typ)
+      add(body, "\t" .. code)
     end
   end
-  for _, m in ipairs(go_models[control.model] or {}) do go_method(lines, "c", typ, m[1], m[2], m[3]) end
-  for _, m in ipairs(go_extras_for(control.token)) do go_method(lines, "c", typ, m[1], m[2], m[3]) end
+  for _, ev in ipairs(events) do
+    field(ev.name, ev.type)
+    local sep = ev.call:sub(-2) == ", " and "" or "("
+    add(body, "\t" .. ev.call .. sep .. "id, " .. go_c(ev.def.id) .. ", e." .. ev.name .. ")")
+    if key == "itemsview" and ev.name == "OnInvoke" then
+      add(body, "\tb.bool(id, " .. go_c("XTK_PROP_ITEM_INVOKED_ENABLED") .. ", e.OnInvoke != nil)")
+    end
+  end
+  local layout = {}
+  for _, f in ipairs(go_layout_fields) do
+    if have[f[1]] then
+      local fname = f[2]
+      if f[1] == "XTK_PROP_TAB_STOP" and control.tabstop then fname = "NoTabStop" end
+      field(fname, f[3])
+      layout[#layout + 1] = fname .. ": e." .. fname
+    end
+  end
+  field("Focus", "any")
+  if has_a11y(control) then field("A11y", "*A11y") end
+  field("Visual", "*Visual")
+  field("Motion", "*Motion")
+  field("Connected", "*Connected")
+  local popup = key == "flyout" or key == "tooltip" or key == "teachtip"
+  if not popup then
+    field("Flyout", "*Flyout")
+    field("ContextMenu", "Menu")
+  end
+  add(body, "\tb.layout(id, &layout{" .. table.concat(layout, ", ") .. "})")
+  if has_a11y(control) then add(body, "\tb.a11y(id, e.A11y)") end
+  for _, p in ipairs(parts) do add(body, p) end
+  add(body, "\tb.extras(id, e.Visual, e.Motion, e.Connected, " .. (popup and "nil, nil)" or "e.Flyout, e.ContextMenu)"),
+    key == "tooltip" and "\treturn b.tip(id, e.Target)" or "\treturn id")
+  local lines = {"type " .. name .. " struct {"}
+  for _, f in ipairs(fields) do add(lines, f) end
+  add(lines, "}", "", "func (e " .. name .. ") element(b *builder) uint32 {")
+  for _, l in ipairs(body) do add(lines, l) end
+  add(lines, "}")
   return join(lines)
 end
 
 local function go_a11y()
-  local lines = {}
+  local fields, body = {}, {}
+  local control = {token = "a11y"}
   for _, prop in ipairs(a11y_props()) do
-    local name = go_ident(bind_name(prop))
-    local pid = go_c(prop[2])
+    local id = prop[2]
+    local name = go.negate[id] or go.fields[id] or go_words((id:gsub("^" .. bindings.a11y_prefix, "")))
+    local typ, call
     if prop.values then
-      add(lines, "func (a A11y) " .. name .. "(v " .. enum_name(prop.values) .. ") A11y {",
-        "\treturn a.with(" .. pid .. ", enumValue(uint32(v)))", "}")
+      go_used_enums[prop.values] = true
+      typ, call = go_enum_name(prop.values), "b.enum(id, " .. go_c(id) .. ", uint32(a." .. name .. "))"
+    elseif go.negate[id] then
+      typ, call = "bool", "b.unset(id, " .. go_c(id) .. ", a." .. name .. ")"
     else
-      local spec = assert(go_owned[prop[3]], prop[3])
-      add(lines, "func (a A11y) " .. name .. "(v " .. spec[1] .. ") A11y {",
-        "\treturn a.with(" .. pid .. ", " .. spec[2] .. ")", "}")
+      local spec = go_scalar[prop[3]]
+      typ, call = spec[1], spec[2] .. "(id, " .. go_c(id) .. ", a." .. name .. ")"
     end
+    fields[#fields + 1] = "\t" .. name .. " " .. typ
+    body[#body + 1] = "\t" .. call
   end
-  return join(lines)
+  return "type A11y struct {\n" .. join(fields) .. "\n}\n\nfunc (b *builder) a11y(id uint32, a *A11y) {\n\tif a == nil {\n\t\treturn\n\t}\n"
+    .. join(body) .. "\n}"
 end
+
+local go_runtime_syms = {
+  "XTK_CTRL_CONTAINER", "XTK_CTRL_TEXT", "XTK_CTRL_RADIO", "XTK_CTRL_MENUFLY", "XTK_CTRL_MENUITEM", "XTK_CTRL_NAVSLOT",
+  "XTK_CTRL_LISTITEM", "XTK_CTRL_TREEITEM", "XTK_CTRL_GROUPHEADER", "XTK_CTRL_TREE", "XTK_PROP_TEXT", "XTK_PROP_ICON",
+  "XTK_PROP_CHECKED", "XTK_PROP_MENU_ITEM_KIND", "XTK_PROP_GROUP_NAME", "XTK_PROP_ACCELERATOR_TEXT", "XTK_PROP_ENABLED",
+  "XTK_PROP_FILL", "XTK_PROP_ORIENTATION", "XTK_PROP_NAV_SLOT", "XTK_PROP_ITEM_COUNT", "XTK_PROP_ITEM_HEIGHT",
+  "XTK_PROP_REALIZED_FIRST", "XTK_PROP_CANVAS_DL", "XTK_PROP_ADD_VISIBLE", "XTK_PROP_DENSITY_BARS", "XTK_PROP_WIDTH",
+  "XTK_PROP_HEIGHT", "XTK_PROP_GROW", "XTK_PROP_SHRINK", "XTK_PROP_ALIGN_SELF", "XTK_PROP_MARGIN_LEFT",
+  "XTK_PROP_MARGIN_TOP", "XTK_PROP_MARGIN_RIGHT", "XTK_PROP_MARGIN_BOTTOM", "XTK_PROP_TOOLTIP", "XTK_PROP_LANG",
+  "XTK_PROP_TAB_STOP", "XTK_PROP_TAB_INDEX", "XTK_PROP_TAB_NAV", "XTK_PROP_GROUPS", "XTK_PROP_STYLE_BG",
+  "XTK_PROP_STYLE_BORDER", "XTK_PROP_STYLE_RADIUS", "XTK_PROP_STYLE_BORDER_W", "XTK_PROP_STYLE_OPACITY",
+  "XTK_PROP_STYLE_TX", "XTK_PROP_STYLE_TY", "XTK_PROP_STYLE_SX", "XTK_PROP_STYLE_SY", "XTK_PROP_STYLE_ROTATION",
+  "XTK_PROP_MOTION_IMPLICIT", "XTK_PROP_MOTION_ENTER_EXIT", "XTK_PROP_CONNECTED_KEY", "XTK_PROP_CONNECTED_CONFIG",
+  "XTK_PROP_CONNECTED_COORD", "XTK_EVENT_INVOKE", "XTK_EVENT_CHANGE_BOOL", "XTK_EVENT_REALIZE",
+}
 
 local function load_c_enums()
   local root = path.join(os.scriptdir(), "..")
@@ -1851,19 +2183,36 @@ local function go_consts_block(consts)
 end
 
 local function go_gen()
-  go_c_used = {}
-  go_ctrl_used = {}
-  local body = {}
-  for _, name in ipairs(sorted_enums()) do add(body, "", go_enum(name)) end
+  go_c_used, go_used_enums = {}, {}
+  for _, sym in ipairs(go_runtime_syms) do go_c(sym) end
+  for _, name in ipairs(go.extra_enums) do go_used_enums[name] = true end
+  local controls = {}
+  for _, control in ipairs(stack_controls()) do controls[#controls + 1] = control end
+  for _, control in ipairs(catalog.public) do
+    if not go_hidden[control.token] then controls[#controls + 1] = control end
+  end
+  local body, names = {}, {}
   add(body, "", go_a11y())
-  for _, control in ipairs(catalog.public) do add(body, "", go_control(control)) end
-  for _, control in ipairs(stack_controls()) do add(body, "", go_ctor(control, go_struct(control.base_token))) end
-  for _, control in ipairs(icon_controls()) do add(body, "", go_ctor(control, go_struct(control.base_token))) end
-  add(body, "",
-    "func Menusep() MenuitemEl {",
-    "\treturn MenuitemEl{el: newEl(" .. go_c("XTK_CTRL_MENUITEM") .. ")}",
-    "}")
-  local chunks = {"package xent", "", go_consts_block(load_c_enums())}
+  for _, control in ipairs(controls) do
+    local name = go_control_name(control)
+    assert(not names[name], "control name collision: " .. name)
+    names[name] = true
+    add(body, "", go_control(control))
+  end
+  local enums = {}
+  for _, c_name in ipairs(sorted_enums()) do
+    if go_used_enums[c_name] then
+      local name = go_enum_name(c_name)
+      assert(not names[name], "enum name collision: " .. name)
+      names[name] = true
+      add(enums, "", go_enum(c_name))
+    end
+  end
+  local chunks = {
+    "// Code generated by xmake gen-bindings go; DO NOT EDIT.", "", "package xent", "", "import (", '\t"time"', ")", "",
+    go_consts_block(load_c_enums()),
+  }
+  for _, chunk in ipairs(enums) do chunks[#chunks + 1] = chunk end
   for _, chunk in ipairs(body) do chunks[#chunks + 1] = chunk end
   add(chunks, "")
   return join(chunks)

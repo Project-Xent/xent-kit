@@ -118,6 +118,20 @@ typedef enum XtkTabWidthMode
 	XTK_TAB_WIDTH_COMPACT,
 } XtkTabWidthMode;
 
+typedef enum XtkSegmentedStyle
+{
+	XTK_SEGMENTED_DEFAULT = 0,
+	XTK_SEGMENTED_PIVOT,
+	XTK_SEGMENTED_BUTTON,
+} XtkSegmentedStyle;
+
+typedef enum XtkSettingsAlign
+{
+	XTK_SETTINGS_ALIGN_RIGHT = 0,
+	XTK_SETTINGS_ALIGN_LEFT,
+	XTK_SETTINGS_ALIGN_VERTICAL,
+} XtkSettingsAlign;
+
 typedef enum XtkTabCloseOverlay
 {
 	XTK_TAB_CLOSE_AUTO = 0,
@@ -657,6 +671,8 @@ static_assert(sizeof(XtkKeyMod) == 4, "XtkKeyMod crosses the ABI as int32");
 static_assert(sizeof(XtkScrollBarVis) == 4, "XtkScrollBarVis crosses the ABI as int32");
 static_assert(sizeof(XtkScrollMode) == 4, "XtkScrollMode crosses the ABI as int32");
 static_assert(sizeof(XtkTabWidthMode) == 4, "XtkTabWidthMode crosses the ABI as int32");
+static_assert(sizeof(XtkSegmentedStyle) == 4, "XtkSegmentedStyle crosses the ABI as int32");
+static_assert(sizeof(XtkSettingsAlign) == 4, "XtkSettingsAlign crosses the ABI as int32");
 static_assert(sizeof(XtkTabCloseOverlay) == 4, "XtkTabCloseOverlay crosses the ABI as int32");
 static_assert(sizeof(XtkPipsWrap) == 4, "XtkPipsWrap crosses the ABI as int32");
 static_assert(sizeof(XtkNavDisplayMode) == 4, "XtkNavDisplayMode crosses the ABI as int32");

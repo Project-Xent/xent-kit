@@ -546,6 +546,11 @@ XtkEl *xtk_sized(XtkEl *el, float width, float height) {
 	return el;
 }
 
+XtkEl *xtk_focus(XtkEl *el, uint64_t token) {
+	if (el) XTK_EL_DATA(el)->focus_token = token;
+	return el;
+}
+
 XtkEl *xtk_grow(XtkEl *el, float grow) {
 	if (el) XTK_EL_DATA(el)->grow = grow;
 	return el;

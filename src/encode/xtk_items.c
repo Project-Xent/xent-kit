@@ -53,6 +53,14 @@ static void selector_fields(char const **out, void const *item) {
 	out [2]                   = it->disabled ? "1" : "0";
 }
 
+static void segmented_fields(char const **out, void const *item) {
+	XtkSegmentedItem const *it = item;
+	out [0]                    = it->icon;
+	out [1]                    = it->text;
+	out [2]                    = it->tip;
+	out [3]                    = it->disabled ? "1" : "0";
+}
+
 static void tab_fields(char const **out, void const *item) {
 	XtkTabDesc const *tab = item;
 	out [0]               = tab->icon;
@@ -65,6 +73,10 @@ bool xtk_items_strings(XtkBatch *batch, XtkNodeRef target, char const *const *it
 
 bool xtk_items_selector(XtkBatch *batch, XtkNodeRef target, XtkSelectorItem const *items, int count) {
 	return set_fields(batch, target, count, 3, items, sizeof(*items), selector_fields);
+}
+
+bool xtk_items_segmented(XtkBatch *batch, XtkNodeRef target, XtkSegmentedItem const *items, int count) {
+	return set_fields(batch, target, count, 4, items, sizeof(*items), segmented_fields);
 }
 
 bool xtk_items_tabs(XtkBatch *batch, XtkNodeRef target, XtkTabDesc const *tabs, int count) {
@@ -104,6 +116,10 @@ bool xtk_txn_setitems(XtkTxn *txn, XtkNodeRef target, char const *const *items, 
 
 bool xtk_txn_setselitems(XtkTxn *txn, XtkNodeRef target, XtkSelectorItem const *items, int count) {
 	return xtk_items_selector(xtk_txn_batch(txn), target, items, count);
+}
+
+bool xtk_txn_setsegitems(XtkTxn *txn, XtkNodeRef target, XtkSegmentedItem const *items, int count) {
+	return xtk_items_segmented(xtk_txn_batch(txn), target, items, count);
 }
 
 bool xtk_txn_settabs(XtkTxn *txn, XtkNodeRef target, XtkTabDesc const *tabs, int count) {

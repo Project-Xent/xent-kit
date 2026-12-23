@@ -124,8 +124,6 @@ static XtkListDesc itemsview_list_desc(XtkItemsViewDesc const *desc) {
 		list.itemw = 0.0f;
 	}
 	else if (list.itemw <= 0.0f) { list.itemw = list.itemh; }
-	if (list.itemw > 0.0f) list.itemw += desc->gap;
-	list.itemh += desc->gap;
 	return list;
 }
 

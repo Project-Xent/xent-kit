@@ -150,6 +150,9 @@ static void resolve_state(XtkRt *rt, XtkPlanRec *plan, XtkNode *n) {
 	n->region_flags    = data->region_flags & ~XTK_REGION_REF;
 	n->region_build    = data->region_build;
 	n->region_ctx      = data->region_ctx;
+	if (rt && rt->cfg.focus && data->focus_token && data->focus_token != n->focus_token)
+		rt->cfg.focus(rt->cfg.ctx, ( XtkCtrl ) n->node);
+	n->focus_token = data->focus_token;
 	if (n->region_id && rt) ( void ) xtk_rt_regionregister(rt, n);
 	if (!plan->key_changed) return;
 	if (n->key.kind == XTK_KEY_STRING) xtk_alloc_free(( void * ) n->key.value.string);

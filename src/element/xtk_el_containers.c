@@ -125,6 +125,32 @@ XtkEl *xtk_expander(XtkUi *ui, char const *header, XtkExpanderDesc desc, XtkEl *
 	return el;
 }
 
+XtkEl *xtk_settingscard(XtkUi *ui, char const *header, XtkSettingsCardDesc desc, XtkEl *children []) {
+	XtkEl *el = xtk_el_new(ui, XTK_CTRL_SETTINGSCARD, header);
+	if (!el) return NULL;
+	desc.icon        = xtk_strdup(ui, desc.icon);
+	desc.description = xtk_strdup(ui, desc.description);
+	desc.action_icon = xtk_strdup(ui, desc.action_icon);
+	desc.action_tip  = xtk_strdup(ui, desc.action_tip);
+	if (!XTK_EL_STORE(el, desc)) return NULL;
+	xtk_el_adopt(ui, el, children);
+	return el;
+}
+
+XtkEl *xtk_settingsexpander(XtkUi *ui, char const *header, XtkSettingsExpanderDesc desc, XtkEl *children []) {
+	XtkEl *el = xtk_el_new(ui, XTK_CTRL_SETTINGSEXPANDER, header);
+	if (!el) return NULL;
+	desc.icon        = xtk_strdup(ui, desc.icon);
+	desc.description = xtk_strdup(ui, desc.description);
+	if (!XTK_EL_STORE(el, desc)) return NULL;
+	xtk_el_adopt(ui, el, children);
+	return el;
+}
+
+XtkEl *xtk_settings_slot(XtkUi *ui, XtkSettingsSlot slot, XtkEl *child) {
+	return child ? xtk_nav_slot(ui, ( XtkNavSlot ) slot, child) : NULL;
+}
+
 static bool nav_dup_items(XtkUi *ui, XtkNavDesc *desc) {
 	if (desc->nitem < 0 || !desc->items) {
 		desc->items = NULL;

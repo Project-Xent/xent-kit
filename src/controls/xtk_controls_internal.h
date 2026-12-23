@@ -89,5 +89,8 @@ extern XtkCtrlPack const xtk_pack_shape;
 extern XtkCtrlPack const xtk_pack_line;
 extern XtkCtrlPack const xtk_pack_poly;
 extern XtkCtrlPack const xtk_pack_path;
+extern XtkCtrlPack const xtk_pack_segmented;
+extern XtkCtrlPack const xtk_pack_settingscard;
+extern XtkCtrlPack const xtk_pack_settingsexpander;
 
 #endif

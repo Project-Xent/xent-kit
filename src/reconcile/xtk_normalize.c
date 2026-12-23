@@ -24,9 +24,10 @@ static XtkListKind list_kind_for(XtkCtrlType type) {
 static void list_window_fallback(XtkEl const *el, XtkListDesc const *list, XtkRealized *w) {
 	float extent = isnan(XTK_EL_DATA(el)->height) ? 600.0f : XTK_EL_DATA(el)->height;
 	float cross  = isnan(XTK_EL_DATA(el)->width) ? 0.0f : XTK_EL_DATA(el)->width;
-	w->lanes     = xtk_list_autocolumns(cross, list->itemw, list->ncol);
+	float gap    = XTK_EL_DATA(el)->type == XTK_CTRL_ITEMSVIEW ? list->gap : 0.0f;
+	w->lanes     = xtk_list_autocolumns(cross + gap, list->itemw > 0.0f ? list->itemw + gap : 0.0f, list->ncol);
 	w->first     = 0;
-	float pitch  = list->itemh > 0.0f ? list->itemh : 40.0f;
+	float pitch  = (list->itemh > 0.0f ? list->itemh : 40.0f) + gap;
 	w->last      = (( int ) ceilf(extent / pitch) + 4) * w->lanes - 1;
 }
 

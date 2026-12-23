@@ -95,6 +95,7 @@ typedef struct XtkRtCfg {
 	void *ctx;
 	void  (*request_frame)(void *ctx);
 	void  (*on_diagnostic)(void *ctx, XtkFrameResult const *result);
+	void  (*focus)(void *ctx, XtkCtrl control);
 } XtkRtCfg;
 
 XtkRt *xtk_rt_create(

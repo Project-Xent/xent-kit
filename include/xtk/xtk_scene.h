@@ -41,6 +41,7 @@ XtkSubRef xtk_txn_on(XtkTxn *txn, XtkNodeRef target, XtkEventId event, uint32_t 
 bool      xtk_txn_off(XtkTxn *txn, XtkSubId id);
 bool      xtk_txn_setitems(XtkTxn *txn, XtkNodeRef target, char const *const *items, int count);
 bool      xtk_txn_setselitems(XtkTxn *txn, XtkNodeRef target, XtkSelectorItem const *items, int count);
+bool      xtk_txn_setsegitems(XtkTxn *txn, XtkNodeRef target, XtkSegmentedItem const *items, int count);
 bool      xtk_txn_settabs(XtkTxn *txn, XtkNodeRef target, XtkTabDesc const *tabs, int count);
 bool      xtk_txn_settree(XtkTxn *txn, XtkNodeRef target, XtkTreeDesc const *tree);
 bool      xtk_txn_setnav(XtkTxn *txn, XtkNodeRef target, XtkNavDesc const *nav);
