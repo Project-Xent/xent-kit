@@ -38,10 +38,10 @@ XtkModelVer xtk_el_modelver(XtkEl const *el);
 bool        xtk_encode_subscribe(XtkBatch *batch, XtkNodeRef target, XtkBinding *binding, XtkEl const *el);
 bool        xtk_encode_unsubscribeall(XtkBatch *batch, XtkNode const *node);
 
-bool        xtk_encode_datepicker(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el);
-bool        xtk_encode_timepicker(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el);
-bool        xtk_encode_calendar(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el);
-bool        xtk_encode_colorpicker(XtkBatch *batch, XtkNodeRef target, XtkEl const *prev, XtkEl const *el);
+bool        xtk_encode_datepicker(XtkBatch *batch, XtkNodeRef target, XtkEl const *el);
+bool        xtk_encode_timepicker(XtkBatch *batch, XtkNodeRef target, XtkEl const *el);
+bool        xtk_encode_calendar(XtkBatch *batch, XtkNodeRef target, XtkEl const *el);
+bool        xtk_encode_colorpicker(XtkBatch *batch, XtkNodeRef target, XtkEl const *el);
 
 bool        xtk_items_strings(XtkBatch *batch, XtkNodeRef target, char const *const *items, int count);
 bool        xtk_items_selector(XtkBatch *batch, XtkNodeRef target, XtkSelectorItem const *items, int count);
