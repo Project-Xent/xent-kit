@@ -2,26 +2,13 @@
 
 #include <string.h>
 
-static bool copy_props_blob(XtkCompType const *type, void *dst, void const *src) {
-	if (!type->props_size) return true;
-	if (!src || !dst) return false;
-	if (type->copy_props) {
-		type->copy_props(NULL, dst, src);
-		return true;
-	}
-	memcpy(dst, src, type->props_size);
-	return true;
-}
-
 static void *dup_props(XtkCompType const *type, void const *src, uint32_t len) {
 	if (type->props_size == 0u) return NULL;
 	if (!src || len != ( uint32_t ) type->props_size) return NULL;
 	void *dst = xtk_alloc(type->props_size);
 	if (!dst) return NULL;
-	if (!copy_props_blob(type, dst, src)) {
-		xtk_alloc_free(dst);
-		return NULL;
-	}
+	if (type->copy_props) type->copy_props(NULL, dst, src);
+	else memcpy(dst, src, type->props_size);
 	return dst;
 }
 
@@ -32,16 +19,6 @@ static bool pending_grow(XtkCompRt *rt) {
 	if (!n) return false;
 	rt->pending     = n;
 	rt->pending_cap = cap;
-	return true;
-}
-
-static bool inst_grow(XtkCompRt *rt) {
-	if (rt->inst_count < rt->inst_cap) return true;
-	uint32_t     cap = rt->inst_cap ? rt->inst_cap * 2u : XTK_COMP_INST_CAP;
-	XtkCompInst *n   = ( XtkCompInst * ) xtk_alloc_resize(rt->inst, sizeof(*n) * cap);
-	if (!n) return false;
-	rt->inst     = n;
-	rt->inst_cap = cap;
 	return true;
 }
 
@@ -129,57 +106,46 @@ XtkCompErr xtk_comp_prepupd(
 	return XTK_COMPONENT_OK;
 }
 
-static bool commit_mount(XtkCompRt *rt, CompPending *p) {
-	void *state                 = p->type->ops.commit_mount(p->prepare);
-	p->prepare                  = NULL;
-	rt->inst [rt->inst_count++] = (XtkCompInst) {
-	  .control      = p->control,
-	  .content_root = p->content_root,
-	  .impl_root    = p->impl_root,
-	  .type         = p->type,
-	  .state        = state,
-	  .props        = p->props_next,
-	  .props_size   = p->props_size,
-	  .live         = true,
-	};
-	p->props_next = NULL;
-	return true;
-}
-
-static void commit_update(CompPending *p, XtkCompInst *in) {
-	p->type->ops.commit_update(p->prepare);
-	p->prepare = NULL;
-	xtk_alloc_free(in->props);
-	in->props      = p->props_next;
-	in->props_size = p->props_size;
-	p->props_next  = NULL;
-}
-
-static uint32_t pending_mount_count(XtkCompRt const *rt) {
-	uint32_t count = 0u;
-	for (uint32_t i = 0; i < rt->pending_count; i++) count += rt->pending [i].kind == XTK_COMP_PENDING_MOUNT;
-	return count;
-}
-
-static bool reserve_instances(XtkCompRt *rt, uint32_t count) {
-	while (rt->inst_count + count > rt->inst_cap)
-		if (!inst_grow(rt)) return false;
-	return true;
-}
-
 static bool commit_pending(XtkCompRt *rt, CompPending *p) {
-	if (p->kind == XTK_COMP_PENDING_MOUNT) return commit_mount(rt, p);
-	XtkCompInst *in = xtk_comp_findinstance(rt, p->control);
-	if (!in) return false;
-	commit_update(p, in);
+	if (p->kind == XTK_COMP_PENDING_MOUNT) {
+		rt->inst [rt->inst_count++] = (XtkCompInst) {
+		  .control      = p->control,
+		  .content_root = p->content_root,
+		  .impl_root    = p->impl_root,
+		  .type         = p->type,
+		  .state        = p->type->ops.commit_mount(p->prepare),
+		  .props        = p->props_next,
+		  .props_size   = p->props_size,
+		  .live         = true,
+		};
+	}
+	else {
+		XtkCompInst *in = xtk_comp_findinstance(rt, p->control);
+		if (!in) return false;
+		p->type->ops.commit_update(p->prepare);
+		xtk_alloc_free(in->props);
+		in->props      = p->props_next;
+		in->props_size = p->props_size;
+	}
+	p->prepare    = NULL;
+	p->props_next = NULL;
 	return true;
 }
 
 XtkCompErr xtk_comp_commit(XtkCompRt *rt) {
 	if (!rt) return XTK_COMPONENT_OK;
-	if (!reserve_instances(rt, pending_mount_count(rt))) {
-		xtk_comp_abort(rt);
-		return XTK_COMPONENT_ERR_OOM;
+	uint32_t mounts = 0u;
+	for (uint32_t i = 0; i < rt->pending_count; i++) mounts += rt->pending [i].kind == XTK_COMP_PENDING_MOUNT;
+	uint32_t cap = rt->inst_cap ? rt->inst_cap : XTK_COMP_INST_CAP;
+	while (cap < rt->inst_count + mounts) cap *= 2u;
+	if (mounts && cap > rt->inst_cap) {
+		XtkCompInst *inst = ( XtkCompInst * ) xtk_alloc_resize(rt->inst, sizeof(*inst) * cap);
+		if (!inst) {
+			xtk_comp_abort(rt);
+			return XTK_COMPONENT_ERR_OOM;
+		}
+		rt->inst     = inst;
+		rt->inst_cap = cap;
 	}
 	for (uint32_t i = 0; i < rt->pending_count; i++)
 		if (!commit_pending(rt, &rt->pending [i])) {
