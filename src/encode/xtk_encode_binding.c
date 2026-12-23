@@ -17,15 +17,6 @@ typedef struct XtkBindingSpec {
 
 #define BIND(type_, desc_, field_, event_) {type_, sizeof(desc_), offsetof(desc_, field_), event_}
 
-static XtkMsg *binding_msg(XtkBinding *binding, XtkEventId event) {
-	if (!binding || event == 0 || event >= ( XtkEventId ) XTK_EVENT_STANDARD_COUNT) return NULL;
-	return &binding->msgs [event];
-}
-
-static XtkMsg const *binding_msg_const(XtkBinding const *binding, XtkEventId event) {
-	return binding_msg(( XtkBinding * ) binding, event);
-}
-
 static XtkBindingSpec const binding_specs [] = {
   BIND(XTK_CTRL_BUTTON, XtkButtonDesc, click, XTK_EVENT_INVOKE),
   BIND(XTK_CTRL_IMAGE, XtkImageDesc, opened, XTK_EVENT_IMAGE_OPENED),
@@ -166,14 +157,6 @@ static XtkBindingSpec const binding_specs [] = {
   BIND(XTK_CTRL_SUGGEST, XtkAutoSuggestDesc, on_open, XTK_EVENT_OPEN),
 };
 
-static void binding_load_spec(XtkBinding *binding, XtkEl const *el, XtkBindingSpec const *spec) {
-	if (XTK_EL_DATA(el)->type != spec->type) return;
-	char const *detail = ( char const * ) xtk_el_detail(el, spec->detail_size);
-	if (!detail) return;
-	XtkMsg *msg = binding_msg(binding, spec->event);
-	if (msg) memcpy(msg, detail + spec->detail_offset, sizeof(*msg));
-}
-
 void xtk_binding_loadmsgs(XtkBinding *binding, XtkEl const *el) {
 	*binding = (XtkBinding) {
 	  .rt           = binding->rt,
@@ -185,8 +168,12 @@ void xtk_binding_loadmsgs(XtkBinding *binding, XtkEl const *el) {
 	  .on_key_up    = XTK_EL_DATA(el)->on_key_up,
 	  .key_up_ctx   = XTK_EL_DATA(el)->key_up_ctx,
 	};
-	for (size_t i = 0; i < sizeof(binding_specs) / sizeof(binding_specs [0]); i++)
-		binding_load_spec(binding, el, &binding_specs [i]);
+	for (size_t i = 0; i < sizeof(binding_specs) / sizeof(binding_specs [0]); i++) {
+		XtkBindingSpec const *spec = &binding_specs [i];
+		if (XTK_EL_DATA(el)->type != spec->type) continue;
+		char const *detail = ( char const * ) xtk_el_detail(el, spec->detail_size);
+		if (detail) memcpy(&binding->msgs [spec->event], detail + spec->detail_offset, sizeof(XtkMsg));
+	}
 }
 
 bool xtk_el_needsbinding(XtkEl const *el) {
@@ -195,10 +182,8 @@ bool xtk_el_needsbinding(XtkEl const *el) {
 	if (data->virtualized || data->on_key_down || data->on_key_up) return true;
 	XtkBinding tmp = {0};
 	xtk_binding_loadmsgs(&tmp, el);
-	for (XtkEventId event = 1; event < ( XtkEventId ) XTK_EVENT_STANDARD_COUNT; event++) {
-		XtkMsg const *msg = binding_msg_const(&tmp, event);
-		if (msg && msg->tag) return true;
-	}
+	for (XtkEventId event = 1; event < ( XtkEventId ) XTK_EVENT_STANDARD_COUNT; event++)
+		if (tmp.msgs [event].tag) return true;
 	return false;
 }
 
@@ -214,69 +199,55 @@ bool xtk_binding_msgsequal(XtkBinding const *a, XtkEl const *el) {
 	    || a->on_key_up != b.on_key_up
 	    || a->key_up_ctx != b.key_up_ctx)
 		return false;
-	for (XtkEventId event = 1; event < ( XtkEventId ) XTK_EVENT_STANDARD_COUNT; event++) {
-		XtkMsg const *old  = binding_msg_const(a, event);
-		XtkMsg const *next = binding_msg_const(&b, event);
-		if (old && next && !msg_equal(old, next)) return false;
-	}
+	for (XtkEventId event = 1; event < ( XtkEventId ) XTK_EVENT_STANDARD_COUNT; event++)
+		if (!msg_equal(&a->msgs [event], &b.msgs [event])) return false;
 	return true;
 }
 
-static XtkMsg msg_from_pair(XtkMsg msg, XtkEvent const *event) {
-	switch (event->payload.kind) {
+static XtkMsg msg_from_event(XtkMsg msg, XtkEvent const *event) {
+	XtkEventPayload const *p = &event->payload;
+	switch (p->kind) {
+	case XTK_EVENT_PAYLOAD_BOOL   : msg.b = p->u.b; break;
+	case XTK_EVENT_PAYLOAD_F32    : msg.f = p->u.f32; break;
+	case XTK_EVENT_PAYLOAD_F64    : msg.d = p->u.f64; break;
+	case XTK_EVENT_PAYLOAD_I32    : msg.i = p->u.i32; break;
+	case XTK_EVENT_PAYLOAD_STRING : msg.ptr = ( void * ) p->u.string.data; break;
 	case XTK_EVENT_PAYLOAD_QUERY :
-		msg.ptr = ( void * ) event->payload.u.query.text;
-		msg.i   = event->payload.u.query.index;
+		msg.ptr = ( void * ) p->u.query.text;
+		msg.i   = p->u.query.index;
 		break;
 	case XTK_EVENT_PAYLOAD_RATING :
-		msg.d = event->payload.u.rating.value;
-		msg.i = event->payload.u.rating.count;
+		msg.d = p->u.rating.value;
+		msg.i = p->u.rating.count;
 		break;
 	case XTK_EVENT_PAYLOAD_INDEX_BOOL :
-		msg.i = event->payload.u.index_bool.index;
-		msg.b = event->payload.u.index_bool.value;
+		msg.i = p->u.index_bool.index;
+		msg.b = p->u.index_bool.value;
 		break;
 	case XTK_EVENT_PAYLOAD_RANGE :
-		msg.f = event->payload.u.range.start;
-		msg.d = event->payload.u.range.end;
+		msg.f = p->u.range.start;
+		msg.d = p->u.range.end;
 		break;
 	case XTK_EVENT_PAYLOAD_MOVE :
-		msg.i = event->payload.u.move.from;
-		msg.d = event->payload.u.move.to;
+		msg.i = p->u.move.from;
+		msg.d = p->u.move.to;
 		break;
 	case XTK_EVENT_PAYLOAD_WINDOW :
-		msg.i = event->payload.u.window.first;
-		msg.d = event->payload.u.window.last;
+		msg.i = p->u.window.first;
+		msg.d = p->u.window.last;
 		break;
 	case XTK_EVENT_PAYLOAD_SCROLL :
-		msg.f = event->payload.u.scroll.y;
-		msg.d = event->payload.u.scroll.max_y;
-		msg.b = event->payload.u.scroll.y >= event->payload.u.scroll.max_y - 1.0f;
+		msg.f = p->u.scroll.y;
+		msg.d = p->u.scroll.max_y;
+		msg.b = p->u.scroll.y >= p->u.scroll.max_y - 1.0f;
 		break;
 	case XTK_EVENT_PAYLOAD_RANGES :
-		msg.ptr = ( void * ) event->payload.u.ranges.data;
-		msg.i   = ( int32_t ) event->payload.u.ranges.count;
-		msg.d   = ( double ) event->payload.u.ranges.lead;
+		msg.ptr = ( void * ) p->u.ranges.data;
+		msg.i   = ( int32_t ) p->u.ranges.count;
+		msg.d   = ( double ) p->u.ranges.lead;
 		break;
 	default : break;
 	}
-	return msg;
-}
-
-static XtkMsg msg_from_payload(XtkMsg msg, XtkEvent const *event) {
-	switch (event->payload.kind) {
-	case XTK_EVENT_PAYLOAD_BOOL   : msg.b = event->payload.u.b; break;
-	case XTK_EVENT_PAYLOAD_F32    : msg.f = event->payload.u.f32; break;
-	case XTK_EVENT_PAYLOAD_F64    : msg.d = event->payload.u.f64; break;
-	case XTK_EVENT_PAYLOAD_I32    : msg.i = event->payload.u.i32; break;
-	case XTK_EVENT_PAYLOAD_STRING : msg.ptr = ( void * ) event->payload.u.string.data; break;
-	default                       : msg = msg_from_pair(msg, event); break;
-	}
-	return msg;
-}
-
-static XtkMsg msg_from_event(XtkMsg base, XtkEvent const *event) {
-	XtkMsg msg = msg_from_payload(base, event);
 	if (event->id == XTK_EVENT_TREE_SELECT) msg.i = msg.i >= 0 ? msg.i + 1 : 0;
 	return msg;
 }
@@ -322,38 +293,27 @@ static uint32_t trampoline(void *arg, XtkEvent const *event) {
 	XtkBinding *b = ( XtkBinding * ) arg;
 	if (!b || !b->rt || !event) return XTK_EVENT_CONTINUE;
 	if (event->id == XTK_EVENT_KEY_DOWN || event->id == XTK_EVENT_KEY_UP) return handle_key_filter(b, event);
-	XtkMsg const *bound = binding_msg_const(b, event->id);
-	if (event->id == XTK_EVENT_REALIZE && (!bound || bound->tag == 0)) return realize(b, event);
+	XtkMsg const bound = event->id < ( XtkEventId ) XTK_EVENT_STANDARD_COUNT ? b->msgs [event->id] : (XtkMsg) {0};
+	if (event->id == XTK_EVENT_REALIZE && bound.tag == 0) return realize(b, event);
 	note_user(b, event);
-	if (!bound || bound->tag == 0) return XTK_EVENT_CONTINUE;
-	post_msg(b->rt, msg_from_event(*bound, event), &event->payload);
+	if (bound.tag == 0) return XTK_EVENT_CONTINUE;
+	post_msg(b->rt, msg_from_event(bound, event), &event->payload);
 	return XTK_EVENT_HANDLED;
 }
 
-static bool subscribe_one(XtkBatch *batch, XtkNodeRef target, XtkEventId event, XtkMsg msg, XtkBinding *binding) {
-	if (msg.tag == 0) return true;
-	return xtk_batch_on(batch, target, event, XTK_EVENT_PHASE_MASK_TARGET, trampoline, binding)
-	    != XTK_SUB_TOKEN_INVALID;
-}
-
-static bool
-subscribe_key_filter(XtkBatch *batch, XtkNodeRef target, XtkEventId event, XtkKeyFilterFn fn, XtkBinding *binding) {
-	if (!fn) return true;
-	uint32_t phases = XTK_EVENT_PHASE_MASK_TARGET | XTK_EVENT_PHASE_MASK_BUBBLE;
+static bool subscribe(XtkBatch *batch, XtkNodeRef target, XtkEventId event, uint32_t phases, XtkBinding *binding) {
 	return xtk_batch_on(batch, target, event, phases, trampoline, binding) != XTK_SUB_TOKEN_INVALID;
 }
 
 bool xtk_encode_subscribe(XtkBatch *batch, XtkNodeRef target, XtkBinding *binding, XtkEl const *el) {
+	uint32_t const at_target = XTK_EVENT_PHASE_MASK_TARGET;
+	uint32_t const bubbling  = XTK_EVENT_PHASE_MASK_TARGET | XTK_EVENT_PHASE_MASK_BUBBLE;
 	xtk_binding_loadmsgs(binding, el);
-	for (XtkEventId event = 1; event < ( XtkEventId ) XTK_EVENT_STANDARD_COUNT; event++) {
-		XtkMsg const *msg = binding_msg_const(binding, event);
-		if (msg && !subscribe_one(batch, target, event, *msg, binding)) return false;
-	}
-	if (!subscribe_key_filter(batch, target, XTK_EVENT_KEY_DOWN, binding->on_key_down, binding)) return false;
-	if (!subscribe_key_filter(batch, target, XTK_EVENT_KEY_UP, binding->on_key_up, binding)) return false;
-	if (!XTK_EL_DATA(el)->virtualized) return true;
-	return xtk_batch_on(batch, target, XTK_EVENT_REALIZE, XTK_EVENT_PHASE_MASK_TARGET, trampoline, binding)
-	    != XTK_SUB_TOKEN_INVALID;
+	for (XtkEventId event = 1; event < ( XtkEventId ) XTK_EVENT_STANDARD_COUNT; event++)
+		if (binding->msgs [event].tag != 0 && !subscribe(batch, target, event, at_target, binding)) return false;
+	if (binding->on_key_down && !subscribe(batch, target, XTK_EVENT_KEY_DOWN, bubbling, binding)) return false;
+	if (binding->on_key_up && !subscribe(batch, target, XTK_EVENT_KEY_UP, bubbling, binding)) return false;
+	return !XTK_EL_DATA(el)->virtualized || subscribe(batch, target, XTK_EVENT_REALIZE, at_target, binding);
 }
 
 bool xtk_encode_unsubscribeall(XtkBatch *batch, XtkNode const *node) {
