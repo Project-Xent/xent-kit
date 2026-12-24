@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.4.4
+
+- added `segmented`, `settingscard`, and `settingsexpander`
+  (`XtkSegmentedDesc`, `XtkSettingsCardDesc`, `XtkSettingsExpanderDesc`) with
+  declarative builders, imperative setters, and support in all five official
+  bindings (Project-Xent/fluxent#26);
+- added the missing WinUI properties and events of the existing controls:
+  headers, descriptions, `MaxLength`, casing, controlled selection, and paste
+  notification for text inputs; expressions, wrapping, and spin button placement
+  for `number`; controlled drop-downs for `combo` and `suggest`; `ClickMode`,
+  repeat timing, and radio `GroupName`; scroll bar visibility, scroll modes, and
+  anchor ratios for `scroll`; density bars, blackout dates, and multiple dates
+  for `calendar`; section visibility, channel ranges, and the ring spectrum for
+  `colorpicker`; pane events and item badges for `nav`; and tab width and close
+  button modes for `tabs`;
+- added flyout and tooltip placement, show modes, and opening / opened /
+  closing / closed events (`XtkMenuFlyoutDesc`, `XtkTooltipDesc`), and closing
+  events on dialogs, info bars, teaching tips, and command bars. A dialog can
+  hold or cancel a close request with `defer_close` and `cancel_close`;
+- added submenus, toggle and radio items, and accelerator text to
+  `XtkMenuItemDesc`;
+- added header rows, custom row content, and multi-column cells with controlled
+  scrolling to `tree`, and custom content and padding to `colitem`;
+- added `appbarelement` to place any element in a command bar, `flat` command
+  bars, single-side padding (`pl`, `pt`, `pr`, `pb`), and `XtkFrameStack` for
+  back / forward page stacks;
+- fixed a subtree leaking when planning it failed midway;
+- property sets are stored as bitmaps, which makes the control tables smaller;
+- redesigned the generated Go API and removed `region` / `invalidate` from the
+  Python binding, where `memo` and `post` cover them;
+- mingw release builds no longer carry unwind tables. Configure with
+  `--unwind=y` to keep them.
+
+### Breaking changes
+
+| Change | Migration |
+| --- | --- |
+| `XtkNumberDesc.hide_spin`, `XTK_PROP_HIDE_SPIN`, and `xtk_number_sethidespin` are replaced by `spin` / `XTK_PROP_SPIN_PLACEMENT`, and spin buttons are hidden by default as in WinUI | Set `.spin = XTK_SPIN_INLINE` to keep them visible |
+| `XtkCtrlDesc.properties` is a bit set and `property_count` is removed | Test membership with `xtk_propset_has` |
+| `XTK_NAV_MODEL_VERSION` and `XTK_TREE_MODEL_VERSION` are 2, with new fields in the model items | Rebuild encoded navigation and tree models |
+| `XTK_CTRL_*`, `XTK_PROP_*`, and `XTK_EVENT_*` values are renumbered and several `Xtk*Desc` fields are reordered | Rebuild all consumers and use designated initializers |
+| The Python binding drops `region` and `invalidate` | Use `memo`, and `post` from other threads |
+| The Go binding has a new declarative API | Port views to the element structs; see the Go examples |
+
 ## 0.4.3
 
 - added the six standard WinUI vector `Shapes` controls (`rectangle`,
